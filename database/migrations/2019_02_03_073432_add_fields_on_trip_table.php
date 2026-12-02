@@ -6,37 +6,39 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddFieldsOnTripTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
+
         Schema::table('trips', function (Blueprint $table) {
-            $table->string('price')->nullable()->after('one_day_trip');
-            $table->string('days')->nullable()->after('price');
-            $table->string('nights')->nullable()->after('days');
-            $table->string('group_size')->nullable()->after('nights');
-            $table->string('max_altitude')->nullable()->after('group_size');
-            $table->string('season')->nullable()->after('max_altitude');
+            foreach ([
+                'price' => fn($t) => $t->string('price')->nullable()->after('one_day_trip'),
+                'days' => fn($t) => $t->string('days')->nullable()->after('price'),
+                'nights' => fn($t) => $t->string('nights')->nullable()->after('days'),
+                'group_size' => fn($t) => $t->string('group_size')->nullable()->after('nights'),
+                'max_altitude' => fn($t) => $t->string('max_altitude')->nullable()->after('group_size'),
+                'season' => fn($t) => $t->string('season')->nullable()->after('max_altitude'),
+            ] as $col => $cb) {
+                if (!Schema::hasColumn('trips', $col)) {
+                    $cb($table);
+                }
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
         Schema::table('trips', function (Blueprint $table) {
-            $table->dropColumn('price');
-            $table->dropColumn('days');
-            $table->dropColumn('nights');
-            $table->dropColumn('group_size');
-            $table->dropColumn('max_altitude');
-            $table->dropColumn('season');
+            foreach (['season','max_altitude','group_size','nights','days','price'] as $col) {
+                if (Schema::hasColumn('trips', $col)) {
+                    $table->dropColumn($col);
+                }
+            }
         });
     }
 }

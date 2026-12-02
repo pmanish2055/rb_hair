@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CreateRolesPermissionsTables extends Migration
 {
@@ -45,7 +45,8 @@ class CreateRolesPermissionsTables extends Migration
             });
         }
 
-        // Seed default permissions
+        $now = now();
+
         $perms = [
             ['Dashboard', 'dashboard.view', 'View Dashboard'],
             ['Banners', 'banners.manage', 'Manage Banners'],
@@ -70,17 +71,18 @@ class CreateRolesPermissionsTables extends Migration
             ['Roles', 'roles.manage', 'Manage Roles & Permissions'],
         ];
 
-        $now = date('Y-m-d H:i:s');
         foreach ($perms as $p) {
             if (!DB::table('permissions')->where('slug', $p[1])->exists()) {
                 DB::table('permissions')->insert([
-                    'group' => $p[0], 'slug' => $p[1], 'name' => $p[2],
-                    'created_at' => $now, 'updated_at' => $now,
+                    'group' => $p[0],
+                    'slug' => $p[1],
+                    'name' => $p[2],
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ]);
             }
         }
 
-        // Seed default roles
         $roles = [
             ['Super Admin', 'superadmin', 'Full system access'],
             ['Admin', 'moderator', 'Admin access'],
@@ -89,8 +91,11 @@ class CreateRolesPermissionsTables extends Migration
         foreach ($roles as $r) {
             if (!DB::table('roles')->where('slug', $r[1])->exists()) {
                 DB::table('roles')->insert([
-                    'name' => $r[0], 'slug' => $r[1], 'description' => $r[2],
-                    'created_at' => $now, 'updated_at' => $now,
+                    'name' => $r[0],
+                    'slug' => $r[1],
+                    'description' => $r[2],
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ]);
             }
         }
@@ -100,31 +105,44 @@ class CreateRolesPermissionsTables extends Migration
         $adminRoleId = DB::table('roles')->where('slug', 'moderator')->value('id');
         $staffRoleId = DB::table('roles')->where('slug', 'others')->value('id');
 
-        // Super admin gets all permissions
-        foreach ($allPermIds as $pid) {
-            DB::table('permission_role')->insert(['permission_id' => $pid, 'role_id' => $superRoleId]);
-        }
-        // Admin gets most except roles.manage
-        $adminPermIds = DB::table('permissions')->where('slug', '!=', 'roles.manage')->pluck('id')->all();
-        foreach ($adminPermIds as $pid) {
-            DB::table('permission_role')->insert(['permission_id' => $pid, 'role_id' => $adminRoleId]);
-        }
-        // Staff gets client/booking related
-        $staffSlugs = ['dashboard.view','clients.manage','bookings.manage','pickup.manage','disable-time.manage'];
-        $staffPermIds = DB::table('permissions')->whereIn('slug', $staffSlugs)->pluck('id')->all();
-        foreach ($staffPermIds as $pid) {
-            DB::table('permission_role')->insert(['permission_id' => $pid, 'role_id' => $staffRoleId]);
-        }
+        $syncRolePerms = function ($roleId, array $permIds) {
+            if (!$roleId) {
+                return;
+            }
+            foreach ($permIds as $pid) {
+                DB::table('permission_role')->insertOrIgnore([
+                    'permission_id' => $pid,
+                    'role_id' => $roleId,
+                ]);
+            }
+        };
 
-        // Assign existing users to roles based on legacy users.role column
-        $users = DB::table('users')->select('id','role')->get();
-        foreach ($users as $u) {
-            $rid = null;
-            if ($u->role === 'superadmin') $rid = $superRoleId;
-            elseif ($u->role === 'moderator') $rid = $adminRoleId;
-            elseif ($u->role === 'others') $rid = $staffRoleId;
-            if ($rid) {
-                DB::table('role_user')->insert(['role_id' => $rid, 'user_id' => $u->id]);
+        $syncRolePerms($superRoleId, $allPermIds);
+
+        $adminPermIds = DB::table('permissions')->where('slug', '!=', 'roles.manage')->pluck('id')->all();
+        $syncRolePerms($adminRoleId, $adminPermIds);
+
+        $staffSlugs = ['dashboard.view', 'clients.manage', 'bookings.manage', 'pickup.manage', 'disable-time.manage'];
+        $staffPermIds = DB::table('permissions')->whereIn('slug', $staffSlugs)->pluck('id')->all();
+        $syncRolePerms($staffRoleId, $staffPermIds);
+
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'role')) {
+            $users = DB::table('users')->select('id', 'role')->get();
+            foreach ($users as $u) {
+                $rid = null;
+                if ($u->role === 'superadmin') {
+                    $rid = $superRoleId;
+                } elseif ($u->role === 'moderator') {
+                    $rid = $adminRoleId;
+                } elseif ($u->role === 'others') {
+                    $rid = $staffRoleId;
+                }
+                if ($rid) {
+                    DB::table('role_user')->insertOrIgnore([
+                        'role_id' => $rid,
+                        'user_id' => $u->id,
+                    ]);
+                }
             }
         }
     }

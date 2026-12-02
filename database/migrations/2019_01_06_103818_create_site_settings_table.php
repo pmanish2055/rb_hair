@@ -13,6 +13,9 @@ class CreateSiteSettingsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('site_settings')) {
+            return;
+        }
         Schema::create('site_settings', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->text('title')->nullable();

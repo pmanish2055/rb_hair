@@ -13,6 +13,9 @@ class CreateNavsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('navs')) {
+            return;
+        }
         Schema::create('navs', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('parent_id')->default(0);

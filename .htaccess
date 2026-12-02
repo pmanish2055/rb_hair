@@ -1,20 +1,24 @@
 <IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
     RewriteEngine On
-         Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';"
 
-        # Strict Transport Security (HSTS)
-        Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        Header always set X-Content-Type-Options "nosniff"
+    # Block sensitive files and directories
+    RewriteRule (^\.|/\.) - [F,L]
+    RewriteRule ^(vendor|storage|app|bootstrap|config|database|routes|tests|resources/views|resources/lang)(/|$) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|webpack\.mix\.js|server\.php|\.env.*)$ - [F,L]
 
-        Header always set X-Frame-Options "SAMEORIGIN"
+    # If the request is already for /public, let it through
+    RewriteCond %{REQUEST_URI} ^/public/
+    RewriteRule ^ - [L]
 
-        Header always set X-XSS-Protection "1; mode=block"
-
-        Header always set Referrer-Policy "same-origin"
-
-        Header always set Feature-Policy "geolocation 'self'; microphone 'self'; camera 'self';"
-        Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-        
-    RewriteCond %{REQUEST_URI} !/public
+    # Serve existing files/directories from public/
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # Otherwise send to Laravel front controller
+    RewriteRule ^(.*)$ public/index.php [L]
 </IfModule>

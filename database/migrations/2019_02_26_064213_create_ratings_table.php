@@ -13,6 +13,9 @@ class CreateRatingsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('ratings')) {
+            return;
+        }
         Schema::create('ratings', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('trip_id')->unsigned()->default(0)->index();

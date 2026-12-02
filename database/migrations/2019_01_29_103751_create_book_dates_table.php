@@ -13,6 +13,9 @@ class CreateBookDatesTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('book_dates')) {
+            return;
+        }
         Schema::create('book_dates', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('trip_id')->unsigned()->index();

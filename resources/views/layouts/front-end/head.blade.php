@@ -10,7 +10,6 @@
 <meta name="description" content="{!! isset($meta_description) ? $meta_description : SITE_META_DESCRIPTION !!}">
 <meta name="keywords" content="{!! isset($meta_keywords) ? $meta_keywords : SITE_META_KEYWORDS !!}">
 <meta name="author" content="">
- <meta http-equiv="Content-Security-Policy" content="style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' https://www.google.com;">
     <meta http-equiv="Permissions-Policy" content="geolocation=(self), microphone=(), camera=()">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans+Condensed:400">
 <!-- Favicon icon -->

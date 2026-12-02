@@ -8,6 +8,9 @@ class CreateServiceCategoriesTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('service_categories')) {
+            return;
+        }
         Schema::create('service_categories', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('parent_id')->nullable();

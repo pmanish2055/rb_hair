@@ -13,6 +13,9 @@ class CreateBlogsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('blogs')) {
+            return;
+        }
         Schema::create('blogs', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('category_id')->unsigned()->index();

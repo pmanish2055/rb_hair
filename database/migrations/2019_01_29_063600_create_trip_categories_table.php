@@ -13,6 +13,9 @@ class CreateTripCategoriesTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('trip_categories')) {
+            return;
+        }
         Schema::create('trip_categories', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('parent_id')->default(0);

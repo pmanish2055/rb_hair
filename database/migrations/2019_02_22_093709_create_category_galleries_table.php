@@ -13,6 +13,9 @@ class CreateCategoryGalleriesTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('category_galleries')) {
+            return;
+        }
         Schema::create('category_galleries', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('category_id')->unsigned()->default(0)->index();

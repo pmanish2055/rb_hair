@@ -13,6 +13,9 @@ class CreatePagesTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('pages')) {
+            return;
+        }
         Schema::create('pages', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('parent_id')->default(0);

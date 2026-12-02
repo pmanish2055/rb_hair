@@ -13,6 +13,9 @@ class CreateActivityGalleriesTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('activity_galleries')) {
+            return;
+        }
         Schema::create('activity_galleries', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('activity_id')->unsigned()->default(0)->index();

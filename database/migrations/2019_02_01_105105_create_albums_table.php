@@ -13,6 +13,9 @@ class CreateAlbumsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('albums')) {
+            return;
+        }
         Schema::create('albums', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->text('title')->nullable();

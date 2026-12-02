@@ -6,31 +6,38 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddContentTypeViewsOnTripTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
+
         Schema::table('trips', function (Blueprint $table) {
-            $table->text('content')->nullable()->after('slug');
-            $table->enum('trip_type',['hot','new','none'])->default('none')->nullable()->after('slug');
-            $table->integer('views')->default(1)->nullable()->after('season');
+            if (!Schema::hasColumn('trips', 'content')) {
+                $table->text('content')->nullable()->after('slug');
+            }
+            if (!Schema::hasColumn('trips', 'trip_type')) {
+                $table->enum('trip_type', ['hot', 'new', 'none'])->default('none')->nullable()->after('slug');
+            }
+            if (!Schema::hasColumn('trips', 'views')) {
+                $table->integer('views')->default(1)->nullable()->after('season');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
+
         Schema::table('trips', function (Blueprint $table) {
-            $table->dropColumn('content');
-            $table->dropColumn('trip_type');
-            $table->dropColumn('views');
+            $columns = ['content', 'trip_type', 'views'];
+            foreach ($columns as $column) {
+                if (Schema::hasColumn('trips', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
     }
 }

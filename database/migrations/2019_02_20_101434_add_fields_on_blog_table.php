@@ -6,27 +6,28 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddFieldsOnBlogTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('blogs')) {
+            return;
+        }
+
         Schema::table('blogs', function (Blueprint $table) {
-            $table->integer('views')->default(1)->nullable()->after('content');
+            if (!Schema::hasColumn('blogs', 'views')) {
+                $table->integer('views')->default(1)->nullable()->after('content');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('blogs')) {
+            return;
+        }
         Schema::table('blogs', function (Blueprint $table) {
-            $table->dropColumn('views');
+            if (Schema::hasColumn('blogs', 'views')) {
+                $table->dropColumn('views');
+            }
         });
     }
 }

@@ -13,6 +13,9 @@ class CreateDestinationsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('destinations')) {
+            return;
+        }
         Schema::create('destinations', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('parent_id')->default(0);

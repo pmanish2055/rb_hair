@@ -6,27 +6,29 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddActivityOnTripTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
+
         Schema::table('trips', function (Blueprint $table) {
-            $table->string('activity')->nullable()->after('category');
+            if (!Schema::hasColumn('trips', 'activity')) {
+                $table->string('activity')->nullable()->after('category');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('trips')) {
+            return;
+        }
+
         Schema::table('trips', function (Blueprint $table) {
-            $table->dropColumn('activity');
+            if (Schema::hasColumn('trips', 'activity')) {
+                $table->dropColumn('activity');
+            }
         });
     }
 }

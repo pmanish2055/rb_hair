@@ -13,6 +13,9 @@ class CreateReservationsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('reservations')) {
+            return;
+        }
         Schema::create('reservations', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('service_id')->unsigned()->index();

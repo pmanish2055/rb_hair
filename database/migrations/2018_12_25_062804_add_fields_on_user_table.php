@@ -6,33 +6,48 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddFieldsOnUserTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('users')) {
+            return;
+        }
+
         Schema::table('users', function (Blueprint $table) {
-            $table->string('username')->nullable()->after('email')->unique();
-            $table->enum('role',['superadmin','moderator','others'])->after('username')->nullable();
-            $table->enum('status',['active','in_active'])->after('remember_token')->nullable();
-            $table->text('phone')->after('status')->nullable();
-            $table->enum('gender',['male','female','others'])->after('phone')->nullable();
-            $table->text('address')->after('gender')->nullable();
-            $table->text('image')->after('gender')->nullable();
+            if (!Schema::hasColumn('users', 'username')) {
+                $table->string('username')->nullable()->after('email')->unique();
+            }
+            if (!Schema::hasColumn('users', 'role')) {
+                $table->enum('role', ['superadmin', 'moderator', 'others'])->after('username')->nullable();
+            }
+            if (!Schema::hasColumn('users', 'status')) {
+                $table->enum('status', ['active', 'in_active'])->after('remember_token')->nullable();
+            }
+            if (!Schema::hasColumn('users', 'phone')) {
+                $table->text('phone')->after('status')->nullable();
+            }
+            if (!Schema::hasColumn('users', 'gender')) {
+                $table->enum('gender', ['male', 'female', 'others'])->after('phone')->nullable();
+            }
+            if (!Schema::hasColumn('users', 'address')) {
+                $table->text('address')->after('gender')->nullable();
+            }
+            if (!Schema::hasColumn('users', 'image')) {
+                $table->text('image')->after('gender')->nullable();
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('users')) {
+            return;
+        }
         Schema::table('users', function (Blueprint $table) {
-
+            foreach (['image','address','gender','phone','status','role','username'] as $col) {
+                if (Schema::hasColumn('users', $col)) {
+                    $table->dropColumn($col);
+                }
+            }
         });
     }
 }

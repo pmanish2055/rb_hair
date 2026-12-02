@@ -6,35 +6,38 @@ use Illuminate\Database\Migrations\Migration;
 
 class AddFieldsOnSiteSettingTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        if (!Schema::hasTable('site_settings')) {
+            return;
+        }
+
         Schema::table('site_settings', function (Blueprint $table) {
-            $table->string('image_1')->nullable()->after('iso_image');
-            $table->string('image_2')->nullable()->after('image_1');
-            $table->string('cloud_1')->nullable()->after('image_2');
-            $table->string('cloud_2')->nullable()->after('cloud_1');
-            $table->string('cloud_3')->nullable()->after('cloud_2');
+            foreach ([
+                'image_1' => fn($t) => $t->string('image_1')->nullable()->after('iso_image'),
+                'image_2' => fn($t) => $t->string('image_2')->nullable()->after('image_1'),
+                'cloud_1' => fn($t) => $t->string('cloud_1')->nullable()->after('image_2'),
+                'cloud_2' => fn($t) => $t->string('cloud_2')->nullable()->after('cloud_1'),
+                'cloud_3' => fn($t) => $t->string('cloud_3')->nullable()->after('cloud_2'),
+            ] as $col => $cb) {
+                if (!Schema::hasColumn('site_settings', $col)) {
+                    $cb($table);
+                }
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
+        if (!Schema::hasTable('site_settings')) {
+            return;
+        }
         Schema::table('site_settings', function (Blueprint $table) {
-            $table->dropColumn('image_1');
-            $table->dropColumn('image_2');
-            $table->dropColumn('cloud_1');
-            $table->dropColumn('cloud_2');
-            $table->dropColumn('cloud_3');
+            foreach (['cloud_3','cloud_2','cloud_1','image_2','image_1'] as $col) {
+                if (Schema::hasColumn('site_settings', $col)) {
+                    $table->dropColumn($col);
+                }
+            }
         });
     }
 }

@@ -13,6 +13,9 @@ class CreateTripsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('trips')) {
+            return;
+        }
         Schema::create('trips', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->text('title')->nullable();

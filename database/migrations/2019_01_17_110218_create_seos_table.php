@@ -13,6 +13,9 @@ class CreateSeosTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('seos')) {
+            return;
+        }
         Schema::create('seos', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->text('title')->nullable();
