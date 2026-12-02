@@ -123,7 +123,7 @@ class ProductBookController extends Controller
     }
     public function search()
     {
-        $dates=$this->bookDate->search(str_slug(request('key','')));
+        $dates=$this->bookDate->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.product.book-date.index',compact('dates','show_search'));
     }

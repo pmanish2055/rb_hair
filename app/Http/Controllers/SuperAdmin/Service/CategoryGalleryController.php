@@ -1,4 +1,4 @@
-<!-- <?php
+<?php
 
 namespace App\Http\Controllers\SuperAdmin\Service;
 
@@ -148,9 +148,8 @@ class CategoryGalleryController extends Controller
     }
     public function search()
     {
-        $galleries=$this->categoryGallery->search(str_slug(request('key','')));
+        $galleries=$this->categoryGallery->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.service.category.gallery.index',compact('galleries','show_search'));
     }
 }
- -->

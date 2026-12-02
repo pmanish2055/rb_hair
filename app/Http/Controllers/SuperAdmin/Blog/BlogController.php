@@ -149,7 +149,7 @@ class BlogController extends Controller
     }
     public function search()
     {
-        $blogs=$this->blog->search(str_slug(request('key','')));
+        $blogs=$this->blog->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.blog.index',compact('blogs','show_search'));
     }

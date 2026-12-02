@@ -11,7 +11,6 @@
 namespace ConsoleTVs\Charts\Builder;
 
 use View;
-use ConsoleTVs\Support\Helpers;
 use ConsoleTVs\Charts\Traits\Setters;
 
 /**
@@ -260,7 +259,11 @@ class Chart
             return;
         }
 
-        $this->script = '<script'.Helpers::getBetween('<script', '</script>', $render).'</script>';
+        if (preg_match('/<script(.*?)<\/script>/s', $render, $matches)) {
+            $this->script = $matches[0];
+        } else {
+            $this->script = '';
+        }
         $this->html = str_replace($this->script, '', $render);
 
         // $scriptEnds = strrpos($render, '</script>') + strlen('</script>');

@@ -134,7 +134,7 @@ public function store(CareerRequest $request)
 
     public function search()
     {
-        $key = str_slug(request('key',''));
+        $key = \Illuminate\Support\Str::slug(request('key',''));
         $careers = Career::where('title', 'LIKE', "%{$key}%")
             ->orWhere('content', 'LIKE', "%{$key}%")
             ->paginate(15); // Adjust pagination as needed

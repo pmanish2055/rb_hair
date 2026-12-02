@@ -114,7 +114,7 @@ class SEOController extends Controller
     }
     public function search()
     {
-        $seos=$this->seo->search(str_slug(request('key','')));
+        $seos=$this->seo->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.seo.index',compact('seos','show_search'));
     }

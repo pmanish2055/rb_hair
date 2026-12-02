@@ -166,7 +166,6 @@ return [
         DougSisk\CountryState\CountryStateServiceProvider::class,
         Barryvdh\Elfinder\ElfinderServiceProvider::class,
         Mews\Captcha\CaptchaServiceProvider::class,
-        Igoshev\Captcha\Providers\CaptchaServiceProvider::class,
 
 
         /*
@@ -183,7 +182,6 @@ return [
         App\Providers\RouteServiceProvider::class,
         ConsoleTVs\Charts\ChartsServiceProvider::class,
         Khill\Lavacharts\Laravel\LavachartsServiceProvider::class,
-        MaddHatter\LaravelFullcalendar\ServiceProvider::class,
 
     ],
 
@@ -237,8 +235,6 @@ return [
         'Captcha' => Mews\Captcha\Facades\Captcha::class,
         'Charts' => ConsoleTVs\Charts\Facades\Charts::class,
         'Lava' => Khill\Lavacharts\Laravel\LavachartsFacade::class,
-        'Calendar' => MaddHatter\LaravelFullcalendar\Facades\Calendar::class,
-
 
     ],
 

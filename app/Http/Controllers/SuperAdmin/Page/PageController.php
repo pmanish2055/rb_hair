@@ -170,7 +170,7 @@ class PageController extends Controller
     }
     public function search()
     {
-        $pages=$this->page->search(str_slug(request('key','')));
+        $pages=$this->page->search(\Illuminate\Support\Str::slug(request('key','')));
         $parents=$this->page->all();
         $show_search='yes';
         return view('super-admin.page.index',compact('pages','parents','show_search'));

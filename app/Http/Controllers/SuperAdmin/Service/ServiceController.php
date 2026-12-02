@@ -184,7 +184,7 @@ public function store(Request $request)
     }
     public function search()
     {
-        $services=$this->service->search(str_slug(request('key','')));
+        $services=$this->service->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.service.index',compact('services','show_search'));
     }

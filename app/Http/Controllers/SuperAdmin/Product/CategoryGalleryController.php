@@ -176,7 +176,7 @@ public function store(Request $request)
     }
     public function search()
     {
-        $galleries=$this->categoryGallery->search(str_slug(request('key','')));
+        $galleries=$this->categoryGallery->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.product.category.gallery.index',compact('galleries','show_search'));
     }

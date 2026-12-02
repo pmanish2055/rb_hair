@@ -28,7 +28,7 @@
 
                             <h2><a href="{{route('blog-single',$blog->slug)}}">{{$blog->title}}
                                 </a></h2>
-                            <p>{!! str_limit($blog->content,150) !!}</p>
+                            <p>{!! \Illuminate\Support\Str::limit($blog->content,150) !!}</p>
                             <a href="{{route('blog-single',$blog->slug)}}" class="item-link">Read More <i class="fa fa-arrow-right"></i></a>
                         </div>
                     </div>

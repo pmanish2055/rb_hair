@@ -80,7 +80,7 @@
                                 <div class="modal-body">
                                     <div class="row mb20">
                                         <div class="col-sm-12">
-                                            <p>{!! str_limit($model->content,150) !!}</p>
+                                            <p>{!! \Illuminate\Support\Str::limit($model->content,150) !!}</p>
                                         </div>
                                     </div>
                                     <div class="row">

@@ -146,7 +146,7 @@ class TestimonialController extends Controller
     }
     public function search()
     {
-        $testimonials=$this->testimonial->search(str_slug(request('key','')));
+        $testimonials=$this->testimonial->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.testimonial.index',compact('testimonials','show_search'));
     }

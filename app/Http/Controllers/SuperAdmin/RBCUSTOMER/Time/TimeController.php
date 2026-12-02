@@ -147,7 +147,7 @@ class TimeController extends Controller
     }
     public function search()
     {
-        $time=$this->time->search(str_slug(request('key','')));
+        $time=$this->time->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.rbcustomer.time.index',compact('time','show_search'));
     }

@@ -148,7 +148,7 @@ class ActivityGalleryController extends Controller
     }
     public function search()
     {
-        $galleries=$this->activityGallery->search(str_slug(request('key','')));
+        $galleries=$this->activityGallery->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.activity.gallery.index',compact('galleries','show_search'));
     }

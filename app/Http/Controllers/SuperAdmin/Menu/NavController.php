@@ -209,7 +209,7 @@ class NavController extends Controller
     }
     public function search()
     {
-        $navs=$this->nav->search(str_slug(request('key','')));
+        $navs=$this->nav->search(\Illuminate\Support\Str::slug(request('key','')));
         $parents=$this->nav->all();
         $show_search='yes';
         return view('super-admin.menu.index',compact('navs','parents','show_search'));

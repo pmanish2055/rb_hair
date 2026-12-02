@@ -145,7 +145,7 @@ class ActivityController extends Controller
     }
     public function search()
     {
-        $activities=$this->activity->search(str_slug(request('key','')));
+        $activities=$this->activity->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.activity.index',compact('activities','show_search'));
     }

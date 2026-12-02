@@ -111,7 +111,7 @@ class SectionBannerController extends Controller
     public function search(Request $request)
     {
         $key = trim((string) $request->get('key', ''));
-        $banners = $this->sectionBanner->search(str_slug($key));
+        $banners = $this->sectionBanner->search(\Illuminate\Support\Str::slug($key));
         $show_search = 'yes';
 
         return view('super-admin.section-banner.index', compact('banners', 'show_search'));

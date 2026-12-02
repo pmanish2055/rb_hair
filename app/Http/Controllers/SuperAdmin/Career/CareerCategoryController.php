@@ -114,7 +114,7 @@ class CareerCategoryController extends Controller
     }
     public function search()
     {
-        $categories=$this->careerCategory->search(str_slug(request('key','')));
+        $categories=$this->careerCategory->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.career.career-category',compact('categories','show_search'));
     }

@@ -32,7 +32,7 @@
                                 @endif
                                 <div class="m-t-20 m-b-20 text-center">
                                     <h5 class="font-medium text-themecolor">{{$searchResult->title}}</h5>
-{{--                                    <p>{!! str_limit($searchResult->content,400) !!}</p>--}}
+{{--                                    <p>{!! \Illuminate\Support\Str::limit($searchResult->content,400) !!}</p>--}}
                                 </div>
                             </div>
                         </a>

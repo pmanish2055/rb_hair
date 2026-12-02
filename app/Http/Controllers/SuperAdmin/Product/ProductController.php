@@ -152,7 +152,7 @@ class ProductController extends Controller
     }
     public function search()
     {
-        $products=$this->product->search(str_slug(request('key','')));
+        $products=$this->product->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.product.index',compact('products','show_search'));
     }

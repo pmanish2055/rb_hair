@@ -148,7 +148,7 @@ class DestinationController extends Controller
     }
     public function search()
     {
-        $destinations=$this->destination->search(str_slug(request('key','')));
+        $destinations=$this->destination->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.destination.index',compact('destinations','show_search'));
     }

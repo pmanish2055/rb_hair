@@ -26,7 +26,7 @@ Route::get('/clear', function() {
 
 Route::group(['prefix' => 'system'], function ($router) {
     $router->get('login', 'Auth\SuperAdminLoginController@showLoginForm')->name('superadmin.login');
-    $router->post('login', 'Auth\SuperAdminLoginController@login')->name('superadmin.login');
+    $router->post('login', 'Auth\SuperAdminLoginController@login');
     $router->get('logout', 'Auth\SuperAdminLoginController@logout')->name('superadmin.logout');
 
 });
@@ -77,7 +77,7 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->get('section-banner/search', ['uses' => 'SuperAdmin\Banner\SectionBannerController@search'])->name('section-banner.search')->middleware('permission:banners.manage');
     
     /*Map*/
-    $router->get('map', ['uses' => 'SuperAdmin\MapController@showMap'])->name('map.show');
+    // $router->get('map', ['uses' => 'SuperAdmin\MapController@showMap'])->name('map.show'); // disabled: MapController missing
 
     /*Team Routes*/
     $router->get('team', ['uses' => 'SuperAdmin\Team\TeamController@index'])->name('team.index')->middleware('permission:team.manage');
@@ -158,13 +158,14 @@ $router->get('product/{id}/edit', ['uses' => 'SuperAdmin\Product\ProductControll
     $router->post('subscriber/mail-send', ['uses' => 'SuperAdmin\Subscriber\SubscriberController@subscriberMailSend'])->name('subscriber.mail-send')->middleware('permission:subscribers.manage');
     $router->get('subscriber/search', ['uses' => 'SuperAdmin\Subscriber\SubscriberController@search'])->name('subscriber.search')->middleware('permission:subscribers.manage');
     /*News $ Events Routes*/
-    $router->get('news', ['uses' => 'SuperAdmin\News\NewsController@index'])->name('news.index');
-    $router->get('news/create', ['uses' => 'SuperAdmin\News\NewsController@create'])->name('news.create');
-    $router->post('news/store', ['uses' => 'SuperAdmin\News\NewsController@store'])->name('news.store');
-    $router->get('news/{id}/edit', ['uses' => 'SuperAdmin\News\NewsController@edit'])->name('news.edit');
-    $router->post('news/{id}/update', ['uses' => 'SuperAdmin\News\NewsController@update'])->name('news.update');
-    $router->get('news/{id}/destroy', ['uses' => 'SuperAdmin\News\NewsController@destroy'])->name('news.destroy');
-    $router->get('news/search', ['uses' => 'SuperAdmin\News\NewsController@search'])->name('news.search');
+    // disabled: NewsController missing
+    // $router->get('news', ['uses' => 'SuperAdmin\News\NewsController@index'])->name('news.index');
+    // $router->get('news/create', ['uses' => 'SuperAdmin\News\NewsController@create'])->name('news.create');
+    // $router->post('news/store', ['uses' => 'SuperAdmin\News\NewsController@store'])->name('news.store');
+    // $router->get('news/{id}/edit', ['uses' => 'SuperAdmin\News\NewsController@edit'])->name('news.edit');
+    // $router->post('news/{id}/update', ['uses' => 'SuperAdmin\News\NewsController@update'])->name('news.update');
+    // $router->get('news/{id}/destroy', ['uses' => 'SuperAdmin\News\NewsController@destroy'])->name('news.destroy');
+    // $router->get('news/search', ['uses' => 'SuperAdmin\News\NewsController@search'])->name('news.search');
     /* Menu */
     $router->get('nav', ['uses' => 'SuperAdmin\Menu\NavController@index'])->name('nav.index')->middleware('permission:menus.manage');
     $router->get('nav/parent/{id}',['uses' => 'SuperAdmin\Menu\NavController@parent'])->name('nav.parent.index')->middleware('permission:menus.manage');

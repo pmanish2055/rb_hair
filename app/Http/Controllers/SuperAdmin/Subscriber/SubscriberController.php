@@ -80,7 +80,7 @@ class SubscriberController extends Controller
     }
     public function search()
     {
-        $subscribers=$this->subscriber->search(str_slug(request('key','')));
+        $subscribers=$this->subscriber->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.subscriber.index',compact('subscribers','show_search'));
     }

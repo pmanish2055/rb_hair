@@ -114,7 +114,7 @@ class BlogCategoryController extends Controller
     }
     public function search()
     {
-        $categories=$this->blogCategory->search(str_slug(request('key','')));
+        $categories=$this->blogCategory->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.blog.blog-category',compact('categories','show_search'));
     }

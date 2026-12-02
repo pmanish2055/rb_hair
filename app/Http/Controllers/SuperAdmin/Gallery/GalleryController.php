@@ -149,7 +149,7 @@ class GalleryController extends Controller
     }
     public function search()
     {
-        $galleries=$this->gallery->search(str_slug(request('key','')));
+        $galleries=$this->gallery->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.gallery.index',compact('galleries','show_search'));
     }

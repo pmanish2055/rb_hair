@@ -148,7 +148,7 @@ class AlbumsController extends Controller
     }
     public function search()
     {
-        $albums=$this->albums->search(str_slug(request('key','')));
+        $albums=$this->albums->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.albums.index',compact('albums','show_search'));
     }

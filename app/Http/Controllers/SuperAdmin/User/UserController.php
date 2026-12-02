@@ -199,7 +199,7 @@ class UserController extends Controller
     }
     public function search()
     {
-        $users=$this->user->search(str_slug(request('key','')));
+        $users=$this->user->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.user.index',compact('users','show_search'));
     }

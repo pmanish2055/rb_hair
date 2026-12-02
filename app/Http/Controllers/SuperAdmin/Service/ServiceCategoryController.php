@@ -155,7 +155,7 @@ class ServiceCategoryController extends Controller
     }
     public function search()
     {
-        $categories=$this->serviceCategory->search(str_slug(request('key','')));
+        $categories=$this->serviceCategory->search(\Illuminate\Support\Str::slug(request('key','')));
         $parents=$this->serviceCategory->all();
         $show_search='yes';
         return view('super-admin.service.category.index',compact('categories','parents','show_search'));

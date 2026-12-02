@@ -174,7 +174,7 @@ public function store(Request $request)
     }
     public function search()
     {
-        $banners=$this->banner->search(str_slug(request('key','')));
+        $banners=$this->banner->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.banner.index',compact('banners','show_search'));
     }
