@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Http\Controllers\FrontEnd\Reservation;
+
+use CountryState;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Mail;
+use App\Models\Model\SuperAdmin\Seo\Seo;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Model\SuperAdmin\Time\Time;
+use App\Models\Model\SuperAdmin\Clients\Clients;
+use App\Models\Model\SuperAdmin\Reservation\Reservation;
+use App\Models\Model\SuperAdmin\Service\Service;
+use App\Models\Model\SuperAdmin\Service\ServiceCategory;
+use App\Models\Model\SuperAdmin\Staff\Staff;
+use App\Models\Service\SuperAdmin\Reservation\ReservationService;
+
+class ReservationController extends Controller
+{
+    protected $reservation;
+    public  $booking_time = '';
+    function __construct(ReservationService $reservation)
+    {
+        $this->reservation=$reservation;
+    
+    }
+    public function index()
+    {
+        $data['stafs']=Staff::where('status', 'active')->orderByDesc('order')->get();
+        // return $data['stafs'];
+        $data['model'] = Seo::where('slug','services')->firstOrFail();
+        $data['meta_title'] = $data['model']->seo_title ? $data['model']->seo_title : $data['model']->title;
+        $data['meta_keywords'] = $data['model']->seo_keywords;
+        $data['meta_description'] = $data['model']->seo_description;
+        $data['bredcrumb'] = "Appointment";
+        $data['service'] = ServiceCategory::where('status', 'active')->where('parent_id', 0)->get();
+        $data['appointment_time'] = Time::where('status', 'active')->orderBy('order')->get();
+        $data['stafs']=Staff::where('status', 'active')->orderBy('order')->get();
+        // return $data['stafs'];
+        $data['reservation'] = Reservation::where('status', 'active')->orderBy('order')->get();
+        $data['service-categories']=ServiceCategory::where('status', 'active')->orderBy('order')->get();
+        // return ServiceCategory::where('status', 'active')->orderBy('order')->get();
+        return view('front-end.service.appointment',$data);
+    }
+
+   public function mail(Request $request)
+{
+    // Validate request data
+    $validator = Validator::make($request->all(), [
+        'categories' => 'required|array',
+        'categories.*' => 'required|string',
+        'sub_categories' => 'required|array',
+        'sub_categories.*' => 'required|string',
+        'booking_date' => 'required|date',
+        'booking_time' => 'required',
+        'booking_time_to' => 'required',
+        'name' => 'required|string',
+        'email' => 'required|email',
+        'address' => 'required|string',
+        'number' => 'required|string',
+        'stylist' => 'required',
+    ]);
+
+    // If validation fails
+   if ($validator->fails()) {
+        // Return back to the form with validation errors and old input
+        return redirect()->route('appointment')
+                         ->withErrors($validator)
+                         ->withInput();
+    }
+    try {
+        // Convert categories and sub-categories
+        $cat = is_array($request->categories) ? implode('; ', $request->categories) : '';
+        $subCat = is_array($request->sub_categories) ? implode('; ', $request->sub_categories) : '';
+
+        // Fetch category titles
+        $cat_title = [];
+        foreach (explode(';', $cat) as $catTit) {
+            $catValue = \App\Helpers\TreeHelper::getCheckboxValue('service_categories', $catTit);
+            if ($catValue) {
+                $cat_title[] = $catValue->title;
+            }
+        }
+
+        // Fetch sub-category titles
+        $sub_title = [];
+        foreach (explode(';', $subCat) as $subTit) {
+            $subValue = \App\Helpers\TreeHelper::getCheckboxValue('services', $subTit);
+            if ($subValue) {
+                $sub_title[] = $subValue->title;
+            }
+        }
+
+        // Prepare data
+        $data = [
+            'serv_cat_id' => $cat,
+            'serv_id' => $subCat,
+            'stylist_id' => $request->stylist,
+            'categories' => implode('; ', $cat_title),
+            'sub_categories' => implode('; ', $sub_title),
+            'booking_date' => Carbon::parse($request->booking_date)->format('Y-m-d'),
+            'booking_time' => $request->booking_time,
+            'booking_time_to' => $request->booking_time_to,
+            'name' => $request->name,
+            'email' => $request->email,
+            'address' => $request->address,
+            'dob' => $request->dob ?? null,
+            'number' => $request->number,
+            'content' => $request->body_message ?? '',
+            'booking_type' => $request->booking_type ?? 'new',
+            'is_booked' => "no",
+            'is_approved' => "no",
+            'is_read' => "no",
+        ];
+
+        // Store reservation
+        Reservation::createModel($data);
+
+        // Mark stylist as busy
+        $staff = Staff::find($request->stylist);
+        if ($staff) {
+            $staff->is_busy = 'yes';
+            $staff->save();
+        }
+
+        // Send emails to admin (correct FROM address)
+        Mail::send('emails.reservation-mail', $data, function ($message) use ($data) {
+            // Change FROM to info@rbhairlounge.com.au (matching the SMTP address)
+            $message->from('info@rbhairlounge.com.au', $data['name'])  // From the fixed email address
+                    ->to('info1@rbhairlounge.com.au')
+                    ->cc(['rbhairlounge@gmail.com'])
+                    ->subject('New Booking Info');
+        });
+
+        // Send booking confirmation to the user (correct FROM address)
+        Mail::send('emails.booking-mail', $data, function ($message) use ($data) {
+            // Always use a fixed "From" email like 'noreply@yourdomain.com' for consistency with your SMTP configuration
+            $message->from('info@rbhairlounge.com.au', 'Salon')  // Use fixed FROM address
+                    ->to($data['email'])  // To the user's email
+                    ->cc(['rbhairlounge@gmail.com'])
+                    ->subject('Appointment Request Sent for ' . env('SITE_TITLE', 'Salon'));
+        });
+
+        return Redirect::route('appointment')->with('message', 'Success! Please check your email (inbox/spam) for details.');
+    
+    } catch (\Exception $e) {
+        // Log the exception and display a more user-friendly error message
+        \Log::error('Error in sending mail: ' . $e->getMessage());
+        return Redirect::route('appointment')->with('error', $e->getMessage());
+    }
+}
+
+    public function getTime(Request $request)
+    {
+        $date= $request->get('date');
+        $stylist_id = $request->get('stylist_id');
+        if($date!='') {
+            $matched_date = Reservation::whereDate('booking_date', Carbon::parse($date)->format('Y-m-d'))->where('stylist_id', $stylist_id)->get();
+            // $matched_date = Reservation::whereDate('booking_date', Carbon::parse($date)->format('Y-m-d'))->get();
+            if (!$matched_date->isEmpty()) {
+                $booked_date = [];
+                foreach ($matched_date as $md) {
+                    $startTime = strtotime($md->booking_time);
+                    $endTime = strtotime($md->booking_time_to);
+                    // for($i=$startTime+900000; $i<=$endTime-900000; $i=$i+900000){
+                    //     $booked_date[] = date("h:i A", $i);
+                    // }
+                    $booked_date[] = $md->booking_time;
+                    $booked_date[] = $md->booking_time_to;
+                }
+                return $booked_date;
+            } else {
+                return 1;
+            }
+        }else{
+            return 0;
+        }
+    }
+public function searchBookingId(Request $request)
+{
+    $request->validate([
+        'phone_no' => 'required|string|max:15'
+    ]);
+
+    $seo = Seo::where('slug', 'services')->firstOrFail();
+
+    $data = [
+        'model' => $seo,
+        'meta_title' => $seo->seo_title ?? $seo->title,
+        'meta_keywords' => $seo->seo_keywords,
+        'meta_description' => $seo->seo_description,
+        'bredcrumb' => "Appointment",
+        'searched_book_id' => Clients::where('phone', $request->phone_no)->first(),
+        'book_no' => $request->phone_no
+    ];
+
+
+    return view('front-end.service.old_client_appointment', $data);
+}
+
+
+
+
+
+
+    // NEWLY EDITED BY TEJENDRA FOR NEW CHANGE
+    public function getTimeTo(Request $request)
+    {
+        $times=[];
+        $newTime=0;
+        foreach($request->service_id as $id){
+            $service = Service::find($id);
+            array_push($times, $service->time_to_perform);
+        }
+        
+        $time = explode(' ', $request->time);
+        $time = $time[0].$time[1];
+        $time1 = strtotime($time);
+        foreach($times as $time){
+            $newTime = $newTime+$time;
+        }
+        $endTime = date("h:i A", strtotime($newTime.' minutes', $time1));
+        return response()->json($endTime);
+    }
+}

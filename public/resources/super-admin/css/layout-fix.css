@@ -1,0 +1,808 @@
+/* Sidebar layout fix: click-toggle, no hover-expand, push content */
+
+/* Disable hover expansion of collapsed sidebar */
+.pcoded-navbar.navbar-collapsed:hover {
+  width: 80px !important;
+}
+.pcoded-navbar.navbar-collapsed:hover .header-logo {
+  width: 80px;
+}
+.pcoded-navbar.navbar-collapsed:hover .header-logo img {
+  -webkit-transform: rotateY(-90deg);
+  transform: rotateY(-90deg);
+  opacity: 0;
+}
+.pcoded-navbar.navbar-collapsed:hover .header-logo .logo-thumb {
+  -webkit-transform: rotateY(-90deg);
+  transform: rotateY(-90deg);
+  opacity: 0;
+}
+.pcoded-navbar.navbar-collapsed:hover .header-logo .mobile-menu {
+  display: none;
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-menu-caption > label {
+  -webkit-transform: rotateY(-90deg);
+  transform: rotateY(-90deg);
+  opacity: 0;
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-menu-caption:after {
+  background: rgba(169, 183, 208, 0.1);
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-badge {
+  -webkit-transform: rotateX(-90deg);
+  transform: rotateX(-90deg);
+  opacity: 0;
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-inner-navbar li > a > .pcoded-mtext {
+  -webkit-transform: rotateY(-90deg);
+  transform: rotateY(-90deg);
+  opacity: 0;
+  visibility: hidden;
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-inner-navbar li > a > .pcoded-micon + .pcoded-mtext {
+  position: absolute;
+  top: 0;
+}
+.pcoded-navbar.navbar-collapsed:hover .pcoded-inner-navbar li.pcoded-hasmenu > a:after {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* No overlay on hover; content should only respond to actual collapsed state */
+.pcoded-navbar.navbar-collapsed:hover ~ .pcoded-header,
+.pcoded-navbar.navbar-collapsed:hover ~ .pcoded-main-container {
+  margin-left: 80px;
+}
+.pcoded-navbar.navbar-collapsed:hover ~ .pcoded-header:before,
+.pcoded-navbar.navbar-collapsed:hover ~ .pcoded-main-container:before {
+  display: none;
+}
+
+/* Desktop toggle button in header */
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  color: #a9b7d0;
+  font-size: 20px;
+  margin-right: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sidebar-toggle-btn:hover {
+  color: #04a9f5;
+  background: rgba(4,169,245,0.08);
+}
+.pcoded-header .sidebar-toggle-btn span,
+.pcoded-header .sidebar-toggle-btn i {
+  color: inherit;
+}
+.pcoded-header a.sidebar-toggle-btn {
+  color: #3f4d67;
+  padding: 0 12px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Keep sidebar and main content as distinct sections */
+.pcoded-navbar {
+  z-index: 1028;
+}
+.pcoded-navbar .scroll-div.navbar-content {
+  height: calc(100vh - 70px);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+/* Hide PerfectScrollbar rails on sidebar; native scroll is more reliable */
+.pcoded-navbar .scroll-div.navbar-content .ps__rail-y,
+.pcoded-navbar .scroll-div.navbar-content .ps__rail-x {
+  display: none !important;
+}
+.pcoded-header {
+  z-index: 1027;
+}
+.pcoded-main-container {
+  position: relative;
+  z-index: 1;
+  overflow-x: hidden;
+}
+
+/* Expanded state: content offset by sidebar width */
+body:not(.sidebar-collapsed-state) .pcoded-navbar:not(.navbar-collapsed):not(.mob-open) ~ .pcoded-header {
+  margin-left: 264px;
+  width: calc(100% - 264px);
+}
+body:not(.sidebar-collapsed-state) .pcoded-navbar:not(.navbar-collapsed):not(.mob-open) ~ .pcoded-main-container {
+  margin-left: 264px;
+}
+
+/* Collapsed state: content uses remaining space */
+.pcoded-navbar.navbar-collapsed ~ .pcoded-header {
+  margin-left: 80px;
+  width: calc(100% - 80px);
+}
+.pcoded-navbar.navbar-collapsed ~ .pcoded-main-container {
+  margin-left: 80px;
+}
+
+/* Mobile: sidebar overlays, content full width */
+@media only screen and (max-width: 991px) {
+  .sidebar-toggle-btn.desktop-only, .topbar-icon-btn.desktop-only { display: none !important; }
+  .pcoded-navbar {
+    margin-left: -264px;
+  }
+  .pcoded-navbar.mob-open {
+    margin-left: 0;
+  }
+  .pcoded-navbar ~ .pcoded-header,
+  .pcoded-navbar ~ .pcoded-main-container,
+  .pcoded-navbar.navbar-collapsed ~ .pcoded-header,
+  .pcoded-navbar.navbar-collapsed ~ .pcoded-main-container {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+  .pcoded-navbar.mob-open ~ .pcoded-main-container:before {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.2);
+    z-index: 1;
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  .pcoded-navbar.navbar-collapsed .header-logo .mobile-menu {
+    display: none;
+  }
+  .pcoded-navbar:not(.navbar-collapsed) .header-logo .mobile-menu {
+    display: flex;
+  }
+}
+
+/* Prevent horizontal overflow in content */
+.pcoded-main-container .pcoded-content,
+.pcoded-main-container .pcoded-inner-content,
+.pcoded-main-container .main-body,
+.pcoded-main-container .page-wrapper {
+  max-width: 100%;
+  overflow-x: visible;
+}
+.pcoded-main-container .table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.pcoded-main-container img,
+.pcoded-main-container table {
+  max-width: 100%;
+}
+
+/* ---- Icon/label/arrow visibility fixes ---- */
+
+/* Navigation caption visibility */
+.pcoded-navbar .pcoded-menu-caption > label {
+  display: inline-block !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase;
+  color: #9fb0c7 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-menu-caption > label,
+.pcoded-navbar.navbar-collapsed:hover .pcoded-menu-caption > label {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: rotateY(-90deg) !important;
+}
+
+/* Collapsed: icons visible & centered, labels/arrows hidden */
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a {
+  padding: 10px 0;
+  text-align: center;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a > .pcoded-micon {
+  margin-right: 0;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a > .pcoded-mtext {
+  display: none !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-hasmenu > a:after,
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-hasmenu.pcoded-trigger > a:after {
+  display: none !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a .pcoded-badge {
+  display: none;
+}
+
+/* Collapsed: show flyout submenu on click/trigger, not hover */
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu {
+  display: block !important;
+  position: absolute;
+  left: 80px;
+  top: 0;
+  width: 220px;
+  background: #39465e;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+  z-index: 1030;
+  padding: 10px 0;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger {
+  position: relative;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu li a {
+  color: #a9b7d0 !important;
+  text-align: left;
+  padding: 8px 20px !important;
+  white-space: normal;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu li a:hover {
+  color: #fff !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu:after {
+  display: none;
+}
+
+/* Expanded: icons + labels + arrows visible */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a {
+  display: flex;
+  align-items: center;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a > .pcoded-micon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  margin-right: 10px;
+  font-size: 1rem;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a > .pcoded-mtext {
+  display: inline-block;
+  position: static !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a .pcoded-badge {
+  position: static !important;
+  top: auto;
+  right: auto;
+  margin-left: 8px;
+  flex-shrink: 0;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu > a {
+  position: relative;
+  padding-right: 40px;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu > a:after {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "Font Awesome 5 Free" !important;
+  font-weight: 900 !important;
+  content: "\f105";
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu.pcoded-trigger > a:after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+/* Hover/active states */
+.pcoded-navbar .pcoded-inner-navbar li > a {
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.pcoded-navbar .pcoded-inner-navbar li > a:hover {
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+.pcoded-navbar .pcoded-inner-navbar li.active > a,
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-trigger > a {
+  color: #fff;
+}
+.pcoded-navbar .pcoded-inner-navbar li > a:hover .pcoded-micon,
+.pcoded-navbar .pcoded-inner-navbar li.active > a .pcoded-micon {
+  color: #04a9f5;
+}
+
+/* Submenu arrow clarity */
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu > a:after {
+  font-size: 13px;
+  font-weight: 700;
+  color: #a9b7d0;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu.pcoded-trigger > a:after,
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu > a:hover:after {
+  color: #fff;
+}
+
+/* Sidebar brand logo */
+.pcoded-navbar .header-logo .b-brand .b-bg.sidebar-brand-logo {
+  background: #fff;
+  border-radius: 10px;
+  padding: 3px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pcoded-navbar .header-logo .b-brand .b-bg.sidebar-brand-logo .sidebar-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+}
+
+/* ---- Sidebar alignment & hierarchy polish ---- */
+.pcoded-navbar .pcoded-inner-navbar {
+  padding: 8px 0 16px;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-menu-caption {
+  padding: 18px 20px 8px !important;
+  margin: 0;
+}
+.pcoded-navbar .pcoded-inner-navbar > li > a {
+  margin: 2px 12px;
+  padding: 10px 12px !important;
+  border-radius: 10px;
+  min-height: 42px;
+}
+.pcoded-navbar .pcoded-inner-navbar > li > a > .pcoded-micon {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px !important;
+  font-size: 15px !important;
+  line-height: 1;
+}
+.pcoded-navbar .pcoded-inner-navbar > li > a > .pcoded-mtext {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu > a {
+  padding-right: 38px !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu > a:after {
+  right: 14px !important;
+  width: 14px;
+  text-align: center;
+}
+
+/* Submenu hierarchy */
+.pcoded-navbar .pcoded-submenu {
+  padding: 6px 0 8px !important;
+  margin: 2px 12px 6px !important;
+  border-radius: 10px;
+  background: rgba(0,0,0,.12) !important;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li > a {
+  padding: 9px 14px 9px 52px !important;
+  margin: 1px 8px !important;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  position: relative;
+  display: block;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li > a:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(169,183,208,.55);
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li .pcoded-submenu > li > a {
+  padding-left: 66px !important;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li .pcoded-submenu > li > a:before {
+  left: 44px;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li > a:hover {
+  background: rgba(255,255,255,.06);
+  color: #fff;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li > a:hover:before,
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li.active > a:before {
+  background: #60a5fa;
+}
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-hasmenu .pcoded-submenu li.active > a {
+  color: #fff;
+  background: rgba(96,165,250,.12);
+}
+
+/* Active parent */
+.pcoded-navbar .pcoded-inner-navbar > li.active > a,
+.pcoded-navbar .pcoded-inner-navbar > li.pcoded-trigger > a {
+  background: rgba(255,255,255,.08) !important;
+  color: #fff !important;
+}
+.pcoded-navbar .pcoded-inner-navbar > li.active > a .pcoded-micon,
+.pcoded-navbar .pcoded-inner-navbar > li.pcoded-trigger > a .pcoded-micon {
+  color: #60a5fa !important;
+}
+
+/* Collapsed alignment */
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a {
+  margin: 2px 10px;
+  padding: 10px 0 !important;
+  justify-content: center;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a > .pcoded-micon {
+  margin-right: 0 !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu {
+  left: 80px;
+  top: 0;
+  margin: 0 !important;
+  border-radius: 0 12px 12px 0;
+  padding: 10px 0 !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu li a {
+  padding: 10px 16px !important;
+  margin: 1px 8px !important;
+}
+
+/* ============================================================
+   FINAL SIDEBAR PASS - unified shell, aligned menu, clear arrows
+   ============================================================ */
+
+/* Unified dark shell with the topbar */
+.pcoded-navbar {
+  background: #1b2536 !important;
+  box-shadow: 1px 0 0 rgba(255,255,255,.06), 10px 0 30px rgba(15,23,42,.05);
+}
+.pcoded-navbar .navbar-brand,
+.pcoded-navbar .header-logo {
+  background: #1b2536 !important;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.pcoded-navbar .navbar-content.scroll-div {
+  background: #1b2536;
+}
+
+/* Section caption */
+.pcoded-navbar .pcoded-inner-navbar li.pcoded-menu-caption {
+  padding: 20px 20px 8px !important;
+}
+.pcoded-navbar .pcoded-menu-caption > label {
+  color: #8fa3bd !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em !important;
+}
+
+/* Top-level rows */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 42px;
+  margin: 2px 12px !important;
+  padding: 0 12px !important;
+  border-radius: 10px;
+  position: relative;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a > .pcoded-micon {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  margin: 0 12px 0 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  color: #a9b7d0;
+  border-radius: 7px;
+  transition: color .2s ease, background .2s ease;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a > .pcoded-mtext {
+  display: block !important;
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li.pcoded-hasmenu > a {
+  padding-right: 42px !important;
+}
+
+/* One arrow style for every expandable row (top level + nested) */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar li.pcoded-hasmenu > a:after {
+  content: "\f054" !important;
+  font-family: "Font Awesome 5 Free" !important;
+  font-weight: 900 !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  color: #8fa3bd !important;
+  border: 0 !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 16px !important;
+  width: 12px !important;
+  height: 12px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%) !important;
+  transform-origin: center center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: transform .2s ease, color .2s ease;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar li.pcoded-hasmenu.pcoded-trigger > a:after {
+  transform: translateY(-50%) rotate(90deg) !important;
+  color: #e2e8f0 !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar li.pcoded-hasmenu > a:hover:after {
+  color: #fff !important;
+}
+
+/* Submenu container */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu {
+  background: rgba(0,0,0,.16) !important;
+  border: 1px solid rgba(255,255,255,.04);
+  border-radius: 10px;
+  margin: 3px 12px 8px !important;
+  padding: 5px 0 !important;
+}
+
+/* Submenu rows: labels all start at the same x */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li > a {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 36px;
+  padding: 7px 34px 7px 44px !important;
+  margin: 1px 8px !important;
+  border-radius: 8px;
+  position: relative;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  color: #a9b7d0;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li > a > .pcoded-mtext {
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li > a:before {
+  content: "" !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: rgba(148,163,184,.55) !important;
+  position: absolute !important;
+  left: 24px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  border: 0 !important;
+}
+
+/* Nested expandable rows use their icon in the dot's slot */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li.pcoded-hasmenu > a > .pcoded-micon {
+  position: absolute !important;
+  left: 19px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  color: #8fa3bd;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li.pcoded-hasmenu > a:before {
+  display: none !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li.pcoded-hasmenu > a:after {
+  right: 16px !important;
+  font-size: 10px !important;
+}
+
+/* Third level indentation */
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li .pcoded-submenu > li > a {
+  padding-left: 60px !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li .pcoded-submenu > li > a:before {
+  left: 40px !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar .pcoded-submenu li .pcoded-submenu > li.pcoded-hasmenu > a > .pcoded-micon {
+  left: 35px !important;
+}
+
+/* Hover + selected states */
+.pcoded-navbar .pcoded-inner-navbar li > a {
+  transition: background .2s ease, color .2s ease;
+}
+.pcoded-navbar .pcoded-inner-navbar li > a:hover {
+  background: rgba(255,255,255,.06) !important;
+  color: #fff !important;
+}
+.pcoded-navbar .pcoded-inner-navbar > li.active > a,
+.pcoded-navbar .pcoded-inner-navbar > li.pcoded-trigger > a {
+  background: rgba(96,165,250,.14) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+.pcoded-navbar .pcoded-inner-navbar > li.active > a .pcoded-micon,
+.pcoded-navbar .pcoded-inner-navbar > li.pcoded-trigger > a .pcoded-micon {
+  color: #93c5fd !important;
+}
+.pcoded-navbar .pcoded-inner-navbar > li.active:after,
+.pcoded-navbar .pcoded-inner-navbar > li.pcoded-trigger:after {
+  display: none !important;
+}
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.active > a,
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.pcoded-trigger > a {
+  background: rgba(96,165,250,.12) !important;
+  color: #fff !important;
+}
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.active > a:before,
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.pcoded-trigger > a:before {
+  background: #60a5fa !important;
+}
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.active > a .pcoded-micon,
+.pcoded-navbar .pcoded-inner-navbar .pcoded-submenu li.pcoded-trigger > a .pcoded-micon {
+  color: #93c5fd !important;
+}
+
+/* Collapsed rail: centered icons, no labels or arrows */
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 42px;
+  margin: 2px 10px !important;
+  padding: 0 !important;
+  border-radius: 10px;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a > .pcoded-micon {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a > .pcoded-mtext,
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li > a .pcoded-badge,
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-hasmenu > a:after {
+  display: none !important;
+}
+
+/* Collapsed flyout */
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu {
+  left: 80px !important;
+  top: 0 !important;
+  width: 224px !important;
+  background: #16202f !important;
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 0;
+  border-radius: 0 12px 12px 0 !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35) !important;
+  padding: 8px !important;
+  margin: 0 !important;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu li > a {
+  display: block !important;
+  padding: 8px 12px !important;
+  margin: 1px 0 !important;
+  border-radius: 7px;
+  color: #cbd5e1 !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  text-align: left;
+  white-space: normal;
+}
+.pcoded-navbar.navbar-collapsed .pcoded-inner-navbar > li.pcoded-trigger > .pcoded-submenu li > a:hover {
+  background: rgba(255,255,255,.07) !important;
+  color: #fff !important;
+}
+
+/* Collapsed brand logo stays visible and centered */
+.pcoded-navbar.navbar-collapsed .header-logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 0 !important;
+}
+.pcoded-navbar.navbar-collapsed .header-logo .b-brand {
+  justify-content: center !important;
+  width: 100%;
+  margin: 0 !important;
+}
+.pcoded-navbar.navbar-collapsed .header-logo .b-bg.sidebar-brand-logo {
+  margin: 0 auto !important;
+}
+.pcoded-navbar.navbar-collapsed .header-logo img.sidebar-logo-img {
+  transform: none !important;
+  opacity: 1 !important;
+}
+.pcoded-navbar.navbar-collapsed .header-logo .b-title {
+  display: none !important;
+}
+
+/* Brand text polish */
+.pcoded-navbar .header-logo .b-brand {
+  min-width: 0;
+  max-width: 100%;
+}
+.pcoded-navbar .header-logo .b-brand .b-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Prevent wide menu labels from pushing rows past the sidebar edge */
+.pcoded-navbar .pcoded-inner-navbar > li {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.pcoded-navbar:not(.navbar-collapsed) .pcoded-inner-navbar > li > a {
+  width: auto !important;
+  max-width: calc(100% - 24px) !important;
+  box-sizing: border-box !important;
+}

@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models\Model\SuperAdmin\Banner;
+
+use Cviebrock\EloquentSluggable\Sluggable;
+use Illuminate\Database\Eloquent\Model;
+
+class Banner extends Model
+{
+    use Sluggable;
+    public function sluggable(): array
+    {
+        return [
+            'slug' => [
+                'source' => 'title'
+            ]
+        ];
+    }
+    protected $fillable=['title','content','image','display_location','status','order'];
+
+    public static function displayLocationOptions()
+    {
+        return [
+            'home_slider' => 'Home Hero Section',
+            'page_banner' => 'Inner Page Hero Banner',
+        ];
+    }
+
+    public function getDisplayLocationTextAttribute()
+    {
+        $options = self::displayLocationOptions();
+        return isset($options[$this->display_location]) ? $options[$this->display_location] : ucwords(str_replace('_', ' ', (string) $this->display_location));
+    }
+
+    protected function getStatusTextAttribute()
+    {
+        return  ucwords(str_replace( '_', ' ',$this->status));
+    }
+}
