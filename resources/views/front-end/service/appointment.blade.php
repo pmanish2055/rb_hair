@@ -60,8 +60,9 @@
           <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 01</span>
             <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-2">Choose a Service</h2>
-            <p class="text-[14px] text-on-surface-variant mb-5">Please select both a main service and its specific type.</p>
-            <div class="services-selection bg-surface-container-low p-5 rounded-xl border border-surface-container-highest overflow-auto max-h-[420px]">
+            <p class="text-[14px] text-on-surface-variant mb-2">1. Tick a <strong>main service</strong> &nbsp; 2. Then tick the <strong>specific service</strong> that appears below it.</p>
+            <p id="service-help" class="text-[13px] text-secondary font-medium mb-5">You must select at least one main service and one specific service.</p>
+            <div class="services-selection bg-surface-container-low p-4 sm:p-5 rounded-xl border border-surface-container-highest overflow-auto max-h-[480px]">
               {!! \App\Helpers\TreeHelper::mainAgainCat(
                   $name = 'categories[]',
                   $subname = 'sub_categories[]',
@@ -104,7 +105,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <div class="md:col-span-5">
                 <label class="block text-[13px] font-semibold text-on-surface mb-2" for="d_today">Preferred Date <span class="text-red-500">*</span></label>
-                <input id="d_today" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" data-provide="datepicker" name="booking_date" onchange="getTime(this.value); document.getElementById('sumDate').textContent=this.value||'—';" placeholder="Select appointment date" value="{{ old('booking_date') }}" autocomplete="off">
+                <input id="d_today" type="date" min="{{ date('Y-m-d') }}" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" name="booking_date" onchange="getTime(this.value); document.getElementById('sumDate').textContent=this.value||'—';" value="{{ old('booking_date') }}">
                 <span class="text-red-600 text-sm block mt-1" data-field="booking_date">{{ $errors->first('booking_date') }}</span>
               </div>
               <div class="md:col-span-7">
@@ -208,19 +209,21 @@
 @section('page-specific-scripts')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
 <style>
-  .services-selection ul{list-style:none;margin:0;padding:0;}
-  .services-selection > ul > li{margin-bottom:10px;padding:14px 16px;background:#fff;border:1px solid #d4e7da;border-radius:12px;}
-  .services-selection > ul > li:last-child{margin-bottom:0;}
-  .services-selection input[type="checkbox"]{width:18px;height:18px;accent-color:#005b3a;vertical-align:middle;margin-right:10px;cursor:pointer;flex-shrink:0;}
-  .services-selection label{font-weight:600;color:#0f1f17;cursor:pointer;margin:0;vertical-align:middle;font-size:15px;}
-  .services-selection .multi-collapse{display:none;margin-top:12px;padding:12px 0 0 10px;border-top:1px dashed #bec9c0;}
+  .services-selection ul{list-style:none !important;margin:0 !important;padding:0 !important;}
+  .services-selection > ul > li{margin:0 0 10px 0 !important;padding:14px 16px;background:#fff;border:1px solid #d4e7da;border-radius:12px;list-style:none !important;}
+  .services-selection > ul > li:last-child{margin-bottom:0 !important;}
+  .services-selection input[type="checkbox"]{width:18px;height:18px;min-width:18px;accent-color:#005b3a;vertical-align:middle;margin:0 10px 0 0;cursor:pointer;flex-shrink:0;}
+  .services-selection label{font-weight:600;color:#0f1f17;cursor:pointer;margin:0;display:inline;vertical-align:middle;font-size:15px;line-height:1.4;}
+  .services-selection .multi-collapse{display:none;margin-top:12px;padding:12px 14px;border-top:1px dashed #bec9c0;background:#f4fbf7;border-radius:10px;}
   .services-selection .multi-collapse.show{display:block;}
-  .services-selection .multi-collapse ul li{display:flex;align-items:flex-start;gap:0;padding:8px 0;border-bottom:1px solid #edf6f1;}
-  .services-selection .multi-collapse ul li:last-child{border-bottom:none;padding-bottom:0;}
-  .services-selection .multi-collapse label{font-weight:500;font-size:14px;color:#3f4942;line-height:1.45;}
+  .services-selection .multi-collapse ul{padding:0 !important;margin:0 !important;}
+  .services-selection .multi-collapse ul li{display:flex !important;align-items:flex-start;gap:0;padding:9px 0;border-bottom:1px solid #e3efe8;list-style:none !important;margin:0 !important;}
+  .services-selection .multi-collapse ul li:last-child{border-bottom:none;padding-bottom:2px;}
+  .services-selection .multi-collapse label{font-weight:500;font-size:14px;color:#3f4942;line-height:1.45;display:inline;}
   .services-selection .mainSer:checked + label{color:#005b3a;}
   .services-selection .subSer:checked + label{color:#005b3a;font-weight:600;}
-  @media (max-width:640px){.services-selection > ul > li{padding:12px;}}
+  .services-selection .service-sub-hint{display:block;font-size:12px;color:#6f7a71;margin:0 0 10px 0;font-weight:500;}
+  @media (max-width:640px){.services-selection > ul > li{padding:12px;}.services-selection .multi-collapse{padding:10px;}}
 </style>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
@@ -257,7 +260,7 @@ function computeEndTime(){
     .then(function(end){ if(end){ document.getElementById('booking_time_to').value = end; document.getElementById('sumEnd').textContent = end; } })
     .catch(function(){ /* leave manual/empty */ });
 }
-document.addEventListener('change', function(e){ if(e.target && e.target.name === 'sub_categories[]'){ computeEndTime(); } });
+document.addEventListener('change', function(e){ if(e.target && e.target.name === 'sub_categories[]'){ computeEndTime(); syncServiceHint(); } });
 
 function syncServiceCollapses(){
   document.querySelectorAll('.services-selection .mainSer').forEach(function(cb){
@@ -265,16 +268,44 @@ function syncServiceCollapses(){
     if(!targetSel) return;
     var panel = document.querySelector(targetSel);
     if(!panel) return;
-    if(cb.checked){ panel.classList.add('show'); } else { panel.classList.remove('show'); }
+    if(cb.checked){
+      panel.classList.add('show');
+      if(!panel.querySelector('.service-sub-hint')){
+        var hint=document.createElement('span');
+        hint.className='service-sub-hint';
+        hint.textContent='Now select the specific service below:';
+        panel.insertBefore(hint, panel.firstChild);
+      }
+    } else {
+      panel.classList.remove('show');
+    }
   });
+}
+function syncServiceHint(){
+  var cats = document.querySelectorAll('input[name="categories[]"]:checked').length;
+  var subs = document.querySelectorAll('input[name="sub_categories[]"]:checked').length;
+  var help = document.getElementById('service-help');
+  if(!help) return;
+  if(cats > 0 && subs === 0){
+    help.textContent = 'Main service selected. Now tick the specific service below it.';
+    help.className = 'text-[13px] text-red-600 font-medium mb-5';
+  } else if(cats > 0 && subs > 0){
+    help.textContent = 'Service selected.';
+    help.className = 'text-[13px] text-primary font-medium mb-5';
+  } else {
+    help.textContent = 'You must select at least one main service and one specific service.';
+    help.className = 'text-[13px] text-secondary font-medium mb-5';
+  }
 }
 document.addEventListener('change', function(e){
   if(e.target && e.target.classList && e.target.classList.contains('mainSer')){
     syncServiceCollapses();
+    syncServiceHint();
   }
 });
 // initial state (for old() restore)
 syncServiceCollapses();
+syncServiceHint();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
@@ -300,9 +331,7 @@ document.addEventListener("DOMContentLoaded", function() {
     else if (submitButton) { submitButton.disabled=true; submitButton.innerHTML='Submitting...'; setTimeout(function(){ submitButton.disabled=false; submitButton.innerHTML='Request Appointment'; }, 10000); }
     return isValid;
   }
-  if (typeof $.fn.datepicker !== 'undefined') {
-    $('#d_today').datepicker({format:'yyyy-mm-dd', autoclose:true, startDate:new Date(), todayHighlight:true}).on('changeDate', function(){ document.getElementById('sumDate').textContent = document.getElementById('d_today').value || '—'; });
-  }
+  // Native date input is used (type=date) for reliable calendar display.
   var d=document.getElementById('d_today'); if(d && d.value){ document.getElementById('date-fixed').style.display='block'; }
   var bt=document.getElementById('result'); var btt=document.getElementById('booking_time_to');
   if(bt) bt.addEventListener('change', function(){ document.getElementById('sumTime').textContent = bt.value || '—'; });
