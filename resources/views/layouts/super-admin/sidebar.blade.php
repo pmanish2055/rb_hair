@@ -110,6 +110,9 @@
                                 <li data-username="icons Feather Fontawsome flag material simple line themify" class="nav-item ">
                                     <a href="{{route('site-setting.edit',1)}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-cogs"></i></span><span class="pcoded-mtext">Site Settings</span></a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{route('phorest-setting.edit')}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-plug"></i></span><span class="pcoded-mtext">Phorest API</span></a>
+                                </li>
                                 @endif
                             </ul>
                     </li>

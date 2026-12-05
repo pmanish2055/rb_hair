@@ -16,3 +16,5 @@ use Illuminate\Http\Request;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
+
+Route::get('/phorest/connection', [\App\Http\Controllers\Api\PhorestConnectionController::class, 'test']);

@@ -1,150 +1,280 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? 'Appointment'])
 @section('content')
+@php
+  $phone = $site_data->tel_no ?? '(02) 8065 4661';
+  $phoneHref = $phone ? 'tel:' . preg_replace('/[^0-9+]/', '', $phone) : '#';
+  $hours = $site_data->open_hours ?? 'Monday – Sunday: 9:30 AM – 6:30 PM';
+@endphp
 <div class="flex flex-col w-full">
-  <section class="w-full bg-surface-container-low px-5 lg:px-margin py-space-xl">
-    <div class="max-w-7xl mx-auto flex flex-col gap-space-lg">
-      <div class="flex flex-wrap items-center justify-between gap-space-sm">
-        <nav class="flex items-center gap-space-xs font-label-md text-label-md uppercase text-on-surface-variant tracking-wider">
-          <a class="hover:text-primary transition-colors" href="{{ route('home.index') }}">Home</a>
-          <span class="text-outline-variant">/</span>
-          <span class="text-primary font-semibold">Book Appointment</span>
-        </nav>
-        <div class="inline-flex items-center gap-2 bg-surface-container-lowest text-primary px-space-md py-1 rounded-full shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
-          <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Mortdale Boutique Concierge</span>
-        </div>
+  <!-- 50/50 Editorial Header -->
+  <section class="w-full bg-surface-container-low border-b border-surface-container-highest">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] overflow-hidden bg-surface-container">
+        <img alt="RB Hair &amp; Beauty Lounge Salon" class="w-full h-full object-cover" src="{{ asset('uploads/Banner/slide-1_1554633321.jpg') }}">
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-end">
-        <div class="lg:col-span-8">
-          <p class="font-label-lg text-label-lg uppercase tracking-widest text-secondary font-semibold mb-2">Bespoke Hair Artistry &amp; Holistic Beauty</p>
-          <h1 class="font-headline-xl-mobile lg:text-headline-xl text-primary font-semibold tracking-tight leading-[1.1]">Reserve Your <span class="italic font-normal text-secondary">Sanctuary Experience</span> in Mortdale</h1>
+      <div class="lg:col-span-7 flex flex-col justify-center px-6 md:px-12 py-12 lg:py-16">
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Online Booking • Mortdale</span>
+        <h1 class="font-headline-xl text-[42px] lg:text-[52px] leading-[1.12] text-primary font-semibold mb-4">Book Your Appointment</h1>
+        <p class="text-[17px] leading-[1.65] text-on-surface-variant max-w-xl mb-6">Choose your service, preferred stylist, and time below. No upfront payment is needed—simply pay when you visit the salon.</p>
+        <div class="flex flex-wrap gap-6 text-[14px] text-on-surface-variant font-medium">
+          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">schedule</span><span>{{ $hours }}</span></div>
+          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">call</span><a class="text-primary font-semibold hover:underline" href="{{ $phoneHref }}">{{ $phone }}</a></div>
         </div>
-        <div class="lg:col-span-4"><p class="font-body-md text-body-md text-on-surface-variant">Select your service, choose your preferred time, and our team will confirm your appointment.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="w-full max-w-7xl mx-auto px-5 lg:px-margin py-space-xl">
-    @if (session()->has('message'))
-      <div class="mb-6 p-4 rounded-lg bg-surface-container text-primary font-body-md flex items-center gap-2"><span class="material-symbols-outlined">check_circle</span><span>{{ session()->get('message') }}</span></div>
+  <section class="max-w-7xl mx-auto px-6 md:px-10 py-14 lg:py-20">
+    @if(session()->has('message'))
+      <div class="mb-6 p-4 rounded-lg bg-surface-container border border-primary/10 text-primary font-medium flex items-center gap-2"><span class="material-symbols-outlined text-primary-container">check_circle</span><span>{{ session()->get('message') }}</span></div>
     @endif
-    @if (session()->has('error'))
-      <div class="mb-6 p-4 rounded-lg bg-red-50 text-red-700 font-body-md flex items-center gap-2"><span class="material-symbols-outlined">error</span><span>{{ session()->get('error') }}</span></div>
+    @if(session()->has('error'))
+      <div class="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 font-medium"><span>{{ session()->get('error') }}</span></div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-      <div class="lg:col-span-7 bg-surface-container-lowest p-6 md:p-8 rounded-xl shadow-md">
-        <div class="mb-6">
-          <h5 class="font-headline-sm text-primary font-semibold">Customer Type <span class="text-red-500">*</span></h5>
-          <div class="flex gap-4 mt-2">
-            <label class="inline-flex items-center gap-2"><input type="radio" name="booking_type" id="new" value="new" checked onclick="yes_booking()" class="text-primary focus:ring-primary"><span>New Customer</span></label>
-            <label class="inline-flex items-center gap-2"><input type="radio" name="booking_type" id="old" value="old" onclick="no_booking()" class="text-primary focus:ring-primary"><span>Existing Customer</span></label>
-          </div>
-          <span class="text-red-600 text-sm block mt-1" data-field="booking_type"></span>
-        </div>
-
-        <div id="old_booking_number" style="display:none;" class="mb-6 p-4 bg-surface-container-low rounded-lg">
-          <form action="{{ route('book-id.search') }}" method="post">
-            {!! csrf_field() !!}
-            <label class="block font-label-sm uppercase tracking-wider text-on-surface mb-1">Search By Phone Number</label>
-            <div class="flex gap-2">
-              <input type="text" class="flex-1 bg-surface px-3 py-2 rounded border-0 focus:ring-2 focus:ring-primary" name="phone_no" placeholder="Enter your phone number" required>
-              <button type="submit" class="bg-primary text-on-primary px-4 py-2 rounded font-label-md uppercase">Search</button>
-            </div>
-          </form>
-        </div>
-
-        <form method="post" action="{{ route('book-appointment.mail') }}" id="reserve">
-          {!! csrf_field() !!}
-          <div id="cust_info">
-            <div class="mb-6">
-              <h5 class="font-headline-sm text-primary font-semibold mb-3">Customer Information <span class="text-red-500">*</span></h5>
-              <div class="space-y-4">
-                <div><label for="name" class="block font-label-sm uppercase tracking-wider mb-1">Full Name <span class="text-red-500">*</span></label><input type="text" class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" id="name" name="name" value="{{ old('name') }}"><span class="text-red-600 text-sm" data-field="name">{{ $errors->first('name') }}</span></div>
-                <div><label for="address" class="block font-label-sm uppercase tracking-wider mb-1">Address <span class="text-red-500">*</span></label><input type="text" class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" id="address" name="address" value="{{ old('address') }}"><span class="text-red-600 text-sm" data-field="address">{{ $errors->first('address') }}</span></div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label for="email" class="block font-label-sm uppercase tracking-wider mb-1">Email <span class="text-red-500">*</span></label><input type="email" class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" id="email" name="email" value="{{ old('email') }}"><span class="text-red-600 text-sm" data-field="email">{{ $errors->first('email') }}</span></div>
-                  <div><label for="number" class="block font-label-sm uppercase tracking-wider mb-1">Contact Number <span class="text-red-500">*</span></label><input type="text" class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" id="number" name="number" value="{{ old('number') }}"><span class="text-red-600 text-sm" data-field="number">{{ $errors->first('number') }}</span></div>
-                </div>
-                <div><label for="body_message" class="block font-label-sm uppercase tracking-wider mb-1">Additional Message (Optional)</label><textarea class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" id="body_message" rows="3" name="body_message">{{ old('body_message') }}</textarea></div>
-              </div>
-            </div>
-
-            <div class="mb-6">
-              <h5 class="font-headline-sm text-primary font-semibold mb-2">Service Selection <span class="text-red-500">*</span></h5>
-              <p class="text-sm text-on-surface-variant mb-3">Please select both a main service and its specific type.</p>
-              <div class="services-selection bg-surface-container-low p-4 rounded-lg overflow-auto">
-                {!! \App\Helpers\TreeHelper::mainAgainCat(
-                    $name = 'categories[]',
-                    $subname = 'sub_categories[]',
-                    $table = 'service_categories',
-                    $base_id = 0,
-                    $terms = null,
-                    $order_by = 'order',
-                    $order = 'asc',
-                ) !!}
-              </div>
-              <span class="text-red-600 text-sm" data-field="categories"></span>
-              <span class="text-red-600 text-sm" data-field="sub_categories"></span>
-            </div>
-
-            <div class="mb-6">
-              <h5 class="font-headline-sm text-primary font-semibold mb-3">Appointment Details <span class="text-red-500">*</span></h5>
-              <input type="hidden" id="stylist_id" name="stylist" value="11">
-              <span class="text-red-600 text-sm" data-field="stylist">{{ $errors->first('stylist') }}</span>
-
-              <div class="mb-4">
-                <label for="d_today" class="block font-label-sm uppercase tracking-wider mb-1">Appointment Date <span class="text-red-500">*</span></label>
-                <input id="d_today" class="w-full bg-surface-container-low px-4 py-3 rounded-lg border-0 focus:ring-2 focus:ring-primary" data-provide="datepicker" name="booking_date" onchange="getTime(this.value)" placeholder="Select appointment date" value="{{ old('booking_date') }}">
-                <span class="text-red-600 text-sm" data-field="booking_date">{{ $errors->first('booking_date') }}</span>
-              </div>
-
-              <div class="form-group" id="date-fixed" style="display:none;">
-                <label class="block font-label-sm uppercase tracking-wider mb-1">Available Time Slots <span class="text-red-500">*</span></label>
-                <div class="time-slots mb-3" id="date-fixed-button"></div>
-                <div class="bg-surface-container-low p-4 rounded-lg grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label for="result" class="block font-label-sm uppercase tracking-wider mb-1">From:</label><input type="text" id="result" class="w-full bg-surface px-3 py-2 rounded border-0" name="booking_time" readonly value="{{ old('booking_time') }}"><span class="text-red-600 text-sm" data-field="booking_time">{{ $errors->first('booking_time') }}</span></div>
-                  <div><label for="booking_time_to" class="block font-label-sm uppercase tracking-wider mb-1">To:</label><input type="text" id="booking_time_to" class="w-full bg-surface px-3 py-2 rounded border-0" name="booking_time_to" readonly value="{{ old('booking_time_to') }}"><span class="text-red-600 text-sm" data-field="booking_time_to">{{ $errors->first('booking_time_to') }}</span></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="text-center pt-2">
-              <button type="submit" class="bg-primary text-on-primary hover:bg-primary-container px-space-xl py-space-sm rounded font-label-lg text-label-lg uppercase tracking-wider font-semibold shadow-md transition-all"><span class="material-symbols-outlined text-[18px] align-middle mr-1">calendar_month</span> Book Appointment</button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div class="lg:col-span-5 flex flex-col gap-6" id="serv_info">
-        <div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden min-h-[320px]">
-          @if(!empty($site_data->address_2))
-            <iframe src="{{ $site_data->address_2 }}" width="100%" height="320" frameborder="0" style="border:0" allowfullscreen loading="lazy"></iframe>
-          @endif
-        </div>
-        <div class="bg-surface-container-lowest rounded-xl shadow-md p-6 text-center">
-          <h3 class="font-headline-sm text-primary mb-4">Need Assistance?</h3>
-          @if(!empty($site_data->tel_no))
-            <div class="mb-3"><a href="tel:{{ preg_replace('/[^0-9+]/','',$site_data->tel_no) }}" class="text-primary font-semibold">{{ $site_data->tel_no }}</a></div>
-          @endif
-          @if(!empty($site_data->email))
-            <div><a href="mailto:{{ $site_data->email }}" class="text-primary font-semibold">{{ $site_data->email }}</a></div>
-          @endif
-        </div>
-      </div>
+    <div class="mb-6 flex flex-wrap items-center gap-3 text-[14px]">
+      <span class="text-on-surface-variant">Already have a booking ID?</span>
+      <button type="button" onclick="document.getElementById('old-booking-wrap').classList.toggle('hidden')" class="text-primary font-semibold underline underline-offset-2">Find my booking</button>
     </div>
+    <div id="old-booking-wrap" class="hidden mb-8 bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-6 max-w-xl">
+      <form action="{{ route('book-id.search') }}" method="post" class="flex flex-col sm:flex-row gap-3 items-end">
+        {!! csrf_field() !!}
+        <div class="flex-1 w-full">
+          <label class="block text-[13px] font-semibold text-on-surface mb-2" for="phone_no">Booking Phone Number</label>
+          <input type="text" id="phone_no" name="phone_no" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] focus:border-primary focus:outline-none" placeholder="Enter phone number">
+        </div>
+        <button type="submit" class="bg-primary text-on-primary hover:bg-primary-container px-6 py-3 rounded-lg text-[13px] uppercase tracking-wider font-semibold">Search</button>
+      </form>
+    </div>
+
+    <form method="post" action="{{ route('book-appointment.mail') }}" id="reserve">
+      {!! csrf_field() !!}
+      <input type="hidden" name="booking_type" value="new">
+      <input type="hidden" id="stylist" name="stylist" value="{{ old('stylist', optional($stafs->first())->id) }}">
+      <input type="hidden" id="stylist_id" value="{{ old('stylist', optional($stafs->first())->id) }}">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 space-y-8">
+
+          <!-- Step 1: Service -->
+          <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 01</span>
+            <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-2">Choose a Service</h2>
+            <p class="text-[14px] text-on-surface-variant mb-5">Please select both a main service and its specific type.</p>
+            <div class="services-selection bg-surface-container-low p-5 rounded-xl border border-surface-container-highest overflow-auto max-h-[420px]">
+              {!! \App\Helpers\TreeHelper::mainAgainCat(
+                  $name = 'categories[]',
+                  $subname = 'sub_categories[]',
+                  $table = 'service_categories',
+                  $base_id = 0,
+                  $terms = null,
+                  $order_by = 'order',
+                  $order = 'asc',
+              ) !!}
+            </div>
+            <span class="text-red-600 text-sm block mt-2" data-field="categories">{{ $errors->first('categories') }}</span>
+            <span class="text-red-600 text-sm block" data-field="sub_categories">{{ $errors->first('sub_categories') }}</span>
+          </div>
+
+          <!-- Step 2: Stylist -->
+          <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 02</span>
+            <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Choose Your Stylist</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="stylistCards">
+              @forelse($stafs as $i => $staf)
+                @php $checked = old('stylist') ? (old('stylist') == $staf->id) : ($i === 0); @endphp
+                <label class="stylist-card p-5 rounded-xl border {{ $checked ? 'border-2 border-primary bg-surface-container-low' : 'border-outline-variant' }} hover:border-primary cursor-pointer flex items-center gap-3 transition-colors">
+                  <input class="text-primary focus:ring-primary" name="stylist_pick" type="radio" value="{{ $staf->id }}" {{ $checked ? 'checked' : '' }} onchange="pickStylist(this)">
+                  <div>
+                    <span class="font-semibold text-[16px] text-on-surface block">{{ $staf->name ?? ($staf->first_name.' '.$staf->last_name) }}</span>
+                    <span class="text-[13px] text-on-surface-variant">Professional Stylist</span>
+                  </div>
+                </label>
+              @empty
+                <p class="text-on-surface-variant">No stylists available right now. Please call us.</p>
+              @endforelse
+            </div>
+            <span class="text-red-600 text-sm block mt-2" data-field="stylist">{{ $errors->first('stylist') }}</span>
+          </div>
+
+          <!-- Step 3: Date & Time -->
+          <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 03</span>
+            <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Pick a Day &amp; Time</h2>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              <div class="md:col-span-5">
+                <label class="block text-[13px] font-semibold text-on-surface mb-2" for="d_today">Preferred Date <span class="text-red-500">*</span></label>
+                <input id="d_today" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" data-provide="datepicker" name="booking_date" onchange="getTime(this.value); document.getElementById('sumDate').textContent=this.value||'—';" placeholder="Select appointment date" value="{{ old('booking_date') }}" autocomplete="off">
+                <span class="text-red-600 text-sm block mt-1" data-field="booking_date">{{ $errors->first('booking_date') }}</span>
+              </div>
+              <div class="md:col-span-7">
+                <label class="block text-[13px] font-semibold text-on-surface mb-2">Available Times <span class="text-red-500">*</span></label>
+                <div id="date-fixed" style="display:none;">
+                  <div class="time-slots mb-3 flex flex-wrap gap-2" id="date-fixed-button">
+                    @foreach(($appointment_time ?? []) as $time)
+                      @php $tval = $time->time ?? $time->title ?? ''; @endphp
+                      @if($tval)
+                        <button type="button" class="time-pill py-2.5 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary text-[14px] font-medium transition-colors" data-time="{{ $tval }}" onclick="selectTimeSlot(this)">{{ $tval }}</button>
+                      @endif
+                    @endforeach
+                  </div>
+                </div>
+                <div class="bg-surface-container-low p-4 rounded-lg grid grid-cols-1 sm:grid-cols-2 gap-4 border border-surface-container-highest">
+                  <div>
+                    <label for="result" class="block text-[13px] font-semibold text-on-surface mb-2">From</label>
+                    <input type="text" id="result" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 text-[15px]" name="booking_time" readonly value="{{ old('booking_time') }}" placeholder="Select time">
+                    <span class="text-red-600 text-sm block mt-1" data-field="booking_time">{{ $errors->first('booking_time') }}</span>
+                  </div>
+                  <div>
+                    <label for="booking_time_to" class="block text-[13px] font-semibold text-on-surface mb-2">To</label>
+                    <input type="text" id="booking_time_to" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 text-[15px]" name="booking_time_to" readonly value="{{ old('booking_time_to') }}" placeholder="Auto-calculated">
+                    <span class="text-red-600 text-sm block mt-1" data-field="booking_time_to">{{ $errors->first('booking_time_to') }}</span>
+                  </div>
+                </div>
+                <p class="text-[12px] text-on-surface-variant mt-2">Select a date, then pick a start time. End time is calculated from selected services.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Details -->
+          <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 04</span>
+            <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Your Contact Details</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+              <div>
+                <label class="block text-[13px] font-semibold text-on-surface mb-2" for="name">Full Name <span class="text-red-500">*</span></label>
+                <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="name" name="name" value="{{ old('name') }}" placeholder="Your full name" type="text">
+                <span class="text-red-600 text-sm" data-field="name">{{ $errors->first('name') }}</span>
+              </div>
+              <div>
+                <label class="block text-[13px] font-semibold text-on-surface mb-2" for="number">Mobile Number <span class="text-red-500">*</span></label>
+                <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="number" name="number" value="{{ old('number') }}" placeholder="0400 000 000" type="text">
+                <span class="text-red-600 text-sm" data-field="number">{{ $errors->first('number') }}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+              <div>
+                <label class="block text-[13px] font-semibold text-on-surface mb-2" for="email">Email Address <span class="text-red-500">*</span></label>
+                <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="email" name="email" value="{{ old('email') }}" placeholder="you@example.com" type="email">
+                <span class="text-red-600 text-sm" data-field="email">{{ $errors->first('email') }}</span>
+              </div>
+              <div>
+                <label class="block text-[13px] font-semibold text-on-surface mb-2" for="address">Address <span class="text-red-500">*</span></label>
+                <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="address" name="address" value="{{ old('address') }}" placeholder="Your suburb/city" type="text">
+                <span class="text-red-600 text-sm" data-field="address">{{ $errors->first('address') }}</span>
+              </div>
+            </div>
+            <div class="mb-5">
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="body_message">Anything We Should Know? (Optional)</label>
+              <textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="body_message" name="body_message" placeholder="Share any hair goals, inspiration notes, or allergies..." rows="3">{{ old('body_message') }}</textarea>
+            </div>
+            <div>
+              @captcha
+              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+              <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sticky Summary -->
+        <div class="lg:col-span-4">
+          <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm sticky top-28">
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Your Booking</span>
+            <h3 class="font-headline-md text-[26px] text-primary font-semibold mb-6">Appointment Summary</h3>
+            <div class="space-y-4 text-[15px] border-b border-surface-container-highest pb-6 mb-6">
+              <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Stylist</span><span class="font-semibold text-on-surface text-right" id="sumStylist">{{ optional($stafs->first())->name ?? '—' }}</span></div>
+              <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Date</span><span class="font-semibold text-on-surface" id="sumDate">{{ old('booking_date', '—') }}</span></div>
+              <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Time</span><span class="font-semibold text-on-surface" id="sumTime">{{ old('booking_time', '—') }}</span></div>
+              <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Ends</span><span class="font-semibold text-on-surface" id="sumEnd">{{ old('booking_time_to', '—') }}</span></div>
+            </div>
+            <button class="w-full bg-primary text-on-primary hover:bg-primary-container py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Request Appointment</button>
+            <div class="mt-6 pt-5 border-t border-surface-container-highest space-y-2 text-[13px] text-on-surface-variant">
+              <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">check_circle</span> No upfront payment required</p>
+              <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">check_circle</span> Free changes up to 24 hours before</p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-surface-container-highest">
+              <p class="text-[13px] text-on-surface-variant mb-2">Need help?</p>
+              @if(!empty($site_data->tel_no))<p><a class="text-primary font-semibold" href="{{ $phoneHref }}">{{ $site_data->tel_no }}</a></p>@endif
+              @if(!empty($site_data->email))<p class="mt-1"><a class="text-primary text-[14px]" href="mailto:{{ $site_data->email }}">{{ $site_data->email }}</a></p>@endif
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
   </section>
 </div>
 @endsection
 
 @section('page-specific-scripts')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+<style>
+  .services-selection ul{list-style:none;margin:0;padding:0;}
+  .services-selection > ul > li{margin-bottom:10px;padding:14px 16px;background:#fff;border:1px solid #d4e7da;border-radius:12px;}
+  .services-selection > ul > li:last-child{margin-bottom:0;}
+  .services-selection input[type="checkbox"]{width:18px;height:18px;accent-color:#005b3a;vertical-align:middle;margin-right:10px;cursor:pointer;flex-shrink:0;}
+  .services-selection label{font-weight:600;color:#0f1f17;cursor:pointer;margin:0;vertical-align:middle;font-size:15px;}
+  .services-selection .multi-collapse{display:none;margin-top:12px;padding:12px 0 0 10px;border-top:1px dashed #bec9c0;}
+  .services-selection .multi-collapse.show{display:block;}
+  .services-selection .multi-collapse ul li{display:flex;align-items:flex-start;gap:0;padding:8px 0;border-bottom:1px solid #edf6f1;}
+  .services-selection .multi-collapse ul li:last-child{border-bottom:none;padding-bottom:0;}
+  .services-selection .multi-collapse label{font-weight:500;font-size:14px;color:#3f4942;line-height:1.45;}
+  .services-selection .mainSer:checked + label{color:#005b3a;}
+  .services-selection .subSer:checked + label{color:#005b3a;font-weight:600;}
+  @media (max-width:640px){.services-selection > ul > li{padding:12px;}}
+</style>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script type="text/javascript">
-function yes_booking(){ document.getElementById('old_booking_number').style.display='none'; document.getElementById('cust_info').style.display='block'; document.getElementById('serv_info').style.display='block'; }
-function no_booking(){ document.getElementById('serv_info').style.display='block'; document.getElementById('cust_info').style.display='none'; document.getElementById('old_booking_number').style.display='block'; }
 function getTime(date){ if(date){ document.getElementById('date-fixed').style.display='block'; } else { document.getElementById('date-fixed').style.display='none'; } }
+function pickStylist(input){
+  document.querySelectorAll('.stylist-card').forEach(function(c){ c.classList.remove('border-2','border-primary','bg-surface-container-low'); c.classList.add('border','border-outline-variant'); });
+  var card = input.closest('.stylist-card');
+  card.classList.remove('border','border-outline-variant'); card.classList.add('border-2','border-primary','bg-surface-container-low');
+  document.getElementById('stylist').value = input.value;
+  document.getElementById('stylist_id').value = input.value;
+  var nameEl = card.querySelector('.font-semibold');
+  document.getElementById('sumStylist').textContent = nameEl ? nameEl.textContent.trim() : '—';
+}
+function selectTimeSlot(btn){
+  document.querySelectorAll('.time-pill').forEach(function(p){ p.classList.remove('border-2','border-primary','bg-surface-container-low','text-primary','font-semibold'); p.classList.add('border','border-outline-variant','text-on-surface-variant','font-medium'); });
+  btn.classList.remove('border','border-outline-variant','text-on-surface-variant','font-medium');
+  btn.classList.add('border-2','border-primary','bg-surface-container-low','text-primary','font-semibold');
+  var t = btn.getAttribute('data-time');
+  document.getElementById('result').value = t;
+  document.getElementById('sumTime').textContent = t || '—';
+  computeEndTime();
+}
+function computeEndTime(){
+  var time = document.getElementById('result').value;
+  var ids = [];
+  document.querySelectorAll('input[name="sub_categories[]"]:checked').forEach(function(cb){ ids.push(cb.value); });
+  if(!time || ids.length === 0){ return; }
+  var params = new URLSearchParams();
+  params.append('time', time);
+  ids.forEach(function(id){ params.append('service_id[]', id); });
+  fetch('{{ route("appointment.getTimeTo") }}?' + params.toString(), { headers: { 'X-Requested-With':'XMLHttpRequest','Accept':'application/json' }})
+    .then(function(r){ return r.json(); })
+    .then(function(end){ if(end){ document.getElementById('booking_time_to').value = end; document.getElementById('sumEnd').textContent = end; } })
+    .catch(function(){ /* leave manual/empty */ });
+}
+document.addEventListener('change', function(e){ if(e.target && e.target.name === 'sub_categories[]'){ computeEndTime(); } });
+
+function syncServiceCollapses(){
+  document.querySelectorAll('.services-selection .mainSer').forEach(function(cb){
+    var targetSel = cb.getAttribute('href') || cb.getAttribute('data-bs-target');
+    if(!targetSel) return;
+    var panel = document.querySelector(targetSel);
+    if(!panel) return;
+    if(cb.checked){ panel.classList.add('show'); } else { panel.classList.remove('show'); }
+  });
+}
+document.addEventListener('change', function(e){
+  if(e.target && e.target.classList && e.target.classList.contains('mainSer')){
+    syncServiceCollapses();
+  }
+});
+// initial state (for old() restore)
+syncServiceCollapses();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
@@ -152,32 +282,33 @@ document.addEventListener("DOMContentLoaded", function() {
   const submitButton = reserveForm ? reserveForm.querySelector('button[type="submit"]') : null;
   function validateForm(event) {
     let isValid = true; let errorMessages = {};
-    const requiredFields = {'name':'Customer Full Name is required','address':'Address is required','email':'Email Address is required','number':'Contact Number is required','booking_date':'Appointment Date is required','booking_time':'Booking Time is required','booking_time_to':'Booking End Time is required'};
-    const bookingTypeNew = document.getElementById('new'); const bookingTypeOld = document.getElementById('old');
-    if (!bookingTypeNew.checked && !bookingTypeOld.checked) { errorMessages['booking_type'] = 'Please select if you are a new customer'; isValid = false; }
-    if (bookingTypeNew.checked) {
-      Object.keys(requiredFields).forEach(field => { const element = document.getElementsByName(field)[0]; if (element && (!element.value || element.value.trim() === '')) { errorMessages[field] = requiredFields[field]; isValid = false; } });
-      const emailField = document.getElementsByName('email')[0];
-      if (emailField && emailField.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value)) { errorMessages['email']='Please enter a valid email address'; isValid=false; }
-      const numberField = document.getElementsByName('number')[0];
-      if (numberField && numberField.value && !/^[0-9\s\+\-\(\)]{8,20}$/.test(numberField.value)) { errorMessages['number']='Please enter a valid phone number'; isValid=false; }
-      const bookingDateField = document.getElementsByName('booking_date')[0];
-      if (bookingDateField && bookingDateField.value) { const bookingDate=new Date(bookingDateField.value); const today=new Date(); today.setHours(0,0,0,0); if(bookingDate < today){ errorMessages['booking_date']='Appointment date must be today or future date'; isValid=false; } }
-    }
+    const requiredFields = {'name':'Full name is required','address':'Address is required','email':'Email address is required','number':'Mobile number is required','booking_date':'Appointment date is required','booking_time':'Booking time is required','booking_time_to':'Booking end time is required'};
+    Object.keys(requiredFields).forEach(field => { const element = document.getElementsByName(field)[0]; if (element && (!element.value || element.value.trim() === '')) { errorMessages[field] = requiredFields[field]; isValid = false; } });
+    const emailField = document.getElementsByName('email')[0];
+    if (emailField && emailField.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value)) { errorMessages['email']='Please enter a valid email address'; isValid=false; }
+    const numberField = document.getElementsByName('number')[0];
+    if (numberField && numberField.value && !/^[0-9\s\+\-\(\)]{8,20}$/.test(numberField.value)) { errorMessages['number']='Please enter a valid phone number'; isValid=false; }
     const categoriesChecked = document.querySelectorAll('input[name="categories[]"]:checked');
     const subCategoriesChecked = document.querySelectorAll('input[name="sub_categories[]"]:checked');
     if (categoriesChecked.length === 0) { errorMessages['categories']='Please select at least one service category'; isValid=false; }
     if (subCategoriesChecked.length === 0) { errorMessages['sub_categories']='Please select at least one specific service'; isValid=false; }
-    const stylistId = document.getElementById('stylist_id');
+    const stylistId = document.getElementById('stylist');
     if (!stylistId.value) { errorMessages['stylist']='Please select a stylist'; isValid=false; }
     document.querySelectorAll('.text-red-600[data-field]').forEach(span => span.innerHTML = '');
-    Object.keys(errorMessages).forEach(field => { const errorField = document.querySelector(`.text-red-600[data-field="${field}"], .text-danger[data-field="${field}"]`); if (errorField) errorField.innerHTML = errorMessages[field]; });
-    if (!isValid) { event.preventDefault(); } else if (submitButton) { submitButton.disabled=true; submitButton.innerHTML='Submitting...'; setTimeout(function(){ submitButton.disabled=false; submitButton.innerHTML='Book Appointment'; }, 10000); }
+    Object.keys(errorMessages).forEach(field => { const errorField = document.querySelector('.text-red-600[data-field="'+field+'"]'); if (errorField) errorField.innerHTML = errorMessages[field]; });
+    if (!isValid) { event.preventDefault(); const firstErr = document.querySelector('.text-red-600[data-field]:not(:empty)'); if(firstErr){ firstErr.scrollIntoView({behavior:'smooth', block:'center'}); } }
+    else if (submitButton) { submitButton.disabled=true; submitButton.innerHTML='Submitting...'; setTimeout(function(){ submitButton.disabled=false; submitButton.innerHTML='Request Appointment'; }, 10000); }
     return isValid;
   }
   if (typeof $.fn.datepicker !== 'undefined') {
-    $('#d_today').datepicker({format:'yyyy-mm-dd', autoclose:true, startDate:new Date(), todayHighlight:true});
+    $('#d_today').datepicker({format:'yyyy-mm-dd', autoclose:true, startDate:new Date(), todayHighlight:true}).on('changeDate', function(){ document.getElementById('sumDate').textContent = document.getElementById('d_today').value || '—'; });
   }
+  var d=document.getElementById('d_today'); if(d && d.value){ document.getElementById('date-fixed').style.display='block'; }
+  var bt=document.getElementById('result'); var btt=document.getElementById('booking_time_to');
+  if(bt) bt.addEventListener('change', function(){ document.getElementById('sumTime').textContent = bt.value || '—'; });
+  if(btt) btt.addEventListener('change', function(){ document.getElementById('sumEnd').textContent = btt.value || '—'; });
+  // also watch for programmatic value sets
+  setInterval(function(){ var v=document.getElementById('result').value; var v2=document.getElementById('booking_time_to').value; if(v) document.getElementById('sumTime').textContent=v; if(v2) document.getElementById('sumEnd').textContent=v2; }, 800);
   if (reserveForm) reserveForm.addEventListener('submit', validateForm);
 });
 </script>

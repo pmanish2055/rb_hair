@@ -10,12 +10,54 @@
 <title>@isset($pagetitle) {{ $pagetitle }} : {{ SITE_TITLE }} @else {{ SITE_TITLE }} @endisset</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <style>
-@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
+@font-face {
+  font-family: 'Lavish';
+  src: url('/fonts/Lavish-Regular.woff2') format('woff2'),
+       url('/fonts/Lavish-Regular.woff') format('woff'),
+       url('/fonts/Lavish-Regular.ttf') format('truetype'),
+       url('/fonts/Lavish Regular.woff2') format('woff2'),
+       url('/fonts/Lavish Regular.woff') format('woff'),
+       url('/fonts/Lavish Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavish';
+  src: url('/fonts/Lavish-Medium.woff2') format('woff2'),
+       url('/fonts/Lavish-Medium.woff') format('woff'),
+       url('/fonts/Lavish-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavish';
+  src: url('/fonts/Lavish-Semibold.woff2') format('woff2'),
+       url('/fonts/Lavish-Semibold.woff') format('woff'),
+       url('/fonts/Lavish-Semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavish';
+  src: url('/fonts/Lavish-Bold.woff2') format('woff2'),
+       url('/fonts/Lavish-Bold.woff') format('woff'),
+       url('/fonts/Lavish-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Lavish',sans-serif;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
 ::-webkit-scrollbar{display:none;}
+body, .font-body-sm, .font-body-md, .font-body-lg, .font-label-sm, .font-label-md, .font-label-lg,
+.font-headline-sm, .font-headline-md, .font-headline-lg, .font-headline-xl, .font-headline-lg-mobile, .font-headline-xl-mobile,
+h1,h2,h3,h4,h5,h6,p,a,span,li,button,input,textarea,select,label,div { font-family: 'Lavish', sans-serif !important; }
+.material-symbols-outlined { font-family: 'Material Symbols Outlined' !important; }
 </style>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -28,7 +70,7 @@
         },
         borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
         spacing: { "margin": "2.5rem", "space-xl": "2.5rem", "gutter": "1.5rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter-mobile": "1rem", "margin-mobile": "1.25rem", "space-xs": "0.25rem", "space-md": "1rem" },
-        fontFamily: { "body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-md":["Playfair Display"],"headline-xl":["Playfair Display"],"headline-lg-mobile":["Playfair Display"],"headline-sm":["Playfair Display"],"label-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-xl-mobile":["Playfair Display"],"body-lg":["Plus Jakarta Sans"],"headline-lg":["Playfair Display"] },
+        fontFamily: { "body-sm":["Lavish","sans-serif"],"body-md":["Lavish","sans-serif"],"label-md":["Lavish","sans-serif"],"headline-md":["Lavish","sans-serif"],"headline-xl":["Lavish","sans-serif"],"headline-lg-mobile":["Lavish","sans-serif"],"headline-sm":["Lavish","sans-serif"],"label-lg":["Lavish","sans-serif"],"label-sm":["Lavish","sans-serif"],"headline-xl-mobile":["Lavish","sans-serif"],"body-lg":["Lavish","sans-serif"],"headline-lg":["Lavish","sans-serif"] },
         fontSize: {
           "body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"headline-md":["28px",{"lineHeight":"36px","fontWeight":"500"}],"headline-xl":["52px",{"lineHeight":"60px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["28px",{"lineHeight":"34px","fontWeight":"600"}],"headline-sm":["22px",{"lineHeight":"28px","fontWeight":"500"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.04em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"600"}],"headline-xl-mobile":["36px",{"lineHeight":"42px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"headline-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.015em","fontWeight":"600"}]
         }
@@ -38,7 +80,7 @@
 </script>
 @yield('page-specific-css')
 </head>
-<body class="bg-surface font-body-md text-body-md text-on-surface">
+<body class="bg-surface font-body-md text-body-md text-on-surface" style="font-family:'Lavish',sans-serif;">
 @php
   $site_data = isset($site_data) ? $site_data : (isset($siteSettings) ? $siteSettings : \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1));
   $navActive = function($name){ return request()->routeIs($name) ? 'text-primary font-semibold border-b-2 border-primary pb-0.5' : 'text-on-surface-variant hover:text-primary transition-colors'; };

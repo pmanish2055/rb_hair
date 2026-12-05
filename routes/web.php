@@ -189,6 +189,11 @@ $router->get('product/{id}/edit', ['uses' => 'SuperAdmin\Product\ProductControll
     /*Site Settings Routes*/
     $router->get('site-setting/{id}/edit', ['uses' => 'SuperAdmin\SiteSetting\SiteSettingController@edit'])->name('site-setting.edit')->middleware('permission:settings.manage');
     $router->post('site-setting/{id}/update', ['uses' => 'SuperAdmin\SiteSetting\SiteSettingController@update'])->name('site-setting.update')->middleware('permission:settings.manage');
+
+    $router->get('phorest-setting', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@edit'])->name('phorest-setting.edit')->middleware('permission:settings.manage');
+    $router->post('phorest-setting', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@update'])->name('phorest-setting.update')->middleware('permission:settings.manage');
+    $router->get('phorest-setting/test', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@test'])->name('phorest-setting.test')->middleware('permission:settings.manage');
+    $router->get('phorest-setting/test-json', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@testJson'])->name('phorest-setting.test-json')->middleware('permission:settings.manage');
     /*Ajax Call for Status And Delete Action*/
     $router->post('change-status',['uses' => 'Api\ActionApiController@updateStatus'])->name('change.status');
     $router->post('action-delete',['uses' => 'Api\ActionApiController@deletePost'])->name('delete.post');

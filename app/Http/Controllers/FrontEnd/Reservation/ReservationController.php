@@ -117,7 +117,33 @@ class ReservationController extends Controller
         ];
 
         // Store reservation
-        Reservation::createModel($data);
+        $reservation = Reservation::createModel($data);
+
+        // Optional: sync to Phorest (fail-open)
+        try {
+            $phorest = new \App\Services\Phorest\PhorestBookingService();
+            if ($phorest->enabled()) {
+                $phorestPayload = $data;
+                // Try to map local staff to Phorest staff id if available
+                $staff = Staff::find($request->stylist);
+                if ($staff && !empty($staff->phorest_staff_id)) {
+                    $phorestPayload['phorest_staff_id'] = $staff->phorest_staff_id;
+                }
+                // Try to map first selected service to Phorest service id if available
+                $firstServiceId = is_array($request->sub_categories) ? reset($request->sub_categories) : null;
+                if ($firstServiceId) {
+                    $svc = \App\Models\Model\SuperAdmin\Service\Service::find($firstServiceId);
+                    if ($svc && !empty($svc->phorest_service_id)) {
+                        $phorestPayload['phorest_service_id'] = $svc->phorest_service_id;
+                    }
+                }
+                $phorestResult = $phorest->createBooking($phorestPayload);
+                \Log::info('Phorest booking sync result', ['result' => $phorestResult, 'reservation_id' => isset($reservation->id) ? $reservation->id : null]);
+            }
+        } catch (\Exception $pe) {
+            \Log::warning('Phorest booking sync failed: '.$pe->getMessage());
+            // fail-open: local booking already saved
+        }
 
         // Mark stylist as busy
         $staff = Staff::find($request->stylist);

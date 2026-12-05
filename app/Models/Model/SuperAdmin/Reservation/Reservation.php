@@ -29,6 +29,7 @@ class Reservation extends Model
      // dd($model);
 
         $model->save();
+        return $model;
     }
     public static function createdisableTimeModel($data){
         // dd("here");
