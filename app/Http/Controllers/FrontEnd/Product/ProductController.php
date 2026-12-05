@@ -4,6 +4,7 @@ namespace App\Http\Controllers\FrontEnd\Product;
 
 use App\Models\Model\SuperAdmin\SiteSetting\SiteSetting;
 use App\Models\Model\SuperAdmin\Product\Product;
+use App\Models\Model\SuperAdmin\Product\ProductCategory;
 use App\Http\Controllers\Controller;
 
 class ProductController extends Controller
