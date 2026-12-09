@@ -36,6 +36,10 @@
                              
                                 @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('banners.manage'))
                                 <li data-username="widget Statistic Data Table User card Chart" class="nav-item ">
+                                    <a href="{{route('notice.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-bullhorn"></i></span><span class="pcoded-mtext">Notices</span></a>
+
+                                </li>
+                                <li data-username="widget Statistic Data Table User card Chart" class="nav-item ">
                                     <a href="{{route('section-banner.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-image"></i></span><span class="pcoded-mtext">Banners</span></a>
 
                                 </li>

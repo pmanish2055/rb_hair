@@ -34,18 +34,17 @@ class InfographyController extends Controller
         $sum_priced = ReceivedServiceInfo::sum('price');
     //   $sum_price = round($sum_priced, 1);
     $sum_price = number_format($sum_priced, 2, '.', ',');
-     //Chart of client by month
-        $clientList = Clients::where(DB::raw("(DATE_FORMAT(created_at,'%Y'))"),date('Y'))
-        ->get();
+        // Chart of clients by month (current year)
+        $clientList = Clients::where(DB::raw("(DATE_FORMAT(created_at,'%Y'))"), date('Y'))->get();
         $chart = Charts::database($clientList, 'bar', 'chartjs')
-        ->title("")
-        ->elementLabel("Clients")
-        ->dimensions(1000, 360)
-        ->responsive(false)
-        ->colors(['#3b82f6'])
-        ->groupByMonth(date('Y'), true);
+            ->title('')
+            ->elementLabel('Clients')
+            ->height(260)
+            ->responsive(true)
+            ->colors(['#0f766e'])
+            ->groupByMonth(date('Y'), true);
 
-    //Pie Chart
+        // Recommendation sources (all time)
         $fr = ReceivedServiceInfo::where('status','active')->where('inform_via','=', 'Friends')->count();
         $r = ReceivedServiceInfo::where('status','active')->where('inform_via','=', 'Relatives')->count();
         $wi = ReceivedServiceInfo::where('status','active')->where('inform_via','=', 'Walk in')->count();
@@ -54,90 +53,87 @@ class InfographyController extends Controller
         $bp = ReceivedServiceInfo::where('status','active')->where('inform_via','=', 'Brochure and Pamplet')->count();
         $ot = ReceivedServiceInfo::where('status','active')->where('inform_via','=', 'Other')->count();
 
-        $pie  = Charts::create('pie', 'chartjs')
-        ->title('')
-        ->colors(['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e', '#64748b'])
-        ->labels(['Walk In', 'Friends', 'Relatives', 'Facebook', 'Website', 'Brochure', 'Others'])
-        ->values([$wi,$fr,$r,$fb,$ws,$bp,$ot])
-        ->dimensions(800,500)
-        ->responsive(false);
-        // $same_date = DB::table('info_received_services')
-        // ->select('received_date')
-        // ->groupBy('received_date')
-        // ->get();
-        $services = ReceivedServiceInfo::pluck('service_categories');
-        $display = '';
-        foreach($services as $s){
-            $display=$display.$s.";";
+        $sourceLabels = ['Walk In', 'Friends', 'Relatives', 'Facebook', 'Website', 'Brochure', 'Others'];
+        $sourceValues = [$wi, $fr, $r, $fb, $ws, $bp, $ot];
+        $sourceColors = ['#0f766e', '#2563eb', '#8b5cf6', '#f59e0b', '#06b6d4', '#f43f5e', '#94a3b8'];
+        if (array_sum($sourceValues) == 0) {
+            $sourceLabels = ['No data yet'];
+            $sourceValues = [1];
+            $sourceColors = ['#e2e8f0'];
         }
-        $total_display = trim($display,";");
-        $service=(explode(";", $total_display));
+        $pie = Charts::create('pie', 'chartjs')
+            ->title('')
+            ->colors($sourceColors)
+            ->labels($sourceLabels)
+            ->values($sourceValues)
+            ->height(240)
+            ->responsive(true);
 
-        // dd(count($service));
+        // Services overview (top active categories)
+        $cat = ServiceCategory::where('status', 'active')->orderBy('order', 'asc')->pluck('title')->values();
+        $serviceLabels = [];
+        $serviceTotals = [];
+        foreach ($cat->take(10) as $catTitle) {
+            $serviceLabels[] = $catTitle;
+            $serviceTotals[] = ReceivedServiceInfo::where('status','active')->where('service_categories', '=', $catTitle)->count();
+        }
+        if (empty($serviceLabels)) {
+            $serviceLabels = ['No services'];
+            $serviceTotals = [0];
+        }
 
-         $cat = ServiceCategory::where('status', 'active')->pluck('title');
-        // dd($cat);
+        $per = Charts::create('bar', 'chartjs')
+            ->title('')
+            ->elementLabel('Services')
+            ->labels($serviceLabels)
+            ->values($serviceTotals)
+            ->height(260)
+            ->responsive(true)
+            ->colors(['#6366f1']);
 
-        $hair_st = $cat[0];
-        $hair_trt = $cat[1];
-        $color = $cat[2];
-        $hair_cut = $cat[3];
-        $facial = $cat[4];
-        $face_bleach = $cat[5];
-        $thrd = $cat[6];
-        $eye_trt = $cat[7];
-        $wax = $cat[8];
-
-        $hst = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_st)->count();
-        $ht = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_trt)->count();
-        $cf = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $color)->count();
-        $hct = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_cut)->count();
-        $fac = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $facial)->count();
-        $fb = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $face_bleach)->count();
-        $thread = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $thrd)->count();
-        $et = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $eye_trt)->count();
-        $waxing = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $wax)->count();  
-        $per = Charts::multi('bar', 'c3')
-        ->title('')
-        ->colors(['#6366f1', '#22c55e'])
-        ->labels([ 'Hair Straightening', 'Hair Treatment', 'Colour & Foils', 'Hair Cut', 'Facial', 'Face Bleach', 'Threading', 'Eye Treatment', 'Waxing'])
-        ->dataset('Till Now',  [$hst, $ht, $cf, $hct, $fac, $fb, $thread, $et, $waxing]);
-
-        // Monthly Bookings
+        // Monthly bookings (current year)
         $bookingList = \App\Models\Model\SuperAdmin\Reservation\Reservation::whereYear('booking_date', date('Y'))->get();
         $bookingChart = Charts::database($bookingList, 'line', 'chartjs')
             ->title('')
             ->elementLabel('Bookings')
-            ->dimensions(1000, 360)
-            ->responsive(false)
+            ->height(260)
+            ->responsive(true)
             ->colors(['#2563eb'])
             ->groupByMonth(date('Y'), true);
 
-        // Booking Status
+        // Booking status
         $approved = \App\Models\Model\SuperAdmin\Reservation\Reservation::where('is_approved','yes')->count();
         $pending = \App\Models\Model\SuperAdmin\Reservation\Reservation::where(function($q){ $q->where('is_approved','no')->orWhereNull('is_approved')->orWhere('is_approved',''); })->count();
         $booked = \App\Models\Model\SuperAdmin\Reservation\Reservation::where('is_booked','yes')->count();
-        $statusPie = Charts::create('donut', 'chartjs')
+        $statusLabels = ['Approved', 'Pending / Other', 'Booked'];
+        $statusValues = [$approved, $pending, $booked];
+        $statusColors = ['#10b981', '#f59e0b', '#6366f1'];
+        if (array_sum($statusValues) == 0) {
+            $statusLabels = ['No data yet'];
+            $statusValues = [1];
+            $statusColors = ['#e2e8f0'];
+        }
+        $statusPie = Charts::create('pie', 'chartjs')
             ->title('')
-            ->labels(['Approved', 'Pending/Other', 'Booked'])
-            ->values([$approved, $pending, $booked])
-            ->dimensions(800, 500)
-            ->responsive(false)
-            ->colors(['#10b981','#f59e0b','#6366f1']);
+            ->labels($statusLabels)
+            ->values($statusValues)
+            ->height(240)
+            ->responsive(true)
+            ->colors($statusColors);
 
-        // Monthly Revenue
+        // Monthly revenue (current year)
         $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         $revData = [];
-        for ($m=1;$m<=12;$m++) {
+        for ($m=1; $m<=12; $m++) {
             $revData[] = round((float) ReceivedServiceInfo::whereYear('received_date', date('Y'))->whereMonth('received_date', $m)->sum('price'), 2);
         }
         $revenueChart = Charts::create('bar', 'chartjs')
-            ->title('Monthly Revenue ('.date('Y').')')
+            ->title('')
             ->elementLabel('Revenue ($)')
             ->labels($months)
             ->values($revData)
-            ->dimensions(1000, 360)
-            ->responsive(false)
+            ->height(260)
+            ->responsive(true)
             ->colors(['#0ea5e9']);
 
         $totalClients = Clients::count();
@@ -152,28 +148,28 @@ class InfographyController extends Controller
         $select_date = $request->date_value;
         $selected_date = Carbon::parse($request->date_value)->format('Y-m-d');
         // dd($selected_date);
-    //Today Income by cash
-        $today_date= old('date_created', \Carbon\Carbon::today()->format('Y-m-d'));
-        $today_price =Clients::where('status','active')->whereDate('received_date','=', $today_date)->sum('cash_paid');
-    //Today Income by card
-        $today_card_price = Clients::where('status','active')->whereDate('received_date','=', $today_date)->sum('card_paid'); 
-    //Overall Income Till Now
-        $sum_price = Clients::where('status','active')->sum('price');
+    // Today Income by cash
+        $today_date = old('date_created', \Carbon\Carbon::today()->format('Y-m-d'));
+        $today_price = number_format((float) Clients::where('status','active')->whereDate('received_date','=', $today_date)->sum('cash_paid'), 2, '.', ',');
+    // Today Income by card
+        $today_card_price = number_format((float) Clients::where('status','active')->whereDate('received_date','=', $today_date)->sum('card_paid'), 2, '.', ',');
+    // Overall Income Till Now
+        $sum_price = number_format((float) ReceivedServiceInfo::sum('price'), 2, '.', ',');
     //Todays Income by Date
         $sum_today_total_price = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->sum('price');
         $sum_today_total_price = number_format($sum_today_total_price, 2, '.', ',');
 
-     //Chart of client by month
-        $clientList = Clients::where(DB::raw("(DATE_FORMAT(created_at,'%Y'))"),date('Y'))
-        ->get();
+        // Chart of clients by month (current year)
+        $clientList = Clients::where(DB::raw("(DATE_FORMAT(created_at,'%Y'))"), date('Y'))->get();
         $chart = Charts::database($clientList, 'bar', 'chartjs')
-        ->title("")
-        ->elementLabel("Clients")
-        ->dimensions(1000, 360)
-        ->responsive(false)
-        ->colors(['#3b82f6'])
-        ->groupByMonth(date('Y'), true);
-    //Pie Chart by date
+            ->title('')
+            ->elementLabel('Clients')
+            ->height(240)
+            ->responsive(true)
+            ->colors(['#0f766e'])
+            ->groupByMonth(date('Y'), true);
+
+        // Recommendation sources (selected date)
         $fr = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Friends')->count();
         $r = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Relatives')->count();
         $wi = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Walk in')->count();
@@ -181,83 +177,83 @@ class InfographyController extends Controller
         $ws = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Website')->count();
         $bp = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Brochure and Pamplet')->count();
         $ot = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('inform_via','=', 'Other')->count();
-        $pie  = Charts::create('pie', 'chartjs')
-        ->title('')
-        ->colors(['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e', '#64748b'])
-        ->labels(['Walk In', 'Friends', 'Relatives', 'Facebook', 'Website', 'Brochure', 'Others'])
-        ->values([$wi,$fr,$r,$fb,$ws,$bp,$ot])
-        ->dimensions(800,500)
-        ->responsive(false);
-        $cat = ServiceCategory::where('status', 'active')->pluck('title');
-        // dd($cat);
-        $hair_st = $cat[0];
-        $hair_trt = $cat[1];
-        $color = $cat[2];
-        $hair_cut = $cat[3];
-        $facial = $cat[4];
-        $face_bleach = $cat[5];
-        $thrd = $cat[6];
-        $eye_trt = $cat[7];
-        $wax = $cat[8];
+        $sourceLabels = ['Walk In', 'Friends', 'Relatives', 'Facebook', 'Website', 'Brochure', 'Others'];
+        $sourceValues = [$wi, $fr, $r, $fb, $ws, $bp, $ot];
+        $sourceColors = ['#0f766e', '#2563eb', '#8b5cf6', '#f59e0b', '#06b6d4', '#f43f5e', '#94a3b8'];
+        if (array_sum($sourceValues) == 0) {
+            $sourceLabels = ['No data yet'];
+            $sourceValues = [1];
+            $sourceColors = ['#e2e8f0'];
+        }
+        $pie = Charts::create('pie', 'chartjs')
+            ->title('')
+            ->colors($sourceColors)
+            ->labels($sourceLabels)
+            ->values($sourceValues)
+            ->height(240)
+            ->responsive(true);
 
-        $hst = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_st)->count();
-        $ht = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_trt)->count();
-        $cf = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $color)->count();
-        $hct = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_cut)->count();
-        $fac = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $facial)->count();
-        $fb = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $face_bleach)->count();
-        $thread = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $thrd)->count();
-        $et = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $eye_trt)->count();
-        $waxing = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $wax)->count();  
-        //Services of selected date
-        $hast = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_st)->where('received_date','=', $selected_date)->count();
-        $htr = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_trt)->where('received_date','=', $selected_date)->count();
-        $cnf = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $color)->where('received_date','=', $selected_date)->count();
-        $hcut = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $hair_cut)->where('received_date','=', $selected_date)->count();
-        $faci = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $facial)->where('received_date','=', $selected_date)->count();
-        $fab = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $face_bleach)->where('received_date','=', $selected_date)->count();
-        $thred = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $thrd)->where('received_date','=', $selected_date)->count();
-        $etrt = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $eye_trt)->where('received_date','=', $selected_date)->count();
-        $waxx = ReceivedServiceInfo::where('status','active')->where('service_categories' ,'=', $wax)->where('received_date','=', $selected_date)->count();
-        $per = Charts::multi('bar', 'c3')
-        ->title('Total Services')
-        ->colors([ '#963528', '#53438e'])
-        ->labels([ 'Hair Straightening', 'Hair Treatment', 'Colour & Foils', 'Hair Cut', 'Facial', 'Face Bleach', 'Threading', 'Eye Treatment', 'Waxing'])
-        ->dataset(date('d M, Y', strtotime($request->date_value)), [$hast, $htr, $cnf, $hcut, $faci, $fab, $thred, $etrt, $waxx])
-        ->dataset('Till Now',  [$hst, $ht, $cf, $hct, $fac, $fb, $thread, $et, $waxing]);
+        // Services overview (selected date, top active categories)
+        $cat = ServiceCategory::where('status', 'active')->orderBy('order', 'asc')->pluck('title')->values();
+        $serviceLabels = [];
+        $serviceTotals = [];
+        foreach ($cat->take(10) as $catTitle) {
+            $serviceLabels[] = $catTitle;
+            $serviceTotals[] = ReceivedServiceInfo::where('status','active')->whereDate('received_date','=', $selected_date)->where('service_categories', '=', $catTitle)->count();
+        }
+        if (empty($serviceLabels)) {
+            $serviceLabels = ['No services'];
+            $serviceTotals = [0];
+        }
+        $per = Charts::create('bar', 'chartjs')
+            ->title('')
+            ->elementLabel('Services (Selected Date)')
+            ->labels($serviceLabels)
+            ->values($serviceTotals)
+            ->height(240)
+            ->responsive(true)
+            ->colors(['#6366f1']);
 
         $bookingList = \App\Models\Model\SuperAdmin\Reservation\Reservation::whereYear('booking_date', date('Y'))->get();
         $bookingChart = Charts::database($bookingList, 'line', 'chartjs')
             ->title('')
             ->elementLabel('Bookings')
-            ->dimensions(1000, 360)
-            ->responsive(false)
+            ->height(240)
+            ->responsive(true)
             ->colors(['#2563eb'])
             ->groupByMonth(date('Y'), true);
 
         $approved = \App\Models\Model\SuperAdmin\Reservation\Reservation::where('is_approved','yes')->count();
         $pending = \App\Models\Model\SuperAdmin\Reservation\Reservation::where(function($q){ $q->where('is_approved','no')->orWhereNull('is_approved')->orWhere('is_approved',''); })->count();
         $booked = \App\Models\Model\SuperAdmin\Reservation\Reservation::where('is_booked','yes')->count();
-        $statusPie = Charts::create('donut', 'chartjs')
-            ->title('Booking Status')
-            ->labels(['Approved', 'Pending/Other', 'Booked'])
-            ->values([$approved, $pending, $booked])
-            ->dimensions(800, 500)
-            ->responsive(false)
-            ->colors(['#10b981','#f59e0b','#6366f1']);
+        $statusLabels = ['Approved', 'Pending / Other', 'Booked'];
+        $statusValues = [$approved, $pending, $booked];
+        $statusColors = ['#10b981', '#f59e0b', '#6366f1'];
+        if (array_sum($statusValues) == 0) {
+            $statusLabels = ['No data yet'];
+            $statusValues = [1];
+            $statusColors = ['#e2e8f0'];
+        }
+        $statusPie = Charts::create('pie', 'chartjs')
+            ->title('')
+            ->labels($statusLabels)
+            ->values($statusValues)
+            ->height(240)
+            ->responsive(true)
+            ->colors($statusColors);
 
         $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         $revData = [];
-        for ($m=1;$m<=12;$m++) {
+        for ($m=1; $m<=12; $m++) {
             $revData[] = round((float) ReceivedServiceInfo::whereYear('received_date', date('Y'))->whereMonth('received_date', $m)->sum('price'), 2);
         }
         $revenueChart = Charts::create('bar', 'chartjs')
-            ->title('Monthly Revenue ('.date('Y').')')
+            ->title('')
             ->elementLabel('Revenue ($)')
             ->labels($months)
             ->values($revData)
-            ->dimensions(1000, 360)
-            ->responsive(false)
+            ->height(260)
+            ->responsive(true)
             ->colors(['#0ea5e9']);
 
         $totalClients = Clients::count();

@@ -23,12 +23,35 @@ class BannerRequest extends FormRequest
      */
     public function rules()
     {
-        return [
-            'title'=>'required',
-            'content'=>'required',
-            'image'=>'sometimes|mimes:jpeg,jpg,png,gif',
-            'display_location'=>'required|in:home_slider,page_banner',
-            'status'=>'required',
+        $bannerId = $this->route('banner') ?? $this->route('id');
+        $existing = $bannerId ? \App\Models\Model\SuperAdmin\Banner\Banner::find($bannerId) : null;
+        $mediaType = $this->input('media_type', $existing ? ($existing->media_type ?: 'image') : 'image');
+
+        $rules = [
+            'title' => 'required',
+            'content' => 'required',
+            'media_type' => 'required|in:image,video',
+            'display_location' => 'required|in:home_slider,page_banner',
+            'status' => 'required',
+            'image' => 'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120',
+            'video' => 'nullable|mimetypes:video/mp4,video/webm,video/ogg,video/quicktime|max:51200',
+            'remove_image' => 'nullable|boolean',
+            'remove_video' => 'nullable|boolean',
         ];
+
+        if ($mediaType === 'video') {
+            $hasExistingVideo = $existing && !empty($existing->video) && !$this->boolean('remove_video');
+            $hasNewVideo = $this->hasFile('video');
+            $rules['video'] = ($hasExistingVideo || $hasNewVideo ? 'nullable' : 'required') . '|mimetypes:video/mp4,video/webm,video/ogg,video/quicktime|max:51200';
+            // image optional as poster
+            $rules['image'] = 'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120';
+        } else {
+            $hasExistingImage = $existing && !empty($existing->image) && !$this->boolean('remove_image');
+            $hasNewImage = $this->hasFile('image');
+            $rules['image'] = ($hasExistingImage || $hasNewImage ? 'nullable' : 'required') . '|mimes:jpeg,jpg,png,gif,webp|max:5120';
+            $rules['video'] = 'nullable|mimetypes:video/mp4,video/webm,video/ogg,video/quicktime|max:51200';
+        }
+
+        return $rules;
     }
 }

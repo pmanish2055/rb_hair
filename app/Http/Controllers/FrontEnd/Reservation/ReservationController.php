@@ -62,6 +62,13 @@ class ReservationController extends Controller
         'address' => 'required|string',
         'number' => 'required|string',
         'stylist' => 'required',
+    ], [
+        'categories.required' => 'Please select a main service.',
+        'sub_categories.required' => 'Please select a specific service (the options under the main service).',
+        'sub_categories.*.required' => 'Please select a specific service.',
+        'booking_date.required' => 'Please select an appointment date.',
+        'booking_time.required' => 'Please select an appointment time.',
+        'booking_time_to.required' => 'Please select an appointment end time (pick a time slot after choosing service).',
     ]);
 
     // If validation fails

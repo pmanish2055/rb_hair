@@ -60,8 +60,11 @@
           <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Step 01</span>
             <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-2">Choose a Service</h2>
-            <p class="text-[14px] text-on-surface-variant mb-2">1. Tick a <strong>main service</strong> &nbsp; 2. Then tick the <strong>specific service</strong> that appears below it.</p>
-            <p id="service-help" class="text-[13px] text-secondary font-medium mb-5">You must select at least one main service and one specific service.</p>
+            <div class="text-[14px] text-on-surface-variant mb-2 space-y-1">
+              <p><span class="font-semibold text-primary">1.</span> Tick a <strong>main service</strong> (e.g. Hair Treatment).</p>
+              <p><span class="font-semibold text-primary">2.</span> Then tick the <strong>specific service</strong> that appears below it (e.g. Keratin Treatment).</p>
+            </div>
+            <p id="service-help" class="text-[13px] text-secondary font-medium mb-5">Select at least one main service and one specific service.</p>
             <div class="services-selection bg-surface-container-low p-4 sm:p-5 rounded-xl border border-surface-container-highest overflow-auto max-h-[480px]">
               {!! \App\Helpers\TreeHelper::mainAgainCat(
                   $name = 'categories[]',
@@ -207,15 +210,14 @@
 @endsection
 
 @section('page-specific-scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
 <style>
   .services-selection ul{list-style:none !important;margin:0 !important;padding:0 !important;}
   .services-selection > ul > li{margin:0 0 10px 0 !important;padding:14px 16px;background:#fff;border:1px solid #d4e7da;border-radius:12px;list-style:none !important;}
   .services-selection > ul > li:last-child{margin-bottom:0 !important;}
   .services-selection input[type="checkbox"]{width:18px;height:18px;min-width:18px;accent-color:#005b3a;vertical-align:middle;margin:0 10px 0 0;cursor:pointer;flex-shrink:0;}
   .services-selection label{font-weight:600;color:#0f1f17;cursor:pointer;margin:0;display:inline;vertical-align:middle;font-size:15px;line-height:1.4;}
-  .services-selection .multi-collapse{display:none;margin-top:12px;padding:12px 14px;border-top:1px dashed #bec9c0;background:#f4fbf7;border-radius:10px;}
-  .services-selection .multi-collapse.show{display:block;}
+  .services-selection .multi-collapse{display:block !important;margin-top:12px;padding:12px 14px;border-top:1px dashed #bec9c0;background:#f4fbf7;border-radius:10px;}
+  .services-selection .multi-collapse.show{display:block !important;}
   .services-selection .multi-collapse ul{padding:0 !important;margin:0 !important;}
   .services-selection .multi-collapse ul li{display:flex !important;align-items:flex-start;gap:0;padding:9px 0;border-bottom:1px solid #e3efe8;list-style:none !important;margin:0 !important;}
   .services-selection .multi-collapse ul li:last-child{border-bottom:none;padding-bottom:2px;}
@@ -225,8 +227,6 @@
   .services-selection .service-sub-hint{display:block;font-size:12px;color:#6f7a71;margin:0 0 10px 0;font-weight:500;}
   @media (max-width:640px){.services-selection > ul > li{padding:12px;}.services-selection .multi-collapse{padding:10px;}}
 </style>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script type="text/javascript">
 function getTime(date){ if(date){ document.getElementById('date-fixed').style.display='block'; } else { document.getElementById('date-fixed').style.display='none'; } }
 function pickStylist(input){
@@ -260,16 +260,40 @@ function computeEndTime(){
     .then(function(end){ if(end){ document.getElementById('booking_time_to').value = end; document.getElementById('sumEnd').textContent = end; } })
     .catch(function(){ /* leave manual/empty */ });
 }
-document.addEventListener('change', function(e){ if(e.target && e.target.name === 'sub_categories[]'){ computeEndTime(); syncServiceHint(); } });
+document.addEventListener('change', function(e){
+  if(e.target && e.target.name === 'sub_categories[]'){
+    // auto-check parent main category when a specific service is selected
+    if(e.target.checked){
+      var panel = e.target.closest('.multi-collapse');
+      if(panel){
+        var li = panel.closest('li');
+        var main = li ? li.querySelector('input.mainSer') : null;
+        if(main && !main.checked) main.checked = true;
+      }
+    }
+    computeEndTime();
+    syncServiceHint();
+  }
+});
 
 function syncServiceCollapses(){
   document.querySelectorAll('.services-selection .mainSer').forEach(function(cb){
     var targetSel = cb.getAttribute('href') || cb.getAttribute('data-bs-target');
-    if(!targetSel) return;
-    var panel = document.querySelector(targetSel);
+    if(!targetSel) {
+      // fallback: find next sibling collapse
+      var li = cb.closest('li');
+      var panel = li ? li.querySelector('.multi-collapse') : null;
+    } else {
+      var panel = document.querySelector(targetSel);
+    }
+    if(!panel) {
+      var li2 = cb.closest('li');
+      panel = li2 ? li2.querySelector('.multi-collapse') : null;
+    }
     if(!panel) return;
     if(cb.checked){
       panel.classList.add('show');
+      panel.style.display = 'block';
       if(!panel.querySelector('.service-sub-hint')){
         var hint=document.createElement('span');
         hint.className='service-sub-hint';
@@ -278,6 +302,7 @@ function syncServiceCollapses(){
       }
     } else {
       panel.classList.remove('show');
+      panel.style.display = 'none';
     }
   });
 }
@@ -297,15 +322,35 @@ function syncServiceHint(){
     help.className = 'text-[13px] text-secondary font-medium mb-5';
   }
 }
-document.addEventListener('change', function(e){
-  if(e.target && e.target.classList && e.target.classList.contains('mainSer')){
-    syncServiceCollapses();
-    syncServiceHint();
+function handleMainServiceChange(target){
+  if(!target || !target.classList || !target.classList.contains('mainSer')) return;
+  // if main category unchecked, uncheck its specific services
+  if(!target.checked){
+    var li = target.closest('li');
+    if(li){ li.querySelectorAll('input.subSer').forEach(function(cb){ cb.checked = false; }); }
   }
+  syncServiceCollapses();
+  syncServiceHint();
+}
+document.addEventListener('change', function(e){ handleMainServiceChange(e.target); });
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(t && t.classList && t.classList.contains('mainSer')) { setTimeout(function(){ syncServiceCollapses(); syncServiceHint(); }, 10); }
 });
+// add hint to all sub-service panels
+function addSubHints(){
+  document.querySelectorAll('.services-selection .multi-collapse').forEach(function(panel){
+    if(!panel.querySelector('.service-sub-hint')){
+      var hint=document.createElement('span');
+      hint.className='service-sub-hint';
+      hint.textContent='Select specific service:';
+      panel.insertBefore(hint, panel.firstChild);
+    }
+  });
+}
 // initial state (for old() restore)
-syncServiceCollapses();
-syncServiceHint();
+document.addEventListener('DOMContentLoaded', function(){ addSubHints(); syncServiceCollapses(); syncServiceHint(); });
+addSubHints(); syncServiceCollapses(); syncServiceHint();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {

@@ -27,32 +27,87 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h5>Hero Image</h5>
+                        <h5>Hero Media</h5>
+                        <small class="text-muted d-block mt-1">Choose whether this hero slide uses an image or a video. The selected media will display on the website hero section.</small>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label>Upload Image</label>
-                                    <div class="custom-file">
-                                        <input type="file" class="custom-file-input" id="image" name="image" value="{{ old('image', isset($banner->image) ? $banner->image: '')}}" @if(!isset($banner->image))required @endif>
-                                        <label class="custom-file-label" for="image">Choose hero image...</label>
-                                        <div class="invalid-feedback">Please select a valid image.</div>
-                                    </div>
-                                    <small class="form-text text-muted">Recommended: a high-quality landscape image. This is the first thing visitors see.</small>
-                                    <span class="text-danger">{{ $errors->first('image') }}</span>
-                                </div>
+                        @php
+                            $selectedMediaType = old('media_type', isset($banner->media_type) ? $banner->media_type : 'image');
+                        @endphp
+                        <div class="form-group">
+                            <label class="d-block">Media Type</label>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="media_type_image" name="media_type" value="image" class="custom-control-input media-type-toggle" {{ $selectedMediaType === 'image' ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="media_type_image">Image</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="media_type_video" name="media_type" value="video" class="custom-control-input media-type-toggle" {{ $selectedMediaType === 'video' ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="media_type_video">Video</label>
+                            </div>
+                            <small class="form-text text-muted">Switch anytime — the frontend hero will update automatically.</small>
+                            <span class="text-danger d-block">{{ $errors->first('media_type') }}</span>
+                        </div>
 
-                                @if(isset($banner->image))
-                                    <div class="form-group">
-                                        <label>Current Image</label>
-                                        <div class="image-trap" style="max-width: 320px;">
-                                            <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class="img-responsive">
-                                                <img class="img-thumbnail image_list" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Banner image" style="width:100%; max-height:220px; object-fit:cover;">
-                                            </a>
-                                        </div>
+                        <div id="image-media-fields" class="media-fields">
+                            <div class="form-group">
+                                <label>{{ $selectedMediaType === 'video' ? 'Poster Image (optional)' : 'Upload Image' }}</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="image" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
+                                    <label class="custom-file-label" for="image">Choose hero image...</label>
+                                    <div class="invalid-feedback">Please select a valid image.</div>
+                                </div>
+                                <small class="form-text text-muted" id="image-help-text">Recommended: a high-quality landscape image (e.g. 1400x790). Used as the hero background.</small>
+                                <span class="text-danger">{{ $errors->first('image') }}</span>
+                            </div>
+
+                            @if(isset($banner->image) && $banner->image)
+                                <div class="form-group">
+                                    <label>Current Image</label>
+                                    <div class="image-trap" style="max-width: 360px;">
+                                        <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="Current hero image" class="img-responsive">
+                                            <img class="img-thumbnail image_list" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Current hero image" style="width:100%; max-height:220px; object-fit:cover;">
+                                        </a>
                                     </div>
-                                @endif
+                                    <div class="custom-control custom-checkbox mt-2">
+                                        <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1" {{ old('remove_image') ? 'checked' : '' }}>
+                                        <label class="custom-control-label text-danger" for="remove_image">Remove current image</label>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div id="video-media-fields" class="media-fields" style="display:none;">
+                            <div class="form-group">
+                                <label>Upload Video</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="video" name="video" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+                                    <label class="custom-file-label" for="video">Choose hero video...</label>
+                                    <div class="invalid-feedback">Please select a valid video.</div>
+                                </div>
+                                <small class="form-text text-muted">Recommended: MP4 (H.264), landscape, under 20MB for best performance. Video will autoplay, loop, and play muted on the website.</small>
+                                <span class="text-danger">{{ $errors->first('video') }}</span>
+                            </div>
+
+                            @if(isset($banner->video) && $banner->video)
+                                <div class="form-group">
+                                    <label>Current Video</label>
+                                    <div style="max-width: 420px;">
+                                        <video controls muted playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px; background:#000;">
+                                            <source src="{{ asset('uploads/Banner/video/'.$banner->video) }}">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                        <p class="small text-muted mt-2 mb-1"><i class="fas fa-file-video"></i> {{ $banner->video }}</p>
+                                    </div>
+                                    <div class="custom-control custom-checkbox mt-2">
+                                        <input type="checkbox" class="custom-control-input" id="remove_video" name="remove_video" value="1" {{ old('remove_video') ? 'checked' : '' }}>
+                                        <label class="custom-control-label text-danger" for="remove_video">Remove current video</label>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="alert alert-light border mt-2 mb-0">
+                                <strong><i class="fas fa-info-circle text-primary"></i> Video playback note:</strong>
+                                <span class="text-muted">On the frontend, hero videos play automatically, loop continuously, and stay muted for a smooth, premium experience on desktop and mobile.</span>
                             </div>
                         </div>
                     </div>
@@ -96,3 +151,50 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    function toggleHeroMediaFields() {
+        var selected = document.querySelector('input[name="media_type"]:checked');
+        var type = selected ? selected.value : 'image';
+        var imageFields = document.getElementById('image-media-fields');
+        var videoFields = document.getElementById('video-media-fields');
+        var imageHelp = document.getElementById('image-help-text');
+        if (imageFields) imageFields.style.display = (type === 'video') ? 'block' : 'block'; // image also useful as poster
+        if (videoFields) videoFields.style.display = (type === 'video') ? 'block' : 'none';
+        if (imageHelp) {
+            imageHelp.textContent = (type === 'video')
+                ? 'Optional: upload a poster image shown before the video loads (recommended 1400x790).'
+                : 'Recommended: a high-quality landscape image (e.g. 1400x790). Used as the hero background.';
+        }
+        // Toggle required attribute client-side for better UX (server enforces real rules)
+        var imageInput = document.getElementById('image');
+        var videoInput = document.getElementById('video');
+        var hasExistingImage = {{ (isset($banner->image) && $banner->image) ? 'true' : 'false' }};
+        var hasExistingVideo = {{ (isset($banner->video) && $banner->video) ? 'true' : 'false' }};
+        if (imageInput) {
+            if (type === 'image' && !hasExistingImage) { imageInput.setAttribute('required', 'required'); }
+            else { imageInput.removeAttribute('required'); }
+        }
+        if (videoInput) {
+            if (type === 'video' && !hasExistingVideo) { videoInput.setAttribute('required', 'required'); }
+            else { videoInput.removeAttribute('required'); }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var radios = document.querySelectorAll('.media-type-toggle');
+        radios.forEach(function (r) { r.addEventListener('change', toggleHeroMediaFields); });
+        toggleHeroMediaFields();
+
+        // Bootstrap custom-file label update
+        document.querySelectorAll('.custom-file-input').forEach(function (input) {
+            input.addEventListener('change', function (e) {
+                var fileName = e.target.files && e.target.files[0] ? e.target.files[0].name : 'Choose file...';
+                var label = e.target.nextElementSibling;
+                if (label) label.textContent = fileName;
+            });
+        });
+    });
+})();
+</script>

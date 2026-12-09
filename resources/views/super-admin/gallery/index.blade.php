@@ -86,7 +86,7 @@
                                                                             <h4 class="modal-title" id="defaultModalLabel">Confirm Delete</h4>
                                                                         </div>
                                                                         <div class="modal-body">
-                                                                            Are you sure you want to delete <b>{{$gallery->name}}</b>?</div>
+                                                                            Are you sure you want to delete <b>{{$gallery->title}}</b>?</div>
                                                                         <div class="modal-footer">
                                                                             <a href="{{route('gallery.destroy',$gallery->id)}}" class="btn btn-danger">Delete</a>
                                                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>

@@ -1,364 +1,164 @@
-<!-- Load Facebook SDK for JavaScript -->
-      <div id="fb-root"></div>
-      <script>
-        window.fbAsyncInit = function() {
-          FB.init({
-            xfbml            : true,
-            version          : 'v4.0'
-          });
-        };
-
-        (function(d, s, id) {
-        var js, fjs = d.getElementsByTagName(s)[0];
-        if (d.getElementById(id)) return;
-        js = d.createElement(s); js.id = id;
-        js.src = 'https://connect.facebook.net/en_US/sdk/xfbml.customerchat.js';
-        fjs.parentNode.insertBefore(js, fjs);
-      }(document, 'script', 'facebook-jssdk'));</script>
-
-      <!-- Your customer chat code -->
-      <div class="fb-customerchat"
-        attribution=setup_tool
-        page_id="394675844390872"
-  theme_color="#67b868"
-  logged_in_greeting="Hi! How can we help you? Do you need any appointment?"
-  logged_out_greeting="Hi! How can we help you? Do you need any appointment?">
-      </div>
-
-        <!-- social -->
-        <nav class="social" id="pc">
-          <ul>
-              @if($site_data->facebook)
-              <li><a href="{{$site_data->facebook}}"><i class="icon-Facebook-2"></i><b>Facebook</b></a></li>@endif
-              @if($site_data->instagram)
-              <li><a href="{{$site_data->instagram}}"><i class="icon-Instagram"></i><b>Instagram</b></a></li>@endif
-              @if($site_data->youtube)
-              <li><a href="{{$site_data->youtube}}"><i class="icon-Youtube"></i><b>YouTube</b></a></li>
-              @endif
-              <li><a href="{{ route('brochure.download', $site_data->id) }}"><i class="icon-Download"></i><b>Brochure</b></a></li>
-             <li><a href="{{route('appointment')}}" onclick="window.open(this.href,'_blank');return false;"><i class="icon-Edit"></i><b>Appointment</b></a></li>
-             
-          </ul>
-      </nav>
-
-            <!-- footer -->
-            <!-- ============================================================== -->
-            <div class="footer2 font-14 bg-dark">
-                <div class="f2-middle">
-                    <div class="container">
-                        <div class="row">
-                            <!-- Column -->
-                            <div class="col-lg-4 col-md-6">
-                                {!!$site_data->footer_content!!}
-                                <div class="map">
-                                    
-                                </div>
-                                <div class="m-t-20 m-b-30">
-                                    @if($site_data->facebook)
-                                    <a href="{{$site_data->facebook}}" class="link"><i class="fa fa-facebook"></i></a>
-                                    @endif
-                                    @if($site_data->instagram)
-                                    <a href="{{$site_data->instagram}}" class="link"><i class="fa fa-instagram"></i></a>
-                                    @endif
-                                    @if($site_data->twitter)
-                                    <a href="{{$site_data->twitter}}" class="link"><i class="fa fa-twitter"></i></a>
-                                    @endif
-                                    @if($site_data->youtube)
-                                    <a href="{{$site_data->youtube}}" class="link"><i class="fa fa-youtube"></i></a>
-                                    @endif
-                                    
-                                </div>
-                            </div>
-                            <!-- Column -->
-                            <div class="col-lg-2 col-md-6">
-                                <?php
-                                \App\Helpers\TreeHelper::$level = 0;
-                                \App\Helpers\TreeHelper::$result = null;
-                            ?>
-                        {!! \App\Helpers\TreeHelper::footerMenu(24,'','general-listing','')!!}
-                             
-                            </div>
-                            <!-- Column -->
-                            <!-- Column -->
-                            <div class="col-lg-3 col-md-6 info-box">
-                                @if($site_data->address)
-                                <div class="d-flex no-block">
-                                    <div class="display-7 m-r-20 align-self-top"><i class="icon-Location-2"></i></div>
-                                    <div class="info">
-                                        {{$site_data->address}}
-                                    </div>
-                                </div>
-                                @endif
-                                @if($site_data->open_hours)
-                                <div class="d-flex no-block">
-                                    <div class="display-7 m-r-20 align-self-top"><i class="icon-Over-Time"></i></div>
-                                    <div class="info">
-                                        <span class="font-medium text-muted db  m-t-5">{{$site_data->open_hours}}</span>
-                                    </div>
-                                </div>
-                                @endif
-                                @if($site_data->tel_no)
-                                <div class="d-flex no-block">
-                                    <div class="display-7 m-r-20 align-self-top"><i class="icon-Phone-2"></i></div>
-                                    <div class="info">
-                                        <span class="font-medium text-muted db  m-t-5">{{$site_data->tel_no}}</span>
-                                    </div>
-                                </div>
-                                @endif
-                                @if($site_data->email)
-                                <div class="d-flex no-block">
-                                    <div class="display-7 m-r-20 align-self-top"><i class="icon-Mail-2"></i></div>
-                                    <div class="info">
-                                        <a href="mailto:{{$site_data->email}}" class="font-medium text-muted db  m-t-5">{{$site_data->email}}</a>
-                                    </div>
-                                </div>
-                                @endif
-                            </div>
-                            <!-- Column -->
-                            <!-- Column -->
-                            <div class="col-lg-3 col-md-6">
-                                <div class="subscribe-box">
-                                    <div class="display-4 text-white"><i class="icon-Mail-3"></i></div>
-                                    {!!$site_data->subscribe_content!!}
-                                    {{--<form method="post" action="{{route('newsletter.subscriber')}}">--}}
-
-                                        <div class="m-b-20">
-                                            <input class="form-control" placeholder="Enter Your Email" id="email" name="email">
-                                        </div>
-                                        <button class="btn btn-info" id="submit-newsletter_2">Subscribe</button>
-                                        <span class="text-danger" id="error-message"></span>
-                                        <span class="text-success" id="error-success"></span>
-                                    {{--</form>--}}
-                                </div>
-
-                            </div>
-                            <div class="col-lg-12 col-md-12 text-center m-t-10">
-    <div>
-        &copy; Rajbhandari Group Pvt. Ltd. <script>document.write(new Date().getFullYear())</script></small>. All Rights Reserved.
+      </main>
     </div>
-    <div class="copyright-text text-muted small m-t-5">
-        
-        Developed By: <a href="https://www.maptechnepal.com" class="text-themecolor" target="_blank">M.A.P. Tech</a>
-</div>
-    </div>
-</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- ============================================================== -->
-            <!-- End footer -->
-            <!-- ============================================================== -->
-            <!-- ============================================================== -->
-            <!-- Back to top -->
-            <!-- ============================================================== -->
-            <a class="bt-top btn btn-circle btn-md btn-info" href="#top"><i class="ti-arrow-up"></i></a>
+
+    <footer class="w-full bg-[#0a291e] pt-16 pb-8">
+      <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div class="flex flex-col gap-5">
+          <img src="{{ asset('uploads/Settings/thumbnail/'.$site_data->footer_logo) }}" alt="RB Hair &amp; Beauty Lounge" class="h-16 w-auto object-contain self-start brightness-0 invert"/>
+          <p class="text-[14px] leading-[1.7] text-white/75">Personalised beauty, premium care, and effortless elegance — helping you look and feel your best.</p>
+          @if($site_data->open_hours)
+          <div>
+            <span class="text-[12px] uppercase tracking-[0.12em] font-semibold text-white/55 block mb-1">Opening Hours</span>
+            <p class="text-[14px] text-white/85 leading-[1.7]">{{ $site_data->open_hours }}</p>
+          </div>
+          @endif
+          <div class="flex items-center gap-3 mt-1">
+            @if($site_data->facebook)<a href="{{ $site_data->facebook }}" aria-label="Facebook" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors" target="_blank" rel="noopener"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></a>@endif
+            @if($site_data->instagram)<a href="{{ $site_data->instagram }}" aria-label="Instagram" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors" target="_blank" rel="noopener"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.848 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>@endif
+            @if($site_data->youtube)<a href="{{ $site_data->youtube }}" aria-label="YouTube" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors" target="_blank" rel="noopener"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>@endif
+          </div>
         </div>
-        <!-- ============================================================== -->
-        <!-- End Page wrapper  -->
-        <!-- ============================================================== -->
+
+        <div>
+          <span class="block font-semibold text-[15px] mb-5 text-white">Contact</span>
+          <div class="space-y-4 text-[14px] text-white/75">
+            @if($site_data->address)<p class="leading-[1.7]">{{ $site_data->address }}</p>@endif
+            @if($site_data->tel_no)<p><a class="hover:text-white transition-colors" href="tel:{{ preg_replace('/[^0-9+]/', '', $site_data->tel_no) }}">{{ $site_data->tel_no }}</a></p>@endif
+            @if($site_data->email)<p><a class="hover:text-white transition-colors break-words" href="mailto:{{ $site_data->email }}">{{ $site_data->email }}</a></p>@endif
+          </div>
+        </div>
+
+        <div>
+          <span class="block font-semibold text-[15px] mb-5 text-white">Quick Links</span>
+          <div class="flex flex-col gap-3 text-[14px]">
+            <a class="text-white/75 hover:text-white transition-colors" href="{{ route('services') }}">Services</a>
+            <a class="text-white/75 hover:text-white transition-colors" href="{{ route('productList') }}">Products</a>
+            <a class="text-white/75 hover:text-white transition-colors" href="{{ route('gallery') }}">Gallery</a>
+            <a class="text-white/75 hover:text-white transition-colors" href="{{ route('about.index') }}">About Us</a>
+            <a class="text-white/75 hover:text-white transition-colors" href="{{ route('contact-us.index') }}">Contact</a>
+          </div>
+        </div>
+
+        <div>
+          <span class="block font-semibold text-[15px] mb-5 text-white">Stay in Touch</span>
+          <p class="text-[14px] leading-[1.7] text-white/75 mb-4">Subscribe for offers, news, and beauty tips.</p>
+          <div class="flex gap-2">
+            <input class="form-input !bg-white/10 !border-white/15 !text-white placeholder:!text-white/40 !min-h-[44px]" placeholder="Your email" id="footer-email" name="email" type="email">
+            <button class="bg-white text-primary hover:bg-surface-container-low px-4 rounded-lg text-[13px] font-semibold uppercase tracking-wider transition-colors shrink-0" id="submit-newsletter_2" type="button">Join</button>
+          </div>
+          <span class="text-red-300 text-sm block mt-2" id="error-message"></span>
+          <span class="text-green-200 text-sm block mt-2" id="error-success"></span>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-6 md:px-10 mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-white/55">
+        <span>&copy; {{ date('Y') }} RB Hair &amp; Beauty Lounge. All rights reserved.</span>
+        <span>Developed by <a href="https://www.maptechnepal.com" class="text-white/75 hover:text-white transition-colors" target="_blank" rel="noopener">M.A.P. Tech</a></span>
+      </div>
+    </footer>
     </div>
-    <!-- ============================================================== -->
-    <!-- End Wrapper -->
-    <!-- ============================================================== -->
-    <!-- ============================================================== -->
-    <!-- All Jquery -->
-    <!-- ============================================================== -->
-    <script src="{{asset('resources/front-end/assets/vendor/jquery/dist/jquery.min.js')}}"></script>
-    <!-- Bootstrap popper Core JavaScript -->
-    <script src="{{asset('resources/front-end/assets/vendor/popper/dist/popper.min.js')}}"></script>
-    <script src="{{asset('resources/front-end/assets/vendor/bootstrap/js/bootstrap.min.js')}}"></script>
-    <!-- This is for the animation -->
-    <script src="{{asset('resources/front-end/assets/vendor/aos/dist/aos.js')}}"></script>
-    <!--Custom JavaScript -->
-    <script src="{{asset('resources/front-end/js/custom.min.js')}}"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox.min.js"></script>
-    <!-- ============================================================== -->
-    <!-- This page plugins -->
-    <!-- ============================================================== -->
-    <script src="{{asset('resources/front-end/js/jquery.touchSwipe.min.js')}}"></script>
-    <script src="{{asset('resources/front-end/assets/vendor/bootstrap-touch-slider/bootstrap-touch-slider.js')}}"></script>
-    <script src="{{asset('resources/front-end/assets/vendor/owl.carousel/dist/owl.carousel.min.js')}}"></script>
-    
-<script src="{{asset('resources/super-admin/plugins/bootstrap-datetimepicker/js/bootstrap-datepicker.min.js')}}"></script>
-<script src="{{asset('resources/super-admin/js/pages/ac-datepicker.js')}}"></script>
 
-@yield('page-specific-scripts')
-    <script type="text/javascript">
+    <a class="fixed bottom-6 right-6 w-11 h-11 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:bg-primary-container transition-colors z-40" href="#" aria-label="Back to top" id="rb-back-to-top" style="display:none;"><span class="material-symbols-outlined">arrow_upward</span></a>
 
+    <script>
+    (function(){
+      document.documentElement.classList.add('js-anim');
+      // preloader
+      window.addEventListener('load', function(){ var p=document.querySelector('.preloader'); if(p){ p.style.opacity='0'; p.style.pointerEvents='none'; setTimeout(function(){ p.style.display='none'; }, 300); }});
 
+      // mobile nav
+      var btn=document.getElementById('stitch-mobile-btn'); var nav=document.getElementById('stitch-mobile-nav'); var icon=document.getElementById('stitch-mobile-icon');
+      if(btn && nav){
+        var closeMenu=function(immediate){
+          btn.setAttribute('aria-expanded','false'); if(icon) icon.textContent='menu';
+          if(immediate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){ nav.classList.add('hidden'); nav.classList.remove('mobile-nav-open','mobile-nav-closing'); return; }
+          if(nav.classList.contains('hidden')) return;
+          nav.classList.remove('mobile-nav-open'); nav.classList.add('mobile-nav-closing');
+          var done=function(){ nav.classList.add('hidden'); nav.classList.remove('mobile-nav-closing'); nav.removeEventListener('animationend', done); };
+          nav.addEventListener('animationend', done); setTimeout(done,220);
+        };
+        var openMenu=function(){ nav.classList.remove('hidden','mobile-nav-closing'); nav.classList.remove('mobile-nav-open'); void nav.offsetWidth; nav.classList.add('mobile-nav-open'); btn.setAttribute('aria-expanded','true'); if(icon) icon.textContent='close'; };
+        btn.addEventListener('click', function(){ (btn.getAttribute('aria-expanded')==='true') ? closeMenu(false) : openMenu(); });
+        nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ closeMenu(true); }); });
+        window.addEventListener('resize', function(){ if(window.innerWidth>=1024) closeMenu(true); });
+      }
 
-// NEWLY EDIT START
-    var stylist_id='';
-    service_id = [];
-    function setStylistId(id) {
-        stylist_id = id;
-        $('#stylist_id').val(id);
-    }
+      // header scroll polish
+      (function(){ var header=document.getElementById('site-header'); if(!header) return; var onScroll=function(){ if(window.scrollY>8) header.classList.add('nav-scrolled'); else header.classList.remove('nav-scrolled'); }; onScroll(); window.addEventListener('scroll', onScroll, {passive:true}); })();
 
-    function moveNumbers(num) {
-        var txt=document.getElementById("result").value;
-        txt=num;
-        document.getElementById("result").value=txt;
-        var time = txt;
-        // alert(stylist_id);
-        $.ajax({
-         		 url:"{{route('appointment.getTimeTo')}}",
-         		 data:{
-                      time:time,
-                      stylist_id:stylist_id,
-                      service_id:service_id,
-                    },
-                    type: "get",
-                    dataType: 'json',
-         		 success:function(data)
-         		 {     
-                    $("#booking_time_to").val(data);
-         		 },
-         		 error: function(e) {
-                  console.log(e.responseText);
-                 }
-                 
+      // notice ribbon
+      (function(){
+        var ribbon=document.getElementById('site-notice-ribbon'); if(!ribbon) return;
+        var slides=[].slice.call(ribbon.querySelectorAll('[data-notice-slide]')); var prev=document.getElementById('notice-prev'); var next=document.getElementById('notice-next');
+        if(!slides.length) return; var idx=0,timer=null;
+        function show(i){ idx=(i+slides.length)%slides.length; slides.forEach(function(s,si){ var active=si===idx; s.classList.toggle('opacity-100',active); s.classList.toggle('translate-y-0',active); s.classList.toggle('opacity-0',!active); s.classList.toggle('translate-y-2',!active); s.classList.toggle('pointer-events-none',!active); }); }
+        function start(){ stop(); if(slides.length>1) timer=setInterval(function(){ show(idx+1); },5000); }
+        function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+        if(prev) prev.addEventListener('click', function(){ show(idx-1); start(); });
+        if(next) next.addEventListener('click', function(){ show(idx+1); start(); });
+        ribbon.addEventListener('mouseenter', stop); ribbon.addEventListener('mouseleave', start);
+        if(slides.length<=1){ if(prev) prev.style.visibility='hidden'; if(next) next.style.visibility='hidden'; }
+        show(0); start();
+      })();
 
+      // reveals
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var selectors = 'main section, main .rb-section, main .content-block';
+      var nodes = [].slice.call(document.querySelectorAll(selectors));
+      nodes.forEach(function(el, idx){
+        if(el.classList.contains('no-reveal')) return;
+        if(idx===0 && el.tagName==='SECTION'){ el.classList.add('is-visible'); return; }
+        if(!el.classList.contains('reveal')) el.classList.add('reveal');
+      });
+      document.querySelectorAll('main .grid, main .flex.flex-wrap').forEach(function(group){
+        if(group.closest('.no-reveal')) return;
+        [].slice.call(group.children).filter(function(c){return c.nodeType===1;}).forEach(function(k,idx){
+          if(k.closest('.no-reveal')||k.classList.contains('hero-anim')||k.classList.contains('hero-media-anim')) return;
+          if(!k.classList.contains('reveal') && !k.classList.contains('reveal-left') && !k.classList.contains('reveal-right')) k.classList.add('reveal');
+          k.style.transitionDelay = ((idx % 5) * 0.06) + 's';
         });
-    }
+      });
 
-    $(document).ready(function(){
-        $(document).on('change', '.subSer', function() {
-            if(this.checked) {
-                service_id.push($(this).val());
-                console.log(service_id);
-            }else{
-                service_id.splice($.inArray($(this).val(), service_id),1);
-                console.log(service_id);
-            }
+      // hero entrance for first section
+      var firstSection=document.querySelector('main section');
+      if(firstSection && !firstSection.querySelector('.hero-anim')){
+        var heroBits=firstSection.querySelectorAll('span.inline-block, h1, p, .flex.flex-wrap.items-center.gap-4, .flex.flex-wrap.gap-4, form');
+        var count=0;
+        [].slice.call(heroBits).forEach(function(el){
+          if(el.closest('nav')||el.closest('.grid .grid')||count>5) return;
+          if(el.tagName==='SPAN' && !/uppercase|tracking-widest/.test(el.className||'')) return;
+          el.classList.add('hero-anim'); el.style.animationDelay=(0.08 + count*0.12)+'s'; count++;
         });
-    });
+        var firstMedia=firstSection.querySelector('img,video');
+        if(firstMedia){ var mb=firstMedia.closest('[class*="lg:col-span-"], .rounded-2xl, .aspect-\\[4\\/5\\], .aspect-\\[4\\/3\\]')||firstMedia; if(!mb.classList.contains('hero-anim')){ mb.classList.add('hero-anim'); mb.style.animationDelay='.12s'; } }
+      }
 
+      if(reduce){ document.querySelectorAll('.reveal,.hero-anim').forEach(function(el){ el.classList.add('is-visible'); el.style.opacity='1'; el.style.transform='none'; el.style.animation='none'; }); }
+      else if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if(entry.isIntersecting){ entry.target.classList.add('is-visible'); io.unobserve(entry.target);} }); }, {threshold:0.1, rootMargin:'0px 0px -40px 0px'});
+        document.querySelectorAll('.reveal').forEach(function(el){ var r=el.getBoundingClientRect(); if(r.top < window.innerHeight && r.bottom>0){ el.classList.add('is-visible'); } else { io.observe(el); } });
+      } else { document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('is-visible'); }); }
 
-  $('.stylist').on('click', function(e){
-    e.preventDefault();
-    setStylistId($(this).data('id'));
-    $('.select-btn').text($(this).text());
-  });
+      // back to top
+      var topBtn=document.getElementById('rb-back-to-top');
+      if(topBtn){ window.addEventListener('scroll', function(){ topBtn.style.display = window.scrollY > 500 ? 'flex' : 'none'; }); topBtn.addEventListener('click', function(e){ e.preventDefault(); window.scrollTo({top:0, behavior: reduce?'auto':'smooth'}); }); }
 
-
-    // NEWLY EDIT ENDED
-
-
-
-    $('#refresh').click(function(){
-        $.ajax({
-            type:'GET',
-            url:'{{route('refreshcaptcha')}}',
-            success:function(data){
-                $(".captcha span").html(data.captcha);
-            }
+      // newsletter
+      var subBtn=document.getElementById('submit-newsletter_2');
+      if(subBtn){
+        subBtn.addEventListener('click', function(e){
+          e.preventDefault();
+          var emailEl=document.getElementById('footer-email')||document.getElementById('email');
+          var email=emailEl?emailEl.value:'';
+          var err=document.getElementById('error-message'); var ok=document.getElementById('error-success');
+          if(err) err.textContent=''; if(ok) ok.textContent='';
+          fetch("{{ route('newsletter.subscriber') }}", {method:'POST', headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'}, body: JSON.stringify({email:email})})
+            .then(function(r){ return r.json().catch(function(){ return {}; }); })
+            .then(function(data){ if(data && data.success){ if(ok) ok.textContent=data.success; if(emailEl) emailEl.value=''; } else if(err){ err.textContent=(data && (data.error||data.message)) || 'Please enter a valid email.'; } })
+            .catch(function(){ if(err) err.textContent='Could not subscribe right now.'; });
         });
-    });
-
-    $('#submit-newsletter_2').click(function(){
-        var email=$("#email").val();
-        $('.error-tag').empty();
-        $('.success-tag').empty();
-        $.ajax({
-            method: 'POST',
-            url: '{{ route('newsletter.subscriber') }}',
-            data: {
-                '_token': '{{ csrf_token() }}',
-                email:email,
-            },
-            dataType: "json",
-            success:function(data){
-                $("#error-success").append('<p class="success-tag">Thank You For Your subscription.</p>');
-            },
-            error: function (data, textStatus, errorThrown) {
-                $("#error-message").append('<p class="error-tag">'+data.responseJSON.errors.email+'</p>');
-            }
-        });
-    });
-</script>
-
-    <script type="text/javascript">
-    $('#slider4').bsTouchSlider();
-    $(".carousel .carousel-inner").swipe({
-        swipeLeft: function(event, direction, distance, duration, fingerCount) {
-            this.parent().carousel('next');
-        },
-        swipeRight: function() {
-            this.parent().carousel('prev');
-        },
-        threshold: 0
-    });
-    /*******************************/
-    // this is for the testimonial 4
-    /*******************************/
-    $('.testi4').owlCarousel({
-        loop: true,
-        margin: 30,
-        nav: false,
-        dots: true,
-        autoplay: true,
-        responsiveClass: true,
-        responsive: {
-            0: {
-                items: 1
-
-            },
-            1650: {
-                items: 1
-            }
-        }
-    })
-
-      function getTime(d_today) {
-        var timeArray = ["9:30 AM","9:45 AM", "10:00 AM", "10:15 AM","10:30 AM","10:45 AM", "11:00 AM","11:15 AM", "11:30 AM","11:45 AM", "12:00 PM","12:15 PM", "12:30 PM", "12:45 PM", "1:00 PM", "1:15 PM", "1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM","2:30 PM", "2:45 PM","3:00 PM","3:15 PM", "3:30 PM","3:45 PM", "4:00 PM", "4:15 PM","4:30 PM","4:45 PM", "5:00 PM", "5:15 PM", "5:30 PM","5:45 PM",  "6:00 PM", "6:15 PM", "6:30 PM"];
-//        $('#reserve,#date').onChange(function () {
-        $.ajax({
-            method: 'POST',
-            url: '{{ route('get-time') }}',
-            data: {
-                '_token': '{{ csrf_token() }}',
-                date: d_today,
-                stylist_id:stylist_id,
-            },
-            dataType: "json",
-            success: function (response) {
-                console.log(response);
-                if(response==1){
-                    $('#date-fixed-button').empty();
-                    $.each(timeArray, function(key, value){
-                            $('#date-fixed').show();
-                            $('#date-fixed-button').append('<button type="button" class="btn waves-effect btn-sm waves-light btn-outline-success" value = "'+value+'" name="time" onclick="moveNumbers(this.value)">'+value+'</button>');
-                        }
-
-                    );
-                }
-                else if(response==0){
-                    $('#date-fixed').hide();
-                }
-                else {
-                    $('#date-fixed-button').empty();
-                    $('#date-fixed').show();
-                    $.each(timeArray, function(key, value){
-                        if (jQuery.inArray(value, response)!== -1) {
-                            console.log(value);
-                            $('#date-fixed-button').append('<button type="button" class="btn waves-effect btn-sm booked disabled" value = "'+value+'" name="time">'+value+'</button>');
-                        }
-                        else{
-                            $('#date-fixed-button').append('<button type="button" class="btn waves-effect btn-sm waves-light btn-outline-success" value = "'+value+'" name="time" onclick="moveNumbers(this.value)">'+value+'</button>');
-                        }
-                    });
-                }
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                console.log(errorThrown)
-            }
-        });
-//        });
-    }
-
+      }
+    })();
     </script>
+    @yield('page-specific-scripts')
 </body>
-
 </html>

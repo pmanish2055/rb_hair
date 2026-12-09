@@ -16,7 +16,27 @@ class Banner extends Model
             ]
         ];
     }
-    protected $fillable=['title','content','image','display_location','status','order'];
+    protected $fillable=['title','content','image','media_type','video','display_location','status','order'];
+
+    public static function mediaTypeOptions()
+    {
+        return [
+            'image' => 'Image',
+            'video' => 'Video',
+        ];
+    }
+
+    public function getMediaTypeTextAttribute()
+    {
+        $type = $this->media_type ?: 'image';
+        $options = self::mediaTypeOptions();
+        return isset($options[$type]) ? $options[$type] : ucfirst($type);
+    }
+
+    public function getIsVideoAttribute()
+    {
+        return ($this->media_type ?: 'image') === 'video' && !empty($this->video);
+    }
 
     public static function displayLocationOptions()
     {

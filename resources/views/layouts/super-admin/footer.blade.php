@@ -195,6 +195,17 @@
 
 {{--for sorttable table--}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/0.9.1/jquery.tablednd.js" integrity="sha256-d3rtug+Hg1GZPB7Y/yTcRixO/wlI78+2m08tosoRn7A=" crossorigin="anonymous"></script>
+<script>
+  // Fix Bootstrap modals inside transformed/overflow containers (backdrop covering modal / unclickable popup)
+  $(function () {
+    $('.modal').on('show.bs.modal', function () {
+      var $modal = $(this);
+      if (!$modal.parent().is('body')) {
+        $modal.appendTo('body');
+      }
+    });
+  });
+</script>
 @yield('page-specific-scripts')
 <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
 <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>

@@ -23,6 +23,32 @@ define('LARAVEL_START', microtime(true));
 
 require __DIR__.'/../vendor/autoload.php';
 
+// Legacy compatibility: old packages (e.g. consoletvs/charts 5.x) call removed Laravel helpers.
+if (!function_exists('array_flatten')) {
+    function array_flatten($array, $depth = INF)
+    {
+        return \Illuminate\Support\Arr::flatten($array, $depth);
+    }
+}
+if (!function_exists('str_contains')) {
+    function str_contains($haystack, $needles)
+    {
+        return \Illuminate\Support\Str::contains($haystack, $needles);
+    }
+}
+if (!function_exists('ends_with')) {
+    function ends_with($haystack, $needles)
+    {
+        return \Illuminate\Support\Str::endsWith($haystack, $needles);
+    }
+}
+if (!function_exists('starts_with')) {
+    function starts_with($haystack, $needles)
+    {
+        return \Illuminate\Support\Str::startsWith($haystack, $needles);
+    }
+}
+
 /*
 |--------------------------------------------------------------------------
 | Turn On The Lights

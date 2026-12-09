@@ -120,12 +120,13 @@ class GalleryController extends Controller
             $ImgName=$this->imageController->saveImg($request,$folder_name,1080,1080);
             $galleryInfo['image']=$ImgName;
         }
+        $albumId = $request->get('album_id', $album ? $album->album_id : null);
         if($this->gallery->update($id, $galleryInfo)){
             Toastr::success('Gallery updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
-            return redirect()->route('albums.index');
+            return redirect()->route('gallery.index', $albumId);
         }else{
             Toastr::error('Problem in updating gallery', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
-            return redirect()->route('albums.index');
+            return redirect()->route('gallery.index', $albumId ?: ($album ? $album->album_id : 0));
         }
     }
 
@@ -138,13 +139,23 @@ class GalleryController extends Controller
     public function destroy($id)
     {
         $gallery=$this->gallery->find($id);
-        if($this->gallery->delete($id)){
-            $this->imageController->deleteImg('Albums',$gallery->image);
-            Toastr::success('Gallery deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        if (!$gallery) {
+            Toastr::error('Gallery image not found.', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('albums.index');
+        }
+
+        $albumId = $gallery->album_id;
+        $image = $gallery->image;
+
+        if($this->gallery->delete($id)){
+            if (!empty($image)) {
+                $this->imageController->deleteImg('Gallery', $image);
+            }
+            Toastr::success('Gallery deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('gallery.index', $albumId ?: $gallery->album_id);
         }else{
             Toastr::error('Problem in deleting gallery', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
-            return redirect()->route('albums.index');
+            return redirect()->route('gallery.index', $albumId ?: 0);
         }
     }
     public function search()

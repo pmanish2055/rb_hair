@@ -67,6 +67,14 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->get('banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\BannerController@destroy'])->name('banner.destroy')->middleware('permission:hero.manage');
     $router->get('banner/search', ['uses' => 'SuperAdmin\Banner\BannerController@search'])->name('banner.search')->middleware('permission:hero.manage');
 
+    /*Notice Routes*/
+    $router->get('notice', ['uses' => 'SuperAdmin\Notice\NoticeController@index'])->name('notice.index')->middleware('permission:banners.manage');
+    $router->get('notice/create', ['uses' => 'SuperAdmin\Notice\NoticeController@create'])->name('notice.create')->middleware('permission:banners.manage');
+    $router->post('notice/store', ['uses' => 'SuperAdmin\Notice\NoticeController@store'])->name('notice.store')->middleware('permission:banners.manage');
+    $router->get('notice/{id}/edit', ['uses' => 'SuperAdmin\Notice\NoticeController@edit'])->name('notice.edit')->middleware('permission:banners.manage');
+    $router->post('notice/{id}/update', ['uses' => 'SuperAdmin\Notice\NoticeController@update'])->name('notice.update')->middleware('permission:banners.manage');
+    $router->get('notice/{id}/destroy', ['uses' => 'SuperAdmin\Notice\NoticeController@destroy'])->name('notice.destroy')->middleware('permission:banners.manage');
+
     /*Section Banner Routes*/
     $router->get('section-banner', ['uses' => 'SuperAdmin\Banner\SectionBannerController@index'])->name('section-banner.index')->middleware('permission:banners.manage');
     $router->get('section-banner/create', ['uses' => 'SuperAdmin\Banner\SectionBannerController@create'])->name('section-banner.create')->middleware('permission:banners.manage');
@@ -347,6 +355,7 @@ Route::post('book-id/search', array('as', 'uses' => 'FrontEnd\Reservation\Reserv
 
 /*Gallery Route*/
 Route::get('albums', array('as', 'uses' => 'FrontEnd\Albums\AlbumsController@index'));
+Route::get('gallery', ['uses' => 'FrontEnd\Albums\AlbumsController@index'])->name('gallery');
 
 // About Route
 Route::get('about', 'FrontEnd\About\AboutController@index')->name('about.index');

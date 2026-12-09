@@ -61,14 +61,33 @@
                                                             <h6 class="mb-1">{{$banner->title}}</h6>
                                                         </td>
                                                         <td>
-                                                            <div class="image-trap">
-                                                                <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class=" img-responsive">
-                                                                    <img class="" style="width:70px;" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="activity-user">
-                                                                    <div class="g-title">
-                                                                        <i class="fa fa-search"></i>
+                                                            @if(($banner->media_type ?? 'image') === 'video' && !empty($banner->video))
+                                                                <div style="width:96px;">
+                                                                    <div style="position:relative; width:96px; height:58px; border-radius:6px; overflow:hidden; background:#111;">
+                                                                        @if(!empty($banner->image))
+                                                                            <img src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Poster" style="width:100%;height:100%;object-fit:cover;opacity:.85;">
+                                                                        @endif
+                                                                        <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;">
+                                                                            <i class="fas fa-play-circle"></i>
+                                                                        </span>
                                                                     </div>
-                                                                </a>
-                                                            </div>
+                                                                    <span class="badge badge-primary mt-1">Video</span>
+                                                                </div>
+                                                            @else
+                                                                <div class="image-trap">
+                                                                    @if(!empty($banner->image))
+                                                                        <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class=" img-responsive">
+                                                                            <img class="" style="width:70px;" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Banner image">
+                                                                            <div class="g-title">
+                                                                                <i class="fa fa-search"></i>
+                                                                            </div>
+                                                                        </a>
+                                                                    @else
+                                                                        <span class="text-muted small">No image</span>
+                                                                    @endif
+                                                                </div>
+                                                                <span class="badge badge-light mt-1">Image</span>
+                                                            @endif
                                                         </td>
                                                         <td><span class="label theme-bg2 text-white f-12">{{ $banner->display_location_text }}</span></td>
                                                         <td>

@@ -51,56 +51,61 @@ class BannerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-public function store(Request $request)
-{
-    // Validate incoming request data manually
-    $validator = Validator::make($request->all(), [
-        'title' => 'required|string|max:255',
-        'image' => 'required|mimes:jpeg,jpg,png,gif',
-    ]);
+public function store(BannerRequest $request)
+    {
+        $bannerInfo = $request->except(['_token', 'image', 'video', 'remove_image', 'remove_video']);
+        $bannerInfo['slug'] = Str::slug($bannerInfo['title']);
+        $bannerInfo['order'] = DbHelper::nextSortOrder('banners');
+        $bannerInfo['media_type'] = $request->input('media_type', 'image');
 
-    if ($validator->fails()) {
-        return back()->withInput()->withErrors($validator);
-    }
-
-    // Prepare data for the banner
-    $bannerInfo = $request->except('_token');  // Remove the _token field from the request data
-
-    // Generate a slug for the banner title
-    $bannerInfo['slug'] = Str::slug($bannerInfo['title']);
-
-    // Get the next sort order for the banner
-    $bannerInfo['order'] = DbHelper::nextSortOrder('banners');
-
-    // Save the uploaded image and get the file path
-    $folder_name = 'Banner';
-    $imagePath = $this->imageController->saveImg($request, $folder_name, 1400, 790);
-    $bannerInfo['image'] = $imagePath;
-
-    try {
-        // Store the banner data manually in the database
-        $banner = DB::table('banners')->insert($bannerInfo);
-
-        if (!$banner) {
-            throw new \Exception('Banner creation failed.');
+        if ($bannerInfo['media_type'] === 'video') {
+            if ($request->hasFile('video')) {
+                $bannerInfo['video'] = $this->saveVideo($request);
+            }
+            // Optional poster image for video
+            if ($request->hasFile('image')) {
+                $bannerInfo['image'] = $this->imageController->saveImg($request, 'Banner', 1400, 790);
+            } else {
+                $bannerInfo['image'] = null;
+            }
+        } else {
+            $bannerInfo['image'] = $this->imageController->saveImg($request, 'Banner', 1400, 790);
+            $bannerInfo['video'] = null;
         }
 
-        // Show success message
-        Toastr::success('Hero slide created successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
-        return redirect()->route('banner.index');
-    } catch (\Exception $e) {
-        // Log error for debugging
-        \Log::error('Error creating banner: ' . $e->getMessage());
+        if ($this->banner->create($bannerInfo)) {
+            Toastr::success('Hero slide created successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('banner.index');
+        }
 
-        // Dump the error message
-        dd($e->getMessage());
-
-        // Return with error if creation fails
-        return back()->withInput()->withErrors(['error' => 'Failed to create banner: ' . $e->getMessage()]);
+        Toastr::error('Problem in creating hero slide', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->back()->withInput();
     }
-}
 
+    protected function saveVideo(Request $request)
+    {
+        $file = $request->file('video');
+        $filename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = $file->getClientOriginalExtension();
+        $filenameToStore = $filename . '_' . time() . '.' . $extension;
+        $directory = public_path('uploads/Banner/video');
+        if (!file_exists($directory)) {
+            mkdir($directory, 0777, true);
+        }
+        $file->move($directory, $filenameToStore);
+        return $filenameToStore;
+    }
 
+    protected function deleteVideo($fileName)
+    {
+        if (empty($fileName)) {
+            return;
+        }
+        $path = public_path('uploads/Banner/video/' . $fileName);
+        if (file_exists($path)) {
+            @unlink($path);
+        }
+    }
 
     /**
      * Display the specified resource.
@@ -134,24 +139,65 @@ public function store(Request $request)
      */
     public function update(BannerRequest $request, $id)
     {
-        $bannerInfo=$request->all();
-        $banner=$this->banner->find($id);
-        $folder_name='Banner';
-        if($request->file('image')==''){
-            $bannerInfo['image']=$banner->image;
+        $banner = $this->banner->find($id);
+        $bannerInfo = $request->except(['_token', 'image', 'video', 'remove_image', 'remove_video']);
+        $bannerInfo['media_type'] = $request->input('media_type', 'image');
+
+        // Keep existing media by default
+        $bannerInfo['image'] = $banner->image;
+        $bannerInfo['video'] = $banner->video;
+
+        // Handle image upload / removal
+        if ($request->boolean('remove_image') && !empty($banner->image)) {
+            $this->imageController->deleteImg('Banner', $banner->image);
+            $bannerInfo['image'] = null;
         }
-        else{
-            $this->imageController->deleteImg($folder_name,$banner->image);
-            $ImgName=$this->imageController->saveImg($request,$folder_name,1400,790);
-            $bannerInfo['image']=$ImgName;
+        if ($request->hasFile('image')) {
+            if (!empty($banner->image)) {
+                $this->imageController->deleteImg('Banner', $banner->image);
+            }
+            $bannerInfo['image'] = $this->imageController->saveImg($request, 'Banner', 1400, 790);
         }
-        if($this->banner->update($id, $bannerInfo)){
+
+        // Handle video upload / removal
+        if ($request->boolean('remove_video') && !empty($banner->video)) {
+            $this->deleteVideo($banner->video);
+            $bannerInfo['video'] = null;
+        }
+        if ($request->hasFile('video')) {
+            if (!empty($banner->video)) {
+                $this->deleteVideo($banner->video);
+            }
+            $bannerInfo['video'] = $this->saveVideo($request);
+        }
+
+        // Enforce consistency based on selected media type
+        if ($bannerInfo['media_type'] === 'video') {
+            // video required (unless already present) - request validation covers new uploads
+            if (empty($bannerInfo['video']) && $request->hasFile('video') === false && empty($banner->video)) {
+                Toastr::error('Please upload a hero video.', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+                return redirect()->back()->withInput();
+            }
+            // If admin switched to video and removed image, keep null (poster optional)
+        } else {
+            // image mode: clear video file if switching away
+            if (!empty($banner->video)) {
+                $this->deleteVideo($banner->video);
+            }
+            $bannerInfo['video'] = null;
+            if (empty($bannerInfo['image'])) {
+                Toastr::error('Please upload a hero image.', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+                return redirect()->back()->withInput();
+            }
+        }
+
+        if ($this->banner->update($id, $bannerInfo)) {
             Toastr::success('Hero slide updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('banner.index');
-        }else{
-            Toastr::error('Problem in updating hero slide', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
-            return redirect()->route('banner.index');
         }
+
+        Toastr::error('Problem in updating hero slide', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->route('banner.index');
     }
 
     /**
@@ -165,6 +211,7 @@ public function store(Request $request)
         $banner=$this->banner->find($id);
         if($this->banner->delete($id)){
             $this->imageController->deleteImg('Banner',$banner->image);
+            $this->deleteVideo($banner->video);
             Toastr::success('Hero slide deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('banner.index');
         }else{

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Model\SuperAdmin\SiteSetting\SiteSetting;
 use App\Models\Model\SuperAdmin\User\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 use View;
@@ -36,7 +37,17 @@ class AppServiceProvider extends ServiceProvider
         if (!defined('SITE_META_KEYWORDS')) define('SITE_META_KEYWORDS', optional($site_data)->seo_keywords ?? '');
         if (!defined('SITE_META_DESCRIPTION')) define('SITE_META_DESCRIPTION', optional($site_data)->seo_description ?? '');
         if (!defined('SITE_MAIL_EMAIL')) define('SITE_MAIL_EMAIL', 'info@rbhairlounge.com.au');
+        $globalNotices = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('notices')) {
+                $globalNotices = \App\Models\Model\SuperAdmin\Notice\Notice::where('status', 'active')->orderBy('order', 'asc')->get();
+            }
+        } catch (\Exception $e) {
+            $globalNotices = collect();
+        }
+
         View::share('site_data', $site_data);
+        View::share('globalNotices', $globalNotices);
     }
 
     /**

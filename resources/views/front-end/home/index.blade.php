@@ -19,31 +19,75 @@
   $address = $site_data->address ?? "Shop 3/46 Morts Road, Mortdale NSW 2223";
 @endphp
 
-<!-- 1. Editorial 50/50 Split Hero -->
-<section class="w-full bg-surface-container-low border-b border-surface-container-highest" id="home-hero-slider">
+<!-- 1. Full Hero (media background + overlay content) -->
+<section class="w-full bg-white no-reveal" id="home-hero-slider">
   <div class="relative overflow-hidden">
     @foreach($heroSlides as $i => $hero)
       @php
+        $mediaType = $hero->media_type ?? 'image';
         $heroImg = $hero && !empty($hero->image) ? asset('uploads/Banner/'.$hero->image) : $defaultHeroImg;
+        $heroVideo = ($hero && !empty($hero->video)) ? asset('uploads/Banner/video/'.$hero->video) : null;
+        $isVideo = ($mediaType === 'video' && !empty($heroVideo));
         $heroTitle = $hero && !empty($hero->title) ? $hero->title : 'Beautiful Hair & Relaxing Beauty Care';
         $heroSubtitle = $hero && !empty($hero->subtitle) ? $hero->subtitle : 'Mortdale, Sydney • Open 7 Days';
         $heroContent = $hero && !empty($hero->content) ? strip_tags($hero->content) : 'Friendly, personal service, custom hair and skin treatments, and trusted salon products in the heart of Mortdale.';
+        $heroPoster = $hero && !empty($hero->image) ? asset('uploads/Banner/'.$hero->image) : $defaultHeroImg;
       @endphp
       <div class="hero-slide {{ $i === 0 ? '' : 'hidden' }}" data-hero-slide="{{ $i }}">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
-          <div class="lg:col-span-6 relative min-h-[440px] lg:min-h-full overflow-hidden bg-surface-container">
-            <img alt="{{ $heroTitle }}" class="w-full h-full object-cover absolute inset-0" src="{{ $heroImg }}" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
+        <div class="relative min-h-[76vh] md:min-h-[84vh] lg:min-h-[88vh] flex items-end sm:items-center">
+          <!-- Background media -->
+          <div class="absolute inset-0 bg-[#0f1f17] hero-media-anim">
+            @if($isVideo)
+              @php
+                $heroVideoExt = strtolower(pathinfo((string)($hero->video ?? ''), PATHINFO_EXTENSION));
+                $heroVideoMime = $heroVideoExt === 'webm' ? 'video/webm' : ($heroVideoExt === 'ogg' || $heroVideoExt === 'ogv' ? 'video/ogg' : 'video/mp4');
+              @endphp
+              <video class="hero-media-video w-full h-full object-cover absolute inset-0" style="opacity:0.58;" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="{{ $heroPoster }}" aria-label="{{ $heroTitle }}">
+                <source src="{{ $heroVideo }}" type="{{ $heroVideoMime }}">
+              </video>
+            @else
+              <img alt="{{ $heroTitle }}" class="w-full h-full object-cover absolute inset-0" style="opacity:0.58;" src="{{ $heroImg }}" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
+            @endif
+            <!-- Premium overlay for readability -->
+            <div class="absolute inset-0" style="background: linear-gradient(100deg, rgba(7,28,21,0.78) 0%, rgba(10,35,26,0.60) 34%, rgba(10,35,26,0.30) 72%, rgba(10,35,26,0.16) 100%);"></div>
+            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.08) 35%, rgba(0,0,0,0.42) 100%);"></div>
           </div>
-          <div class="lg:col-span-6 flex flex-col justify-center px-8 md:px-14 py-16 lg:py-24">
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold mb-4">{{ $heroSubtitle }}</span>
-            <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold mb-6">{!! $heroTitle !!}</h1>
-            <p class="text-[17px] lg:text-[18px] leading-[1.65] text-on-surface-variant max-w-lg mb-9">{{ $heroContent }}</p>
-            <div class="flex flex-wrap items-center gap-5 mb-8">
-              <a class="bg-primary text-on-primary hover:bg-primary-container px-7 py-3.5 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded shadow-md" href="{{ route('appointment') }}">Book Appointment</a>
-              <a class="border border-primary text-primary hover:bg-primary hover:text-on-primary px-7 py-3.5 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded" href="{{ route('services') }}">View Services</a>
-            </div>
-            <div class="text-[14px] text-on-surface-variant font-medium">
-              Open 7 Days: {{ $hours }} &nbsp;•&nbsp; <a class="text-primary font-semibold hover:underline" href="{{ $phoneHref }}">{{ $phone }}</a>
+
+          <!-- Content over media -->
+          <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 md:px-10 pt-24 pb-16 sm:py-20 lg:py-24">
+            <div class="hero-copy max-w-3xl text-white">
+              <div class="inline-flex items-center gap-3 mb-5 sm:mb-6 hero-anim hero-anim-d1">
+                <span class="hidden sm:block h-px w-10 bg-white/55"></span>
+                <span class="inline-flex items-center rounded-full border border-white/25 bg-black/10 backdrop-blur-sm px-4 py-2 text-[10px] sm:text-[11px] md:text-[12px] uppercase tracking-[0.22em] text-white font-semibold shadow-sm" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">
+                  {{ $heroSubtitle }}
+                </span>
+              </div>
+
+              <p class="hero-kicker text-[12px] sm:text-[13px] uppercase tracking-[0.26em] font-semibold mb-4 hero-anim hero-anim-d1" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.84);">RB Hair &amp; Beauty Lounge</p>
+
+              <h1 class="hero-title font-headline-xl text-[40px] sm:text-[52px] md:text-[62px] lg:text-[74px] leading-[1.05] tracking-[-0.01em] font-semibold mb-5 sm:mb-6 drop-shadow-[0_8px_22px_rgba(0,0,0,0.28)] hero-anim hero-anim-d2" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#ffffff !important;">
+                {!! $heroTitle !!}
+              </h1>
+
+              <p class="text-[16px] sm:text-[18px] md:text-[20px] leading-[1.75] sm:leading-[1.8] max-w-2xl mb-8 sm:mb-9 drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] hero-anim hero-anim-d3" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.94) !important;">
+                {{ $heroContent }}
+              </p>
+
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-7 sm:mb-8 hero-anim hero-anim-d4">
+                <a class="hero-btn-primary inline-flex items-center justify-center bg-white hover:bg-surface-container-low px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md shadow-[0_10px_24px_rgba(0,0,0,0.14)] hover:-translate-y-px" href="{{ route('appointment') }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#0f2d22 !important;">
+                  Book Appointment
+                </a>
+                <a class="hero-btn-secondary inline-flex items-center justify-center border border-white/75 bg-white/[0.03] hover:bg-white px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md backdrop-blur-[2px]" href="{{ route('services') }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#ffffff !important;">
+                  Explore Services
+                </a>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] sm:text-[13px] hero-anim hero-anim-d5" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.92);">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/10 backdrop-blur-sm px-3 py-2">
+                  <span class="material-symbols-outlined text-[17px]" style="color:rgba(255,255,255,0.9) !important;">schedule</span>
+                  <span style="color:rgba(255,255,255,0.96) !important;">Open 7 Days: {{ $hours }}</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -51,15 +95,15 @@
     @endforeach
 
     @if($heroSlides->count() > 1)
-      <button type="button" class="hero-prev absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-surface/80 hover:bg-surface text-primary border border-surface-container-highest shadow flex items-center justify-center transition-colors" aria-label="Previous slide">
+      <button type="button" class="hero-prev absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow flex items-center justify-center transition-colors" aria-label="Previous slide">
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
-      <button type="button" class="hero-next absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-surface/80 hover:bg-surface text-primary border border-surface-container-highest shadow flex items-center justify-center transition-colors" aria-label="Next slide">
+      <button type="button" class="hero-next absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow flex items-center justify-center transition-colors" aria-label="Next slide">
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
-      <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <div class="absolute bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
         @foreach($heroSlides as $i => $hero)
-          <button type="button" class="hero-dot h-2.5 rounded-full transition-all {{ $i === 0 ? 'bg-primary w-7' : 'bg-primary/30 w-2.5 hover:bg-primary/50' }}" data-hero-dot="{{ $i }}" aria-label="Go to slide {{ $i + 1 }}"></button>
+          <button type="button" class="hero-dot h-2.5 rounded-full transition-all {{ $i === 0 ? 'bg-white w-7' : 'bg-white/40 w-2.5 hover:bg-white/70' }}" data-hero-dot="{{ $i }}" aria-label="Go to slide {{ $i + 1 }}"></button>
         @endforeach
       </div>
     @endif
@@ -182,6 +226,35 @@
   </div>
 </section>
 
+<!-- 4b. Gallery Preview -->
+<section class="w-full py-16 lg:py-20 bg-surface-container-lowest border-y border-surface-container-high/40">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Inside Our Lounge</span>
+        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">A Glimpse of Our Work</h2>
+      </div>
+      <a class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto" href="{{ url('albums') }}">View Full Gallery</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
+      @forelse(($galleryImages ?? collect())->take(6) as $i => $g)
+        @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); @endphp
+        <a href="{{ url('albums') }}" class="group relative overflow-hidden rounded-xl bg-surface-container border border-surface-container-highest shadow-sm block {{ $i === 0 ? 'md:col-span-2 md:row-span-2' : '' }}">
+          <div class="{{ $i === 0 ? 'aspect-[4/5] md:aspect-auto md:min-h-full md:h-full min-h-[260px]' : 'aspect-[4/5]' }} overflow-hidden">
+            <img src="{{ $gImg }}" alt="{{ $g->title ?? 'RB Hair & Beauty Lounge' }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $gFull }}';">
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 group-hover:opacity-100 transition-opacity"></div>
+          <div class="absolute left-4 bottom-4 right-4">
+            <span class="inline-flex items-center gap-2 text-white text-[12px] uppercase tracking-[0.12em] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">View Gallery <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          </div>
+        </a>
+      @empty
+        <div class="col-span-2 md:col-span-3 text-on-surface-variant">Gallery images will appear here soon.</div>
+      @endforelse
+    </div>
+  </div>
+</section>
+
 <!-- 5. Client Voices -->
 <section class="w-full py-20 bg-surface-container-low">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
@@ -253,12 +326,18 @@
     slides.forEach(function(slide, sIdx){
       var active = sIdx === index;
       slide.classList.toggle('hidden', !active);
+      // Pause non-active videos, play active (keeps autoplay smooth)
+      var vids = slide.querySelectorAll('video');
+      vids.forEach(function(v){
+        if (active) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        else { try { v.pause(); v.currentTime = 0; } catch(e){} }
+      });
     });
     dots.forEach(function(dot, dIdx){
       var active = dIdx === index;
-      dot.classList.toggle('bg-primary', active);
+      dot.classList.toggle('bg-white', active);
       dot.classList.toggle('w-7', active);
-      dot.classList.toggle('bg-primary/30', !active);
+      dot.classList.toggle('bg-white/40', !active);
       dot.classList.toggle('w-2.5', !active);
     });
   }

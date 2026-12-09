@@ -1,30 +1,28 @@
-@extends('layouts.front-end.layouts')
+@extends('layouts.front-end.stitch', ['pagetitle' => $model->title ?? 'About Us'])
 @section('content')
-    <section id="page-title" class="background-overlay" data-parallax-image="{{asset('uploads/Nav/thumbnail/'.$nav->image)}}">
-        <div class="container">
-            <div class="page-title">
-                <h1 class="text-uppercase text-medium">ABOUT US</h1>
-                {{--<span>Work is easy when you have all tools around you!</span>--}}
-            </div>
+@php
+  $heroImage = ($model && $model->bgimage) ? asset('uploads/Page/bg/'.$model->bgimage) : (($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : asset('uploads/Banner/slide-3_1554633350.jpg'));
+  $aboutImage = ($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : $heroImage;
+@endphp
+<div class="flex flex-col w-full">
+  <section class="w-full py-16 lg:py-24 bg-surface">
+    <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div class="lg:col-span-6">
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">About Us</span>
+        <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold mb-6">{{ $model->title ?? 'About RB Hair & Beauty Lounge' }}</h1>
+        <div class="prose max-w-none text-[17px] leading-[1.75] text-on-surface-variant">
+          {!! $model->content ?? '' !!}
         </div>
-    </section>
-    <section class="p-b-10">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="heading heading text-left">
-                        <p class="about-para">{!! $model->content !!}</p>
-                    </div>
-                </div>
-                @if($model->image)
-                <div class="col-md-6 m-t-60">
-                    <img src="{{asset('uploads/Page/thumbnail/'.$model->image)}}" class="img-responsive">
-                </div>
-                    @endif
-            </div>
+        <div class="mt-8">
+          <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-sm transition-colors" href="{{ route('appointment') }}">Book Appointment</a>
         </div>
-    </section>
-@stop
-@section('page-specific-scripts')
-
+      </div>
+      <div class="lg:col-span-6">
+        <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
+          <img src="{{ $aboutImage }}" alt="{{ $model->title ?? 'About RB Hair & Beauty Lounge' }}" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 @endsection

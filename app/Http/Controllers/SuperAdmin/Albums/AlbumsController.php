@@ -137,8 +137,25 @@ class AlbumsController extends Controller
     public function destroy($id)
     {
         $album=$this->albums->find($id);
+        if (!$album) {
+            Toastr::error('Album not found.', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('albums.index');
+        }
+
+        // Remove gallery images/files under this album first.
+        $galleries = \App\Models\Model\SuperAdmin\Gallery\Gallery::where('album_id', $album->id)->get();
+        foreach ($galleries as $gallery) {
+            if (!empty($gallery->image)) {
+                $this->imageController->deleteImg('Gallery', $gallery->image);
+            }
+            $gallery->delete();
+        }
+
+        $albumImage = $album->image;
         if($this->albums->delete($id)){
-            $this->imageController->deleteImg('Albums',$album->image);
+            if (!empty($albumImage)) {
+                $this->imageController->deleteImg('Albums', $albumImage);
+            }
             Toastr::success('Albums deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('albums.index');
         }else{

@@ -1,121 +1,202 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? 'Gallery'])
 @section('content')
 @php
-  $imgs = collect($images instanceof \Illuminate\Pagination\LengthAwarePaginator ? $images->items() : $images);
-  $albumList = collect($albums instanceof \Illuminate\Pagination\LengthAwarePaginator ? $albums->items() : ($albums ?? []));
+  $heroImage = asset('uploads/Gallery/IMG_9576_1742825101.JPG');
+  $allImages = isset($images) ? $images : collect();
+  $albumList = isset($albums) ? $albums : collect();
 @endphp
+
 <div class="flex flex-col w-full">
-  <!-- Editorial Header & Filter -->
-  <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Our Work</span>
-      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">
-        Real Hair &amp; Beauty Results
-      </h1>
-      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl mb-10">
-        See real client transformations from our Mortdale salon—from soft balayage and shiny keratin hair to neat brows and glowing skin.
-      </p>
-      <div class="flex flex-wrap items-center gap-3">
-        <button class="gallery-filter-btn px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold bg-primary text-on-primary shadow-sm transition-colors" data-category="all">All Work</button>
-        @foreach($albumList as $alb)
-          <button class="gallery-filter-btn px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold bg-surface-container-lowest text-on-surface-variant hover:text-primary border border-surface-container-highest transition-colors" data-category="album-{{ $alb->id }}">{{ $alb->title }}</button>
-        @endforeach
+  <!-- Hero -->
+  <section class="relative w-full min-h-[46vh] md:min-h-[56vh] flex items-end overflow-hidden bg-[#0f1f17] no-reveal">
+    <div class="absolute inset-0">
+      <img src="{{ $heroImage }}" alt="RB Hair & Beauty Lounge gallery" class="w-full h-full object-cover" style="opacity:.58;" onerror="this.style.display='none'">
+      <div class="absolute inset-0" style="background: linear-gradient(100deg, rgba(7,28,21,0.78) 0%, rgba(10,35,26,0.52) 38%, rgba(10,35,26,0.22) 100%);"></div>
+      <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.35) 100%);"></div>
+    </div>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 md:px-10 pt-24 pb-12 md:pb-16">
+      <div class="max-w-3xl text-white hero-copy">
+        <span class="inline-flex items-center rounded-full border border-white/25 bg-black/10 backdrop-blur-sm px-4 py-2 text-[11px] sm:text-[12px] uppercase tracking-[0.22em] text-white font-semibold mb-5 hero-anim hero-anim-d1" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">Our Work</span>
+        <h1 class="font-headline-xl text-[40px] sm:text-[52px] md:text-[62px] leading-[1.06] font-semibold mb-4 hero-anim hero-anim-d2" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#fff !important;">Gallery</h1>
+        <p class="text-[16px] sm:text-[18px] leading-[1.8] max-w-2xl hero-anim hero-anim-d3" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,.92) !important;">A glimpse of our salon, styles, colour work, and happy client transformations at RB Hair &amp; Beauty Lounge.</p>
       </div>
     </div>
   </section>
 
-  @include('front-end.banner.section', ['placement' => 'albums_page'])
+  <!-- Gallery -->
+  <section class="w-full py-16 lg:py-20 bg-surface">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10">
+        <div>
+          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">RB Hair &amp; Beauty Lounge</span>
+          <h2 class="font-headline-lg text-[34px] lg:text-[42px] leading-[1.18] text-primary font-semibold">Styles We Love Creating</h2>
+        </div>
+        <p class="text-[15px] sm:text-[16px] leading-[1.75] text-on-surface-variant max-w-xl">From fresh cuts and balayage to smooth keratin and beauty care, explore moments from our Mortdale salon.</p>
+      </div>
 
-  <!-- Featured Before & After -->
-  <section class="max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20">
-    <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8 lg:p-10">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Before &amp; After</span>
-          <h2 class="font-headline-lg text-[34px] text-primary font-semibold">Warm Honey Balayage</h2>
+      @if($albumList->count() > 0)
+        <div class="flex flex-wrap gap-2 mb-8" id="gallery-filters">
+          <button type="button" class="gallery-filter-btn is-active px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors" data-filter="all">All</button>
+          @foreach($albumList as $album)
+            <button type="button" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors" data-filter="album-{{ $album->id }}">{{ $album->title }}</button>
+          @endforeach
         </div>
-        <p class="text-[15px] text-on-surface-variant max-w-md">Soft highlights blended gently from the roots, toned for warmth, and finished with a nourishing hair mask.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <div class="aspect-[4/5] overflow-hidden rounded-xl bg-surface-container mb-3">
-            <img alt="Before Balayage" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') }}">
-          </div>
-          <span class="text-[13px] uppercase tracking-wider font-semibold text-on-surface-variant">Before — Natural Hair</span>
-        </div>
-        <div>
-          <div class="aspect-[4/5] overflow-hidden rounded-xl bg-surface-container mb-3">
-            <img alt="After Honey-Beige Balayage" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/56386428_549858362205952_5248645181846061056_o_1554794154.jpg') }}">
-          </div>
-          <span class="text-[13px] uppercase tracking-wider font-semibold text-primary">After — Soft Honey Balayage</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3-Col Portfolio Grid -->
-  <section class="w-full bg-surface-container-low py-16 lg:py-20 border-t border-surface-container-highest">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <div class="mb-10">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Gallery</span>
-        <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Recent Client Results</h2>
-      </div>
-      @if($imgs->count() > 0)
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="portfolioGrid">
-        @foreach($imgs as $gallery)
-          @php
-            $cat = 'album-'.($gallery->album_id ?? '0');
-            $title = $gallery->title ?: 'Gallery Image';
-            $albumName = optional($albumList->firstWhere('id', $gallery->album_id))->title;
-          @endphp
-          <article class="portfolio-item group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow" data-category="{{ $cat }}">
-            <a href="{{ asset('uploads/Gallery/thumbnail/'.$gallery->image) }}" target="_blank" class="aspect-[3/4] overflow-hidden bg-surface-container block">
-              <img alt="{{ $title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ asset('uploads/Gallery/thumbnail/'.$gallery->image) }}">
-            </a>
-            <div class="p-6">
-              <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">{{ $albumName ?: 'Salon Work' }}</span>
-              <h3 class="font-headline-sm text-[22px] text-primary font-semibold mb-1.5">{{ $title }}</h3>
-              <p class="text-[15px] text-on-surface-variant">RB Hair &amp; Beauty Lounge, Mortdale</p>
-            </div>
-          </article>
-        @endforeach
-      </div>
-      @if($images instanceof \Illuminate\Pagination\LengthAwarePaginator && $images->hasPages())
-        <div class="mt-12">{{ $images->links() }}</div>
       @endif
+
+      @php
+        $galleryItems = collect();
+        foreach($albumList as $album){
+          foreach(($album->gallery ?? collect()) as $img){
+            $galleryItems->push((object)['image'=>$img->image,'title'=>$img->title ?: $album->title,'album_id'=>$album->id,'album_title'=>$album->title]);
+          }
+        }
+        if($galleryItems->isEmpty() && $allImages->count() > 0){
+          foreach($allImages as $img){
+            $galleryItems->push((object)['image'=>$img->image,'title'=>$img->title ?: 'RB Hair & Beauty','album_id'=>$img->album_id ?? 0,'album_title'=>'Gallery']);
+          }
+        }
+      @endphp
+
+      @if($galleryItems->count() > 0)
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5" id="gallery-grid">
+          @foreach($galleryItems as $i => $item)
+            @php $imgUrl = asset('uploads/Gallery/'.$item->image); $thumbUrl = asset('uploads/Gallery/thumbnail/'.$item->image); @endphp
+            <button type="button"
+              class="gallery-item group relative overflow-hidden rounded-xl bg-surface-container border border-surface-container-highest shadow-sm hover:shadow-lg transition-all duration-300 text-left {{ $i % 7 === 0 ? 'md:row-span-2' : '' }}"
+              data-album="album-{{ $item->album_id }}"
+              data-full="{{ $imgUrl }}"
+              data-title="{{ e($item->title) }}"
+              data-album-title="{{ e($item->album_title) }}"
+              aria-label="Open image {{ $item->title }}">
+              <div class="{{ $i % 7 === 0 ? 'aspect-[3/4] md:aspect-auto md:h-full min-h-[260px]' : 'aspect-square' }} overflow-hidden">
+                <img src="{{ $thumbUrl }}" alt="{{ $item->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $imgUrl }}';">
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-70 group-hover:opacity-100 transition-opacity"></div>
+              <div class="absolute inset-x-0 bottom-0 p-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+                <p class="text-white text-[13px] sm:text-[14px] font-semibold leading-snug">{{ $item->title }}</p>
+                <p class="text-white/75 text-[11px] uppercase tracking-[0.1em] mt-1">{{ $item->album_title }}</p>
+              </div>
+              <div class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="material-symbols-outlined text-[18px]">open_in_full</span>
+              </div>
+            </button>
+          @endforeach
+        </div>
       @else
-        <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest p-10 text-center text-on-surface-variant">Gallery images will appear here once added.</div>
+        <div class="bg-surface-container-low border border-surface-container-highest rounded-xl p-10 text-center">
+          <span class="material-symbols-outlined text-[40px] text-primary/40 mb-3">photo_library</span>
+          <p class="text-on-surface-variant text-[16px]">Gallery photos will appear here soon.</p>
+        </div>
       @endif
-    </div>
-  </section>
 
-  <!-- CTA -->
-  <section class="w-full py-16 bg-[#0a462e] text-white">
-    <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div>
-        <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">Like What You See?</span>
-        <h2 class="font-headline-lg text-[32px] lg:text-[38px] text-white font-semibold">Book Your Next Visit</h2>
-        <p class="text-[17px] text-white/85 mt-1">Bring your inspiration photos to our Mortdale salon and we will help you get the look.</p>
+      <div class="mt-14 bg-[#0f2d22] rounded-2xl px-6 sm:px-8 py-10 md:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <span class="text-[12px] uppercase tracking-widest text-white/60 font-semibold block mb-2">Love what you see?</span>
+          <h3 class="font-headline-lg text-[30px] md:text-[36px] text-white font-semibold leading-[1.2]">Let’s create your next look.</h3>
+          <p class="text-white/78 text-[15px] mt-3 max-w-xl">Book an appointment with our friendly Mortdale team for hair, colour, keratin, or beauty care.</p>
+        </div>
+        <a href="{{ route('appointment') }}" class="inline-flex items-center justify-center bg-white text-primary hover:bg-surface-container-low px-7 py-3.5 min-h-[48px] text-[12px] uppercase tracking-[0.14em] font-semibold rounded-md shadow-sm transition-all duration-300 shrink-0">Book Appointment</a>
       </div>
-      <a class="bg-white text-primary hover:bg-secondary-fixed px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md shrink-0 transition-colors" href="{{ route('appointment') }}">Book Appointment</a>
     </div>
   </section>
 </div>
 
+<!-- Lightbox -->
+<div id="gallery-lightbox" class="fixed inset-0 z-[100] hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-black/88" id="gallery-lightbox-backdrop"></div>
+  <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
+      <span id="gallery-lightbox-counter" class="text-white/70 text-[13px] mr-2"></span>
+      <button type="button" id="gallery-lightbox-close" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center" aria-label="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <button type="button" id="gallery-lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center" aria-label="Previous image">
+      <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <figure class="max-w-6xl w-full flex flex-col items-center">
+      <img id="gallery-lightbox-img" src="" alt="" class="max-h-[78vh] w-auto max-w-full object-contain rounded-lg shadow-2xl">
+      <figcaption class="mt-4 text-center">
+        <p id="gallery-lightbox-title" class="text-white text-[15px] font-medium"></p>
+        <p id="gallery-lightbox-album" class="text-white/60 text-[12px] uppercase tracking-[0.1em] mt-1"></p>
+      </figcaption>
+    </figure>
+    <button type="button" id="gallery-lightbox-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center" aria-label="Next image">
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+  </div>
+</div>
+
 <script>
-  document.querySelectorAll('.gallery-filter-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var cat = btn.dataset.category;
-      document.querySelectorAll('.gallery-filter-btn').forEach(function(b) {
-        b.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-        b.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
-      });
-      btn.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
-      btn.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-      document.querySelectorAll('.portfolio-item').forEach(function(item) {
-        item.style.display = (cat === 'all' || item.dataset.category === cat) ? 'block' : 'none';
-      });
+(function(){
+  var filterBtns = [].slice.call(document.querySelectorAll('.gallery-filter-btn'));
+  var items = [].slice.call(document.querySelectorAll('.gallery-item'));
+  function setActive(btn){
+    filterBtns.forEach(function(b){
+      b.classList.remove('is-active');
+      b.style.background=''; b.style.color=''; b.style.borderColor='';
     });
+    btn.classList.add('is-active');
+    btn.style.background='#0f2d22'; btn.style.color='#fff'; btn.style.borderColor='#0f2d22';
+  }
+  function applyFilter(filter){
+    items.forEach(function(item){
+      var show = filter === 'all' || item.getAttribute('data-album') === filter;
+      item.style.display = show ? '' : 'none';
+    });
+  }
+  if(filterBtns.length){
+    setActive(filterBtns[0]);
+    filterBtns.forEach(function(btn){
+      if(!btn.classList.contains('is-active')){ btn.style.borderColor='#d6e1d9'; btn.style.color='#3f4a44'; }
+      btn.addEventListener('click', function(){ setActive(btn); applyFilter(btn.getAttribute('data-filter') || 'all'); });
+    });
+  }
+
+  // Lightbox
+  var lb = document.getElementById('gallery-lightbox');
+  if(!lb || !items.length) return;
+  var lbImg = document.getElementById('gallery-lightbox-img');
+  var lbTitle = document.getElementById('gallery-lightbox-title');
+  var lbAlbum = document.getElementById('gallery-lightbox-album');
+  var lbCounter = document.getElementById('gallery-lightbox-counter');
+  var visible = items.slice();
+  var index = 0;
+  function refreshVisible(){ visible = items.filter(function(it){ return it.style.display !== 'none'; }); }
+  function openAt(i){
+    refreshVisible();
+    if(!visible.length) return;
+    index = (i + visible.length) % visible.length;
+    var it = visible[index];
+    lbImg.src = it.getAttribute('data-full');
+    lbImg.alt = it.getAttribute('data-title') || '';
+    lbTitle.textContent = it.getAttribute('data-title') || '';
+    lbAlbum.textContent = it.getAttribute('data-album-title') || '';
+    lbCounter.textContent = (index + 1) + ' / ' + visible.length;
+    lb.classList.remove('hidden');
+    lb.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    lb.classList.add('hidden');
+    lb.setAttribute('aria-hidden','true');
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+  function move(step){ openAt(index + step); }
+  items.forEach(function(it){
+    it.addEventListener('click', function(){ refreshVisible(); openAt(visible.indexOf(it)); });
   });
+  document.getElementById('gallery-lightbox-close').addEventListener('click', close);
+  document.getElementById('gallery-lightbox-backdrop').addEventListener('click', close);
+  document.getElementById('gallery-lightbox-prev').addEventListener('click', function(){ move(-1); });
+  document.getElementById('gallery-lightbox-next').addEventListener('click', function(){ move(1); });
+  document.addEventListener('keydown', function(e){
+    if(lb.classList.contains('hidden')) return;
+    if(e.key === 'Escape') close();
+    if(e.key === 'ArrowLeft') move(-1);
+    if(e.key === 'ArrowRight') move(1);
+  });
+})();
 </script>
 @endsection

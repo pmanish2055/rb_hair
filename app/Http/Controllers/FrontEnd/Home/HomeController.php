@@ -53,7 +53,23 @@ class HomeController extends Controller
             ->orderBy('order', 'asc')
             ->get();
         $data['featuredProducts'] = Product::where('status','active')->orderBy('order','asc')->take(3)->get();
-        $data['galleryImages'] = \App\Models\Model\SuperAdmin\Gallery\Gallery::where('status','active')->orderBy('order','asc')->take(3)->get();
+        $data['galleryImages'] = \App\Models\Model\SuperAdmin\Gallery\Gallery::where('status','active')->orderBy('order','asc')->orderBy('id','desc')->take(6)->get();
+        if ($data['galleryImages']->isEmpty()) {
+            $dir = public_path('uploads/Gallery');
+            $files = [];
+            if (is_dir($dir)) {
+                foreach (scandir($dir) as $f) {
+                    if ($f === '.' || $f === '..' || $f === 'thumbnail') continue;
+                    $p = $dir . DIRECTORY_SEPARATOR . $f;
+                    if (is_file($p) && preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) $files[] = $f;
+                }
+            }
+            usort($files, function($a,$b){
+                $score=function($n){ $s=0; $ln=strtolower($n); if(strpos($ln,'img_')===0)$s+=5; if(strpos($ln,'whatsapp')!==false)$s+=2; return $s; };
+                return $score($b) <=> $score($a) ?: strcmp($a,$b);
+            });
+            $data['galleryImages'] = collect(array_slice($files,0,6))->map(function($f){ return (object)['image'=>$f,'title'=>'RB Hair & Beauty Lounge']; })->values();
+        }
         return view('front-end.home.index',$data);
     }
 

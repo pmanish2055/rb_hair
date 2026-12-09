@@ -1,122 +1,92 @@
-@extends('layouts.front-end.layouts' , ['pagetitle' => $bredcrumb ])
+@extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? ($career->title ?? 'Career')])
 @section('content')
+<div class="flex flex-col w-full">
+  <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
+    <div class="max-w-7xl mx-auto px-6 md:px-10">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant mb-5">
+        <a class="hover:text-primary transition-colors" href="{{ route('home.index') }}">Home</a>
+        <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+        <a class="hover:text-primary transition-colors" href="{{ route('careers.index') }}">Careers</a>
+        <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+        <span class="text-primary font-semibold">{{ $career->title }}</span>
+      </nav>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Career Opportunity</span>
+      <h1 class="font-headline-xl text-[44px] lg:text-[52px] leading-[1.12] text-primary font-semibold mb-3">{{ $career->title }}</h1>
+      @if($career->deadline)<p class="text-[16px] text-on-surface-variant">Applications close: <span class="font-semibold text-primary">{{ date('d M Y', strtotime($career->deadline)) }}</span></p>@endif
+    </div>
+  </section>
 
-<div class="banner-innerpage" style="background-image:url(@if($career_bg->bgimage)'{{asset('uploads/Page/bg/'.$career_bg->bgimage)}}'@else '{{asset('resources/front-end/images/top-ban.jpg')}}' @endif)">
-   <div class="container">
-      <!-- Row  -->
-      <div class="row justify-content-center ">
-         <!-- Column -->
-         <div class="col-md-6 align-self-center text-center aos-init aos-animate" data-aos="fade-down" data-aos-duration="1200">
-            <h1 class="title">{{$bredcrumb}}</h1>
-            <h6 class="subtitle op-8">Apply Now</h6>
-         </div>
-         <!-- Column -->
-      </div>
-   </div>
-</div>
-<!-- ============================================================== -->
-<!-- banner  -->
-<!-- ============================================================== -->
-<div class="spacer feature7 bg-light">
+  <section class="max-w-7xl mx-auto px-6 md:px-10 py-14 lg:py-20 w-full">
     @if(session()->has('message'))
-        <div class="alert alert-success alert-dismissible">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-            <i class="icon fa fa-check"></i> {{ session()->get('message') }}
-        </div>
+      <div class="mb-6 p-4 rounded-lg bg-surface-container border border-primary/10 text-primary font-medium flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary-container">check_circle</span>
+        <span>{{ session()->get('message') }}</span>
+      </div>
     @endif
-   <div class="container">
-        @if($career->title)
-        <h3 class="subtitle op-8 text-themecolor">Job Title : {{$career->title}}</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-7 space-y-8">
+        @if($career->content)
+        <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">About the Role</h2>
+          <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->content !!}</div>
+        </div>
         @endif
+        @if($career->job_requirements)
+        <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">Requirements</h2>
+          <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->job_requirements !!}</div>
+        </div>
+        @endif
+        @if($career->job_responsibility)
+        <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">Responsibilities</h2>
+          <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->job_responsibility !!}</div>
+        </div>
+        @endif
+      </div>
 
-         <div class="row justify-content-center m-t-20">
-            <div class="col-md-6">
-            @if($career->job_requirements)
-                <h5 class="subtitle op-8">Requirements</h5>
-                    <ul class="p-0 m-b-40 " data-animation="animated fadeInUp">
-                        {!!$career->job_requirements!!}
-                    </ul>
-            @endif
-
-            @if($career->job_responsibility)
-                <h5 class="subtitle op-8">Responsibility</h5>
-                    <ul class="p-0 m-b-40 " data-animation="animated fadeInUp">
-                            {!!$career->job_responsibility!!}
-                    </ul>
-            @endif
-            @if($career->content)        
-                <h5 class="subtitle op-8">Job Descriptions</h5>
-                    <ul class="p-0 m-b-40 " data-animation="animated fadeInUp">
-                        {!!$career->content!!}
-                    </ul>
-            @endif
-
+      <div class="lg:col-span-5">
+        <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm sticky top-28">
+          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Apply Now</span>
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Submit Your Application</h2>
+          <form class="space-y-5" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
+            {!! csrf_field() !!}
+            <div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="name">Full Name *</label>
+              <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="name" name="name" value="{{ old('name') }}" required type="text">
+              <span class="text-red-600 text-sm">{{ $errors->first('name') }}</span>
             </div>
-            <div class="col-md-6">
-            <div class="card card-body">
-                        <div class="row">
-                            <div class="col-sm-12 col-xs-12">
-                                <form method="post" action="{{route('career.mail')}}">
-                                    {!! csrf_field() !!}
-                                    <div class="form-group">
-                                        <label for="exampleInputEmail1">Full Name</label>
-                                        <input type="text" class="form-control" id="exampleInputEmail1" placeholder="Enter Full Name" name="name">
-                                    </div>
-                                    <span class="text-danger">{{ $errors->first('name') }}</span>
-                                    <div class="form-group">
-                                        <label for="exampleInputEmail1">Email address</label>
-                                        <input type="email" class="form-control" id="exampleInputEmail1-1" placeholder="Enter email" name="email">
-                                    </div>
-                                    <span class="text-danger">{{ $errors->first('email') }}</span>
-                                    <div class="form-group">
-                                        <label for="exampleInputPassword1">Address</label>
-                                        <input type="text" class="form-control" id="exampleInputPassword1" placeholder="Enter Address" name="address">
-                                    </div>
-                                    <span class="text-danger">{{ $errors->first('address') }}</span>
-                                    <div class="form-group">
-                                        <label for="exampleInputPassword1">Contact No.</label>
-                                        <input type="text" class="form-control" id="exampleInputPassword1-1" placeholder="Contact No." name="phone">
-                                    </div>
-                                    <span class="text-danger">{{ $errors->first('phone') }}</span>
-                                    {{--<div class="form-group">--}}
-                                {{--<strong>Upload CV</strong>--}}
-                                       {{--<br> <span>File should be of less than 1MB with '.pdf' or '.doc' format.</span>--}}
-
-                                        {{--<input type="file" class="" id="exampleInputFile" name="file">--}}
-                            {{--</div>--}}
-                                    {{--<span class="text-danger">{{ $errors->first('file') }}</span>--}}
-
-                                        {{--<div class="form-group">--}}
-                                            {{--<div class="captcha">--}}
-                                                {{--<span>{!! captcha_img() !!}</span>--}}
-                                                {{--<button type="button" class="btn btn-success" id="refresh"><i class="fa fa-refresh"></i></button>--}}
-                                            {{--</div>--}}
-                                        {{--</div>--}}
-
-
-
-                                        {{--<div class="form-group">--}}
-                                            {{--<input id="captcha" type="text" class="form-control" placeholder="Enter Captcha" name="captcha"></div>--}}
-
-                                    @captcha
-                                    <div class="form-group">
-                                    <br><input type="text" id="captcha" name="captcha" class="form-control" placeholder="Enter Above Captcha">
-                                    </div>
-                                        <span class="text-danger">{{ $errors->first('captcha') }}</span>
-<br>
-                                    <button type="submit" class="btn btn-info waves-effect waves-light m-r-10">Submit</button>
-                                    <button type="submit" class="btn btn-inverse waves-effect waves-light">Reset</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+            <div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="email">Email Address *</label>
+              <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="email" name="email" value="{{ old('email') }}" required type="email">
+              <span class="text-red-600 text-sm">{{ $errors->first('email') }}</span>
             </div>
-
-    
-
+            <div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="phone">Contact No. *</label>
+              <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="phone" name="phone" value="{{ old('phone') }}" required type="text">
+              <span class="text-red-600 text-sm">{{ $errors->first('phone') }}</span>
             </div>
-   </div>
+            <div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="address">Address *</label>
+              <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="address" name="address" value="{{ old('address') }}" required type="text">
+              <span class="text-red-600 text-sm">{{ $errors->first('address') }}</span>
+            </div>
+            <div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2">CV / Resume (Optional)</label>
+              <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" type="file" name="cv" accept=".pdf,.doc,.docx">
+              <span class="text-red-600 text-sm">{{ $errors->first('cv') }}</span>
+            </div>
+            <div>
+              @captcha
+              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+              <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
+            </div>
+            <button class="w-full bg-primary text-on-primary hover:bg-primary-container py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Submit Application</button>
+          </form>
+          <p class="text-[12px] text-on-surface-variant mt-4 text-center">All enquiries are handled confidentially by Mausami &amp; Sandesh.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
-@stop
-@section('page-specific-scripts')
 @endsection
