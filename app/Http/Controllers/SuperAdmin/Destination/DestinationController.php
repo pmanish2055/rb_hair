@@ -112,7 +112,12 @@ class DestinationController extends Controller
         $destination=$this->destination->find($id);
         $folder_name='Destination';
         if($request->file('image')==''){
-            $destinationInfo['image']=$destination->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$destination->image);
+                $destinationInfo['image'] = null;
+            } else {
+                $destinationInfo['image']=$destination->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$destination->image);

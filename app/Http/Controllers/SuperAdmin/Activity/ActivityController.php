@@ -104,7 +104,7 @@ class ActivityController extends Controller
         $activity=$this->activity->find($id);
         $folder_name='Activity';
         if($request->file('image')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_image') || $request->get('remove_image')){
                 $this->imageController->deleteImg($folder_name,$activity->image);
                 $activityInfo['image'] = NULL;
             }else {

@@ -110,12 +110,16 @@ class BlogController extends Controller
     {
         $blogInfo=$request->all();
         $folder_name='Blog';
+        $blog=$this->blog->find($id);
         if($request->file('image')==''){
-            $blog=$this->blog->find($id);
-            $blogInfo['image']=$blog->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$blog->image);
+                $blogInfo['image'] = null;
+            } else {
+                $blogInfo['image']=$blog->image;
+            }
         }
         else{
-            $blog=$this->blog->find($id);
             $this->imageController->deleteImg($folder_name,$blog->image);
             $ImgName=$this->imageController->saveImg($request,$folder_name,740,479);
             $blogInfo['image']=$ImgName;

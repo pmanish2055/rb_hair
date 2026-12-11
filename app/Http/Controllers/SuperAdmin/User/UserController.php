@@ -137,7 +137,12 @@ class UserController extends Controller
         $folder_name='User';
         $user=$this->user->find($id);
         if($request->file('image')==''){
-            $userInfo['image']=$user->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$user->image);
+                $userInfo['image'] = null;
+            } else {
+                $userInfo['image']=$user->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$user->image);

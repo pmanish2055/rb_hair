@@ -115,7 +115,7 @@ class PageController extends Controller
         $folder_name='Page';
         $page=$this->page->find($id);
         if($request->file('image')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_image') || $request->get('remove_image')){
                 $this->imageController->deleteImg($folder_name,$page->image);
                 $pageInfo['image'] = NULL;
             }else {
@@ -128,7 +128,7 @@ class PageController extends Controller
             $pageInfo['image']=$ImgName;
         }
         if($request->file('bgimage')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_bgimage') || $request->get('remove_bgimage')){
                 $this->imageController->deleteImg($folder_name,$page->bgimage);
                 $pageInfo['bgimage'] = NULL;
             }else {

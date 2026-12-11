@@ -47,8 +47,8 @@
                                             <div class="col-md-4">
                                                 <div class="image-trap">
                                                     <div class="custom-control custom-checkbox select-1">
-                                                        <input type="checkbox" class="custom-control-input" id="customCheck"  name="delete_image" value="delete_image">
-                                                        <label class="custom-control-label" for="customCheck" title="Check for delete this image"></label>
+                                                        <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1">
+                                                        <label class="custom-control-label text-danger" for="remove_image" title="Check to delete this image">Remove image</label>
                                                     </div>
                                                     <a href="{{asset('uploads/Page/thumbnail/'.$page->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class=" img-responsive">
                                                         <img class="img-thumbnail image_list"  src="{{asset('uploads/Page/thumbnail/'.$page->image)}}" alt="activity-user">
@@ -76,8 +76,8 @@
                                             <div class="col-md-4">
                                                 <div class="image-trap">
                                                     <div class="custom-control custom-checkbox select-1">
-                                                        <input type="checkbox" class="custom-control-input" id="customCheck"  name="delete_image" value="delete_image">
-                                                        <label class="custom-control-label" for="customCheck" title="Check for delete this image"></label>
+                                                        <input type="checkbox" class="custom-control-input" id="remove_bgimage" name="remove_bgimage" value="1">
+                                                        <label class="custom-control-label text-danger" for="remove_bgimage" title="Check to delete this image">Remove image</label>
                                                     </div>
                                                     <a href="{{asset('uploads/Page/bg/'.$page->bgimage)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class=" img-responsive">
                                                         <img class="img-thumbnail image_list"  src="{{asset('uploads/Page/bg/'.$page->bgimage)}}" alt="activity-user">

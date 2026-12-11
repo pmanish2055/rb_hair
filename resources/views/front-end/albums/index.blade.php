@@ -90,21 +90,27 @@
 </div>
 
 <!-- Lightbox -->
+<style>
+  #gallery-lightbox { opacity: 0; transition: opacity .28s ease; }
+  #gallery-lightbox.lb-open { opacity: 1; }
+  #gallery-lightbox-backdrop { background: rgba(20,20,20,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+</style>
 <div id="gallery-lightbox" class="fixed inset-0 z-[100] hidden" aria-hidden="true">
-  <div class="absolute inset-0 bg-black/92" id="gallery-lightbox-backdrop"></div>
+  <div class="absolute inset-0" id="gallery-lightbox-backdrop"></div>
   <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 sm:p-6">
-    <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-gradient-to-b from-black/55 to-transparent">
-      <span id="gallery-lightbox-counter" class="text-white/80 text-[13px] font-medium tracking-wide" style="font-family:'Poppins',sans-serif;"></span>
-      <button type="button" id="gallery-lightbox-close" class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-white text-[#292D29] hover:bg-[#F7F4EC] border border-white/20 shadow-lg font-semibold text-[13px] uppercase tracking-[0.08em]" aria-label="Close gallery" style="font-family:'Poppins',sans-serif;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        <span>Close</span>
-      </button>
+    <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 pointer-events-none">
+      <span id="gallery-lightbox-counter" class="text-white/85 text-[13px] font-medium tracking-wide pointer-events-auto" style="font-family:'Poppins',sans-serif;"></span>
     </div>
     <button type="button" id="gallery-lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/12 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center backdrop-blur-sm" aria-label="Previous image">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <figure class="max-w-6xl w-full flex flex-col items-center px-2 sm:px-12">
-      <img id="gallery-lightbox-img" src="" alt="" class="max-h-[76vh] w-auto max-w-full object-contain rounded-md shadow-2xl bg-black/20">
+      <div class="relative inline-block max-w-full">
+        <button type="button" id="gallery-lightbox-close" class="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-[#292D29] hover:bg-[#F7F4EC] border border-white/30 shadow-lg" aria-label="Close gallery">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <img id="gallery-lightbox-img" src="" alt="" class="max-h-[76vh] w-auto max-w-full object-contain rounded-md shadow-2xl bg-black/20">
+      </div>
       <figcaption class="mt-4 text-center">
         <p id="gallery-lightbox-title" class="text-white text-[15px] font-medium" style="font-family:'Poppins',sans-serif;"></p>
         <p id="gallery-lightbox-album" class="text-white/60 text-[12px] uppercase tracking-[0.1em] mt-1" style="font-family:'Poppins',sans-serif;"></p>
@@ -165,12 +171,20 @@
     lb.classList.remove('hidden');
     lb.setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('lb-active');
+    requestAnimationFrame(function(){ lb.classList.add('lb-open'); });
   }
   function close(){
-    lb.classList.add('hidden');
+    lb.classList.remove('lb-open');
     lb.setAttribute('aria-hidden','true');
-    lbImg.src = '';
+    document.body.classList.remove('lb-active');
     document.body.style.overflow = '';
+    setTimeout(function(){
+      if(!lb.classList.contains('lb-open')){
+        lb.classList.add('hidden');
+        lbImg.src = '';
+      }
+    }, 280);
   }
   function move(step){ openAt(index + step); }
   items.forEach(function(it){

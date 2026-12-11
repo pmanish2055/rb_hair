@@ -64,6 +64,10 @@
                                                 <img class="img-thumbnail image_list" src="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" alt="Banner image" style="width:100%; max-height:180px; object-fit:cover;">
                                             </a>
                                         </div>
+                                        <div class="custom-control custom-checkbox mt-2">
+                                            <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1">
+                                            <label class="custom-control-label text-danger" for="remove_image">Remove image</label>
+                                        </div>
                                     </div>
                                 @endif
                             </div>

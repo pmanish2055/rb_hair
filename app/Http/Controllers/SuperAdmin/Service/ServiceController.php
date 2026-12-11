@@ -146,7 +146,12 @@ public function store(Request $request)
         $service=$this->service->find($id);
         $folder_name='Service';
         if($request->file('image')==''){
-            $serviceInfo['image']=$service->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$service->image);
+                $serviceInfo['image'] = null;
+            } else {
+                $serviceInfo['image']=$service->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$service->image);

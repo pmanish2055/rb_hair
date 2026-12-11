@@ -112,7 +112,12 @@ class AlbumsController extends Controller
         $album=$this->albums->find($id);
         $folder_name='Albums';
         if($request->file('image')==''){
-            $albumsInfo['image']=$album->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$album->image);
+                $albumsInfo['image'] = null;
+            } else {
+                $albumsInfo['image']=$album->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$album->image);

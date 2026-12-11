@@ -110,7 +110,12 @@ class TestimonialController extends Controller
         $folder_name='Testimonial';
         $testimonial=$this->testimonial->find($id);
         if($request->file('image')==''){
-            $testimonialInfo['image']=$testimonial->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$testimonial->image);
+                $testimonialInfo['image'] = null;
+            } else {
+                $testimonialInfo['image']=$testimonial->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$testimonial->image);

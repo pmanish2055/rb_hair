@@ -168,7 +168,7 @@ class NavController extends Controller
         $folder_name='Nav';
         $nav=$this->nav->find($id);
         if($request->file('image')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_image') || $request->get('remove_image')){
                 $this->imageController->deleteImg($folder_name,$nav->image);
                 $navInfo['image'] = NULL;
             }else {

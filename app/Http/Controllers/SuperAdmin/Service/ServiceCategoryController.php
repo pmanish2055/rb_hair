@@ -114,7 +114,7 @@ class ServiceCategoryController extends Controller
         $category=$this->serviceCategory->find($id);
         // $categoryInfo['slug'] = $category->title;
         if($request->file('image')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_image') || $request->get('remove_image')){
                 $this->imageController->deleteImg($folder_name,$category->image);
                 $categoryInfo['image'] = NULL;
             }else {

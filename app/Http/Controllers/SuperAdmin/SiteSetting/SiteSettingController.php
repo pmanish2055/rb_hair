@@ -86,7 +86,12 @@ class SiteSettingController extends Controller
         $folder_name='Settings';
         $siteSetting=$this->siteSetting->find($id);
         if($request->file('image')==''){
-            $siteSettingInfo['image']=$siteSetting->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$siteSetting->image);
+                $siteSettingInfo['image'] = null;
+            } else {
+                $siteSettingInfo['image']=$siteSetting->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$siteSetting->image);
@@ -94,7 +99,7 @@ class SiteSettingController extends Controller
             $siteSettingInfo['image']=$ImgName;
         }
         if($request->file('header_logo')==''){
-            if($request->get('delete_image')){
+            if($request->get('delete_image') || $request->get('remove_image')){
                 $this->imageController->deleteImg($folder_name,$siteSetting->header_logo);
                 $siteSettingInfo['header_logo'] = NULL;
             }else {

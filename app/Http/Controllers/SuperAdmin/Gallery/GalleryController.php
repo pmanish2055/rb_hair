@@ -113,7 +113,12 @@ class GalleryController extends Controller
         $album=$this->gallery->find($id);
         $folder_name='Gallery';
         if($request->file('image')==''){
-            $galleryInfo['image']=$album->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$album->image);
+                $galleryInfo['image'] = null;
+            } else {
+                $galleryInfo['image']=$album->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$album->image);

@@ -113,7 +113,12 @@ class ProductController extends Controller
         $product=$this->product->find($id);
         $folder_name='Product';
         if($request->file('image')==''){
-            $productInfo['image']=$product->image;
+            if($request->get('remove_image') || $request->get('delete_image')){
+                $this->imageController->deleteImg($folder_name,$product->image);
+                $productInfo['image'] = null;
+            } else {
+                $productInfo['image']=$product->image;
+            }
         }
         else{
             $this->imageController->deleteImg($folder_name,$product->image);

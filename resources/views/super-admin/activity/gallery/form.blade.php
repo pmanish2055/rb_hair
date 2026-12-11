@@ -38,6 +38,10 @@
                                                         <img class="img-thumbnail image_list"  src="{{asset('uploads/ActivityGallery/thumbnail/'.$gallery->image)}}" alt="activity-user">
                                                     </a>
                                                 </div>
+                                <div class="custom-control custom-checkbox mt-2">
+                                    <input type="checkbox" class="custom-control-input remove-image-checkbox" id="remove_image" name="remove_image" value="1">
+                                    <label class="custom-control-label text-danger" for="remove_image">Remove image</label>
+                                </div>
                                             </div>
                                         @endif
                                     </div>
