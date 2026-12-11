@@ -1,15 +1,15 @@
 <body class="bg-surface font-body text-on-surface overflow-x-hidden">
     <div class="preloader fixed inset-0 bg-white z-[10000] flex items-center justify-center" aria-hidden="true">
         <div class="text-center">
-            <div class="rb-preloader-mark mx-auto" style="width:54px;height:54px;border-radius:50%;border:2px solid #dbe8e1;border-top-color:#0f764e;animation:rbspin .9s linear infinite;"></div>
-            <div style="margin-top:14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#6f7a71;font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">RB Hair &amp; Beauty</div>
+            <div class="rb-preloader-mark mx-auto" style="width:54px;height:54px;border-radius:50%;border:2px solid #dbe8e1;border-top-color:#0F9948;animation:rbspin .9s linear infinite;"></div>
+            <div style="margin-top:14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#6f7a71;font-family:'El Messiri',sans-serif;">RB Hair &amp; Beauty</div>
         </div>
     </div>
     <style>@keyframes rbspin{to{transform:rotate(360deg)}}</style>
 
     @php $globalNotices = isset($globalNotices) ? $globalNotices : collect(); @endphp
     @if($globalNotices->count() > 0)
-    <div id="site-notice-ribbon" class="fixed top-0 left-0 w-full z-[60] bg-[#0a291e] text-white border-b border-white/10">
+    <div id="site-notice-ribbon" class="fixed top-0 left-0 w-full z-[60] bg-[#145C39] text-white border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center gap-3">
         <button type="button" id="notice-prev" class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/10 transition-colors flex-shrink-0" aria-label="Previous notice">
           <span class="material-symbols-outlined text-[18px]">chevron_left</span>
@@ -36,7 +36,7 @@
     @php
       $navLinkBase = 'nav-link-anim group relative inline-flex items-center py-1.5 text-[12px] xl:text-[13px] tracking-[0.14em] font-medium uppercase transition-colors duration-300';
       $navLinkOn = 'text-primary font-semibold';
-      $navLinkOff = 'text-on-surface-variant hover:text-primary';
+      $navLinkOff = 'text-[#292D29]/75 hover:text-primary';
       $navClass = function($active) use ($navLinkBase,$navLinkOn,$navLinkOff){ return $navLinkBase . ' ' . ($active ? $navLinkOn : $navLinkOff); };
     @endphp
     <header id="site-header" class="fixed {{ $globalNotices->count() > 0 ? 'top-11' : 'top-0' }} left-0 w-full z-50 border-b border-surface-container-highest/60 transition-all duration-300" style="background-color: #ffffff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 10px rgba(15,23,42,0.06);">

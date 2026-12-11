@@ -54,7 +54,8 @@ class BannerController extends Controller
 public function store(BannerRequest $request)
     {
         $bannerInfo = $request->except(['_token', 'image', 'video', 'remove_image', 'remove_video']);
-        $bannerInfo['slug'] = Str::slug($bannerInfo['title']);
+        $titleSlug = Str::slug($bannerInfo['title'] ?? '');
+        $bannerInfo['slug'] = $titleSlug !== '' ? $titleSlug : 'hero-slide-' . time();
         $bannerInfo['order'] = DbHelper::nextSortOrder('banners');
         $bannerInfo['media_type'] = $request->input('media_type', 'image');
 

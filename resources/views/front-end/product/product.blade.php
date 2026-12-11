@@ -124,24 +124,44 @@
         </div>
         <a href="{{ route('productList') }}" class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors">View All Products</a>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 lg:gap-x-8 gap-y-10 md:gap-y-12">
         @foreach($related_products as $rp)
           @php
-            $rpPrice = $rp->sale_price ?: $rp->price;
+            $rpPrice = (float) $rp->price;
+            $rpSale = (float) $rp->sale_price;
+            $rpHasSale = $rpSale > 0 && ($rpPrice <= 0 || $rpSale < $rpPrice);
+            $rpCurrent = $rpHasSale ? $rpSale : $rpPrice;
+            $rpDiscount = ($rpHasSale && $rpPrice > 0) ? (int) round((1 - ($rpSale / $rpPrice)) * 100) : 0;
+            $rpPopular = (($rp->popular_product ?? 'no') === 'yes');
             $rpImg = $rp->image ? asset('uploads/Product/thumbnail/'.$rp->image) : asset('resources/front-end/images/no-image.jpg');
           @endphp
-          <article class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
-            <a href="{{ route('product', $rp->slug ?? '#') }}" class="aspect-square overflow-hidden bg-surface-container block">
-              <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ $rpImg }}" alt="{{ $rp->title ?? 'Related Product' }}">
+          <article class="product-item group relative flex flex-col">
+            <a href="{{ route('product', $rp->slug ?? '#') }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+              @if($rpDiscount > 0 || $rpPopular)
+                <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+                  @if($rpDiscount > 0)
+                    <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $rpDiscount }}% Off</span>
+                  @endif
+                  @if($rpPopular)
+                    <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                  @endif
+                </div>
+              @endif
+              <img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $rpImg }}" alt="{{ $rp->title ?? 'Related Product' }}" loading="lazy">
             </a>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1.5">RB Salon Product</span>
-                <h3 class="font-headline-sm text-[20px] text-primary font-semibold mb-2"><a href="{{ route('product', $rp->slug ?? '#') }}" class="hover:text-primary-container transition-colors">{{ $rp->title }}</a></h3>
-              </div>
-              <div class="flex items-center justify-between pt-4 border-t border-surface-container-highest gap-3">
-                <span class="text-[16px] font-semibold text-on-surface">@if($rpPrice)${{ number_format((float)$rpPrice, 2) }} <span class="text-[12px] font-normal text-on-surface-variant">AUD</span>@else<span class="text-[13px] font-normal text-on-surface-variant">Enquire</span>@endif</span>
-                <a href="{{ route('product', $rp->slug ?? '#') }}" class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2 text-[12px] uppercase tracking-wider font-semibold rounded transition-colors">View</a>
+            <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
+              <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">
+                <a href="{{ route('product', $rp->slug ?? '#') }}" class="hover:text-primary transition-colors">{{ $rp->title }}</a>
+              </h3>
+              <div class="mt-auto flex items-center justify-center gap-2 flex-wrap">
+                @if($rpCurrent > 0)
+                  <span class="text-[14px] sm:text-[15px] font-semibold text-[#292D29]">${{ number_format($rpCurrent, 2) }}</span>
+                  @if($rpHasSale && $rpPrice > $rpSale)
+                    <span class="text-[12px] sm:text-[13px] text-on-surface-variant line-through">${{ number_format($rpPrice, 2) }}</span>
+                  @endif
+                @else
+                  <span class="text-[12px] uppercase tracking-wider font-semibold text-on-surface-variant">Enquire in salon</span>
+                @endif
               </div>
             </div>
           </article>
@@ -152,7 +172,7 @@
   @endif
 
   <!-- CTA -->
-  <section class="w-full py-16 bg-[#0a462e] text-white">
+  <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
         <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">Personal Hair Concierge</span>

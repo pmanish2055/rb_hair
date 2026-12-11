@@ -417,11 +417,17 @@ class TreeHelper{
         $nav = DB::table('navs')
             ->where('url', $url)
             ->first();
-        if($nav->image==''){
+        if(!$nav){
             $nav = DB::table('site_settings')
                 ->where('id', 1)
                 ->first();
-            $nav->image=$nav->image;
+        } elseif(empty($nav->image)){
+            $settings = DB::table('site_settings')
+                ->where('id', 1)
+                ->first();
+            if($settings && !empty($settings->image)){
+                $nav->image = $settings->image;
+            }
         }
         return $nav;
     }

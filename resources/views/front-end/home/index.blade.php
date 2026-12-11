@@ -6,9 +6,9 @@
   if ($heroSlides->isEmpty()) {
       $heroSlides = collect([(object)[
           'image' => null,
-          'title' => 'Beautiful Hair & Relaxing Beauty Care',
-          'subtitle' => 'Mortdale, Sydney • Open 7 Days',
-          'content' => 'Friendly, personal service, custom hair and skin treatments, and trusted salon products in the heart of Mortdale.',
+          'title' => '',
+          'subtitle' => '',
+          'content' => '',
       ]]);
   }
   $welcome = isset($first_page) ? $first_page->first() : null;
@@ -28,65 +28,85 @@
         $heroImg = $hero && !empty($hero->image) ? asset('uploads/Banner/'.$hero->image) : $defaultHeroImg;
         $heroVideo = ($hero && !empty($hero->video)) ? asset('uploads/Banner/video/'.$hero->video) : null;
         $isVideo = ($mediaType === 'video' && !empty($heroVideo));
-        $heroTitle = $hero && !empty($hero->title) ? $hero->title : 'Beautiful Hair & Relaxing Beauty Care';
-        $heroSubtitle = $hero && !empty($hero->subtitle) ? $hero->subtitle : 'Mortdale, Sydney • Open 7 Days';
-        $heroContent = $hero && !empty($hero->content) ? strip_tags($hero->content) : 'Friendly, personal service, custom hair and skin treatments, and trusted salon products in the heart of Mortdale.';
+        $heroTitle = $hero && !empty($hero->title) ? trim(html_entity_decode((string) $hero->title, ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+        $heroSubtitle = $hero && !empty($hero->subtitle) ? trim(html_entity_decode((string) $hero->subtitle, ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+        $heroContentRaw = $hero && !empty($hero->content) ? (string) $hero->content : '';
+        $heroFacts = [];
+        if ($heroContentRaw !== '' && preg_match_all('/<li[^>]*>(.*?)<\/li>/is', $heroContentRaw, $heroListMatch)) {
+            foreach ($heroListMatch[1] as $heroListItem) {
+                $heroFact = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($heroListItem), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                if ($heroFact !== '') {
+                    $heroFacts[] = $heroFact;
+                }
+            }
+        }
+        $heroContent = $heroFacts ? '' : trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($heroContentRaw), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         $heroPoster = $hero && !empty($hero->image) ? asset('uploads/Banner/'.$hero->image) : $defaultHeroImg;
+        $hasHeroText = ($heroTitle !== '' || $heroSubtitle !== '' || $heroContent !== '' || $heroFacts);
       @endphp
       <div class="hero-slide {{ $i === 0 ? '' : 'hidden' }}" data-hero-slide="{{ $i }}">
-        <div class="relative min-h-[76vh] md:min-h-[84vh] lg:min-h-[88vh] flex items-end sm:items-center">
+        <div class="relative min-h-[76vh] md:min-h-[84vh] lg:min-h-[88vh] flex items-end justify-center">
           <!-- Background media -->
-          <div class="absolute inset-0 bg-[#0f1f17] hero-media-anim">
+          <div class="absolute inset-0 bg-[#292D29] hero-media-anim">
             @if($isVideo)
               @php
                 $heroVideoExt = strtolower(pathinfo((string)($hero->video ?? ''), PATHINFO_EXTENSION));
                 $heroVideoMime = $heroVideoExt === 'webm' ? 'video/webm' : ($heroVideoExt === 'ogg' || $heroVideoExt === 'ogv' ? 'video/ogg' : 'video/mp4');
               @endphp
-              <video class="hero-media-video w-full h-full object-cover absolute inset-0" style="opacity:0.58;" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="{{ $heroPoster }}" aria-label="{{ $heroTitle }}">
+              <video class="hero-media-video w-full h-full object-cover absolute inset-0" style="opacity:1;" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="{{ $heroPoster }}" aria-label="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge hero video' }}">
                 <source src="{{ $heroVideo }}" type="{{ $heroVideoMime }}">
               </video>
             @else
-              <img alt="{{ $heroTitle }}" class="w-full h-full object-cover absolute inset-0" style="opacity:0.58;" src="{{ $heroImg }}" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
+              <img alt="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge' }}" class="w-full h-full object-cover absolute inset-0" style="opacity:1;" src="{{ $heroImg }}" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
             @endif
-            <!-- Premium overlay for readability -->
-            <div class="absolute inset-0" style="background: linear-gradient(100deg, rgba(7,28,21,0.78) 0%, rgba(10,35,26,0.60) 34%, rgba(10,35,26,0.30) 72%, rgba(10,35,26,0.16) 100%);"></div>
-            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.08) 35%, rgba(0,0,0,0.42) 100%);"></div>
+            <!-- Readability scrim: media stays clear at the top, copy sits on a deep-green fade -->
+            <div class="absolute inset-0 hero-readability-scrim" style="background: linear-gradient(180deg, rgba(15,42,28,0.06) 0%, rgba(15,42,28,0.03) 35%, rgba(15,42,28,0.48) 58%, rgba(15,42,28,0.80) 80%, rgba(15,42,28,0.94) 100%);"></div>
+            <div class="absolute inset-x-0 bottom-0 h-[38%]" style="background: linear-gradient(180deg, rgba(15,42,28,0.0) 0%, rgba(12,35,23,0.35) 60%, rgba(12,35,23,0.55) 100%);"></div>
           </div>
 
-          <!-- Content over media -->
-          <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 md:px-10 pt-24 pb-16 sm:py-20 lg:py-24">
-            <div class="hero-copy max-w-3xl text-white">
-              <div class="inline-flex items-center gap-3 mb-5 sm:mb-6 hero-anim hero-anim-d1">
-                <span class="hidden sm:block h-px w-10 bg-white/55"></span>
-                <span class="inline-flex items-center rounded-full border border-white/25 bg-black/10 backdrop-blur-sm px-4 py-2 text-[10px] sm:text-[11px] md:text-[12px] uppercase tracking-[0.22em] text-white font-semibold shadow-sm" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">
-                  {{ $heroSubtitle }}
-                </span>
-              </div>
+          <!-- Content over media (centered at bottom; only backend-provided text) -->
+          <div class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-6 md:px-10 pt-24 pb-20 sm:pb-20 lg:pb-24">
+            <div class="hero-copy mx-auto max-w-3xl text-white text-center">
+              @if($heroSubtitle !== '')
+                <div class="inline-flex items-center justify-center gap-3 mb-4 sm:mb-5 hero-anim hero-anim-d1">
+                  <span class="hidden sm:block h-px w-8 bg-white/55"></span>
+                  <span class="inline-flex items-center rounded-full border border-white/25 bg-black/15 backdrop-blur-sm px-4 py-2 text-[10px] sm:text-[11px] md:text-[12px] uppercase tracking-[0.22em] text-white font-semibold shadow-sm" style="font-family:'Poppins',sans-serif;">
+                    {{ $heroSubtitle }}
+                  </span>
+                  <span class="hidden sm:block h-px w-8 bg-white/55"></span>
+                </div>
+              @endif
 
-              <p class="hero-kicker text-[12px] sm:text-[13px] uppercase tracking-[0.26em] font-semibold mb-4 hero-anim hero-anim-d1" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.84);">RB Hair &amp; Beauty Lounge</p>
+              @if($heroTitle !== '')
+                <h1 class="hero-title font-headline-xl text-[40px] sm:text-[52px] md:text-[62px] lg:text-[74px] leading-[1.05] tracking-[-0.01em] font-semibold mb-4 sm:mb-5 hero-anim hero-anim-d2" style="font-family:'El Messiri',sans-serif;color:#ffffff !important;text-shadow:0 10px 32px rgba(0,0,0,0.42);">
+                  {{ $heroTitle }}
+                </h1>
+              @endif
 
-              <h1 class="hero-title font-headline-xl text-[40px] sm:text-[52px] md:text-[62px] lg:text-[74px] leading-[1.05] tracking-[-0.01em] font-semibold mb-5 sm:mb-6 drop-shadow-[0_8px_22px_rgba(0,0,0,0.28)] hero-anim hero-anim-d2" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#ffffff !important;">
-                {!! $heroTitle !!}
-              </h1>
+              @if($heroContent !== '')
+                <p class="text-[15px] sm:text-[17px] md:text-[19px] leading-[1.75] sm:leading-[1.8] max-w-2xl mx-auto mb-7 sm:mb-8 hero-anim hero-anim-d3" style="font-family:'Poppins',sans-serif;color:rgba(255,255,255,0.97) !important;text-shadow:0 2px 14px rgba(0,0,0,0.35);">
+                  {{ $heroContent }}
+                </p>
+              @endif
 
-              <p class="text-[16px] sm:text-[18px] md:text-[20px] leading-[1.75] sm:leading-[1.8] max-w-2xl mb-8 sm:mb-9 drop-shadow-[0_2px_10px_rgba(0,0,0,0.18)] hero-anim hero-anim-d3" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.94) !important;">
-                {{ $heroContent }}
-              </p>
+              @if(count($heroFacts))
+                <ul class="hero-facts flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 max-w-3xl mx-auto mb-7 sm:mb-8 hero-anim hero-anim-d3" style="text-shadow:0 2px 14px rgba(0,0,0,0.35);">
+                  @foreach($heroFacts as $heroFact)
+                    <li class="inline-flex items-center gap-2 sm:gap-2.5 text-[13px] sm:text-[14px] md:text-[15px] leading-[1.6] tracking-[0.01em]" style="font-family:'Poppins',sans-serif;color:rgba(255,255,255,0.97) !important;">
+                      <span aria-hidden="true" class="inline-block h-1.5 w-1.5 rounded-full flex-shrink-0" style="background-color:#EDE80B;"></span>
+                      <span>{{ $heroFact }}</span>
+                    </li>
+                  @endforeach
+                </ul>
+              @endif
 
-              <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-7 sm:mb-8 hero-anim hero-anim-d4">
-                <a class="hero-btn-primary inline-flex items-center justify-center bg-white hover:bg-surface-container-low px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md shadow-[0_10px_24px_rgba(0,0,0,0.14)] hover:-translate-y-px" href="{{ route('appointment') }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#0f2d22 !important;">
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 {{ $hasHeroText ? 'mb-2' : 'mt-2' }} hero-anim hero-anim-d4">
+                <a class="hero-btn-primary inline-flex items-center justify-center bg-[#0F9948] hover:bg-[#145C39] px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md shadow-[0_10px_24px_rgba(0,0,0,0.16)] hover:-translate-y-px w-full sm:w-auto" href="{{ route('appointment') }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
                   Book Appointment
                 </a>
-                <a class="hero-btn-secondary inline-flex items-center justify-center border border-white/75 bg-white/[0.03] hover:bg-white px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md backdrop-blur-[2px]" href="{{ route('services') }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:#ffffff !important;">
+                <a class="hero-btn-secondary inline-flex items-center justify-center border border-white/75 bg-black/10 hover:bg-white px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md backdrop-blur-[2px] w-full sm:w-auto" href="{{ route('services') }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
                   Explore Services
                 </a>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] sm:text-[13px] hero-anim hero-anim-d5" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;color:rgba(255,255,255,0.92);">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/10 backdrop-blur-sm px-3 py-2">
-                  <span class="material-symbols-outlined text-[17px]" style="color:rgba(255,255,255,0.9) !important;">schedule</span>
-                  <span style="color:rgba(255,255,255,0.96) !important;">Open 7 Days: {{ $hours }}</span>
-                </span>
               </div>
             </div>
           </div>
@@ -96,12 +116,12 @@
 
     @if($heroSlides->count() > 1)
       <button type="button" class="hero-prev absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow flex items-center justify-center transition-colors" aria-label="Previous slide">
-        <span class="material-symbols-outlined">chevron_left</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
       <button type="button" class="hero-next absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow flex items-center justify-center transition-colors" aria-label="Next slide">
-        <span class="material-symbols-outlined">chevron_right</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
-      <div class="absolute bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <div class="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
         @foreach($heroSlides as $i => $hero)
           <button type="button" class="hero-dot h-2.5 rounded-full transition-all {{ $i === 0 ? 'bg-white w-7' : 'bg-white/40 w-2.5 hover:bg-white/70' }}" data-hero-dot="{{ $i }}" aria-label="Go to slide {{ $i + 1 }}"></button>
         @endforeach
@@ -125,11 +145,13 @@
     </div>
     <div class="lg:col-span-6">
       <div class="aspect-[4/5] overflow-hidden rounded-xl bg-surface-container shadow-md">
-        @if($welcome && $welcome->image)
-          <img alt="{{ $welcome->title }}" class="w-full h-full object-cover" src="{{ asset('uploads/Page/thumbnail/'.$welcome->image) }}">
-        @else
-          <img alt="Luminous glossy hair portrait" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg') }}">
-        @endif
+        @php
+          $welcomeThumb = $welcome && $welcome->image ? 'uploads/Page/thumbnail/'.$welcome->image : null;
+          if (!$welcomeThumb || !file_exists(public_path($welcomeThumb))) {
+              $welcomeThumb = 'uploads/Gallery/thumbnail/52594339_529558790902576_820812574328094720_o_1554794203.jpg';
+          }
+        @endphp
+        <img alt="Luminous glossy hair portrait" class="w-full h-full object-cover" src="{{ asset($welcomeThumb) }}">
       </div>
     </div>
   </div>
@@ -141,7 +163,7 @@
     @forelse($spotlights as $idx => $cat)
       @php
         $catImg = $cat->image ? asset('uploads/ServiceCategory/thumbnail/'.$cat->image) : ($idx % 2 == 0 ? asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') : asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg'));
-        $catDesc = \Illuminate\Support\Str::limit(strip_tags($cat->content ?? $cat->short_description ?? 'Discover our expert service tailored for you.'), 180);
+        $catDesc = \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($cat->content ?? $cat->short_description ?? 'Discover our expert service tailored for you.'), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 180);
         $isEven = $idx % 2 == 0;
       @endphp
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -191,7 +213,7 @@
 @include('front-end.banner.section', ['placement' => 'home_after_services'])
 
 <!-- 4. Featured Products -->
-<section class="w-full py-20 lg:py-24 bg-surface">
+<section class="w-full py-20 lg:py-24 bg-white">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
       <div>
@@ -200,56 +222,78 @@
       </div>
       <a class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto" href="{{ route('productList') }}">Shop All Products</a>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      @forelse(($featuredProducts ?? collect())->take(3) as $product)
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 lg:gap-x-8 gap-y-10 md:gap-y-12">
+      @forelse(($featuredProducts ?? collect())->take(4) as $product)
         @php
           $pImg = $product->image ? asset('uploads/Product/thumbnail/'.$product->image) : asset('resources/front-end/images/no-image.jpg');
-          $pPrice = $product->sale_price ?: $product->price;
+          $pPrice = (float) $product->price;
+          $pSale = (float) $product->sale_price;
+          $pHasSale = $pSale > 0 && ($pPrice <= 0 || $pSale < $pPrice);
+          $pCurrent = $pHasSale ? $pSale : $pPrice;
+          $pDiscount = ($pHasSale && $pPrice > 0) ? (int) round((1 - ($pSale / $pPrice)) * 100) : 0;
+          $pPopular = (($product->popular_product ?? 'no') === 'yes');
         @endphp
-        <a class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-md transition-shadow" href="{{ route('product', $product->slug) }}">
-          <div class="aspect-square overflow-hidden bg-surface-container">
-            <img alt="{{ $product->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ $pImg }}">
-          </div>
-          <div class="p-6">
-            <span class="text-[11px] uppercase tracking-widest text-secondary font-semibold block mb-1">Featured</span>
-            <h3 class="font-headline-sm text-[22px] text-on-surface mb-1">{{ $product->title }}</h3>
-            <p class="text-[15px] text-on-surface-variant mb-3">{{ \Illuminate\Support\Str::limit(strip_tags($product->content ?? ''), 90) }}</p>
-            @if(!empty($pPrice))
-              <span class="text-[16px] font-semibold text-primary">${{ number_format((float)$pPrice, 2) }}</span>
+        <article class="product-item group relative flex flex-col">
+          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+            @if($pDiscount > 0 || $pPopular)
+              <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+                @if($pDiscount > 0)
+                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $pDiscount }}% Off</span>
+                @endif
+                @if($pPopular)
+                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                @endif
+              </div>
             @endif
+            <img alt="{{ $product->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $pImg }}">
+          </a>
+          <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
+            <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">
+              <a href="{{ route('product', $product->slug) }}" class="hover:text-primary transition-colors">{{ $product->title }}</a>
+            </h3>
+            <div class="mt-auto flex items-center justify-center gap-2 flex-wrap">
+              @if($pCurrent > 0)
+                <span class="text-[14px] sm:text-[15px] font-semibold text-[#292D29]">${{ number_format($pCurrent, 2) }}</span>
+                @if($pHasSale && $pPrice > $pSale)
+                  <span class="text-[12px] sm:text-[13px] text-on-surface-variant line-through">${{ number_format($pPrice, 2) }}</span>
+                @endif
+              @else
+                <span class="text-[12px] uppercase tracking-wider font-semibold text-on-surface-variant">Enquire in salon</span>
+              @endif
+            </div>
           </div>
-        </a>
+        </article>
       @empty
-        <div class="md:col-span-3 text-on-surface-variant">Featured products will appear here once added.</div>
+        <div class="col-span-2 lg:col-span-4 text-on-surface-variant">Featured products will appear here once added.</div>
       @endforelse
     </div>
   </div>
 </section>
 
 <!-- 4b. Gallery Preview -->
-<section class="w-full py-16 lg:py-20 bg-surface-container-lowest border-y border-surface-container-high/40">
+<section class="w-full py-14 lg:py-16 bg-surface-container-lowest border-y border-surface-container-high/40">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <div>
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Inside Our Lounge</span>
-        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">A Glimpse of Our Work</h2>
+        <h2 class="font-headline-lg text-[34px] lg:text-[40px] leading-[1.18] text-primary font-semibold">A Glimpse of Our Work</h2>
       </div>
       <a class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto" href="{{ url('albums') }}">View Full Gallery</a>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
-      @forelse(($galleryImages ?? collect())->take(6) as $i => $g)
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+      @forelse(($galleryImages ?? collect())->take(4) as $g)
         @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); @endphp
-        <a href="{{ url('albums') }}" class="group relative overflow-hidden rounded-xl bg-surface-container border border-surface-container-highest shadow-sm block {{ $i === 0 ? 'md:col-span-2 md:row-span-2' : '' }}">
-          <div class="{{ $i === 0 ? 'aspect-[4/5] md:aspect-auto md:min-h-full md:h-full min-h-[260px]' : 'aspect-[4/5]' }} overflow-hidden">
+        <a href="{{ url('albums') }}" class="group relative overflow-hidden rounded-lg bg-surface-container border border-surface-container-highest shadow-sm block">
+          <div class="aspect-[4/4.8] sm:aspect-[4/5] max-h-[320px] overflow-hidden">
             <img src="{{ $gImg }}" alt="{{ $g->title ?? 'RB Hair & Beauty Lounge' }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $gFull }}';">
           </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 group-hover:opacity-100 transition-opacity"></div>
-          <div class="absolute left-4 bottom-4 right-4">
-            <span class="inline-flex items-center gap-2 text-white text-[12px] uppercase tracking-[0.12em] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">View Gallery <span class="material-symbols-outlined text-[16px]">arrow_forward</span></span>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity"></div>
+          <div class="absolute left-3 bottom-3 right-3">
+            <span class="inline-flex items-center gap-1.5 text-white text-[11px] uppercase tracking-[0.1em] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">View <span class="material-symbols-outlined text-[15px]">arrow_forward</span></span>
           </div>
         </a>
       @empty
-        <div class="col-span-2 md:col-span-3 text-on-surface-variant">Gallery images will appear here soon.</div>
+        <div class="col-span-2 sm:col-span-3 lg:col-span-4 text-on-surface-variant">Gallery images will appear here soon.</div>
       @endforelse
     </div>
   </div>
@@ -304,8 +348,22 @@
       <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-3.5 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md transition-colors" href="{{ route('appointment') }}">Book Appointment</a>
     </div>
     <div class="lg:col-span-7">
-      <div class="w-full h-96 rounded-xl border border-surface-container-highest shadow-sm overflow-hidden bg-surface-container">
-        <iframe width="100%" height="100%" style="min-height:384px;border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=151.0770%2C-33.9742%2C151.0870%2C-33.9642&amp;layer=mapnik&amp;marker=-33.9692186%2C151.0820734"></iframe>
+      <div class="relative w-full h-[300px] sm:h-[360px] lg:h-[400px] rounded-xl border border-surface-container-highest shadow-sm overflow-hidden bg-surface-container">
+        <img alt="Map showing RB Hair &amp; Beauty Lounge near Mortdale station" class="absolute inset-0 w-full h-full object-cover" src="{{ asset('uploads/Site/mortdale-map.jpg') }}" loading="lazy">
+        <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg, rgba(20,40,29,0.0) 45%, rgba(20,40,29,0.22) 100%);"></div>
+        <div class="absolute pointer-events-none" style="left:69%; top:48%; transform:translate(-50%,-100%);">
+          <span class="flex flex-col items-center">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0F9948] text-white ring-4 ring-white/80 shadow-[0_10px_24px_rgba(20,40,29,0.35)]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            <span class="mt-2 whitespace-nowrap rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#145C39] shadow-sm">RB Hair &amp; Beauty Lounge</span>
+          </span>
+        </div>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Shop+3%2F46+Morts+Road%2C+Mortdale+NSW+2223" target="_blank" rel="noopener" class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-md bg-white/95 px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] shadow-md hover:bg-[#145C39] hover:text-white transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+          Get Directions
+        </a>
+        <span class="absolute bottom-1.5 left-3 text-[9px] text-[#292D29]/70">© OpenStreetMap contributors</span>
       </div>
     </div>
   </div>

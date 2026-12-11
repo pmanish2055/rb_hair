@@ -77,8 +77,9 @@
               <span class="text-red-600 text-sm">{{ $errors->first('cv') }}</span>
             </div>
             <div>
-              @captcha
-              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="captcha">Verification Code</label>
+              @include('front-end.partials.captcha')
+              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter the code above" autocomplete="off"></div>
               <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
             </div>
             <button class="w-full bg-primary text-on-primary hover:bg-primary-container py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Submit Application</button>

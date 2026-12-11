@@ -65,7 +65,7 @@
         @php
           $d = $defaults[$s->slug] ?? [];
           $time = $d['time'] ?? '';
-          $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(strip_tags($s->content ?? ''), 160);
+          $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($s->content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 160);
           $image = $img($s, $fallbackImgs[$s->slug] ?? null);
         @endphp
         <article class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
@@ -78,7 +78,7 @@
                 <h3 class="font-headline-md text-[26px] text-primary font-semibold">{{ $s->title }}</h3>
                 @if($time)<span class="text-[13px] uppercase tracking-wider text-secondary font-semibold shrink-0">{{ $time }}</span>@endif
               </div>
-              <p class="text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ $desc }}</p>
+              <p class="text-left text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ $desc }}</p>
             </div>
             <div class="flex items-center gap-4">
               <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('appointment') }}">Book Appointment</a>
@@ -102,7 +102,7 @@
           @php
             $d = $defaults[$s->slug] ?? [];
             $time = $d['time'] ?? '';
-            $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(strip_tags($s->content ?? ''), 140);
+            $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($s->content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140);
             $image = $img($s, $fallbackImgs[$s->slug] ?? null);
           @endphp
           <article class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
@@ -115,7 +115,7 @@
                   <h3 class="font-headline-sm text-[22px] text-primary font-semibold">{{ $s->title }}</h3>
                   @if($time)<span class="text-[12px] uppercase text-secondary font-semibold shrink-0">{{ $time }}</span>@endif
                 </div>
-                <p class="text-[15px] leading-[1.6] text-on-surface-variant mb-5">{{ $desc }}</p>
+                <p class="text-left text-[15px] leading-[1.6] text-on-surface-variant mb-5">{{ $desc }}</p>
               </div>
               <div class="flex items-center gap-4">
                 <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-5 py-2.5 text-[12px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('appointment') }}">Book</a>
@@ -129,7 +129,7 @@
   </section>
 
   <!-- Consultation CTA -->
-  <section class="w-full py-16 bg-[#0a462e] text-white">
+  <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
         <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">Complimentary Advice</span>

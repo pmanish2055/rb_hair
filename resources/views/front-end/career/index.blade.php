@@ -55,7 +55,7 @@
             <div>
               <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ $catTitle }}</span>
               <h3 class="font-headline-md text-[26px] text-primary font-semibold mb-3">{{ $career->title }}</h3>
-              <p class="text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ \Illuminate\Support\Str::limit(strip_tags($career->content ?? $career->job_requirements ?? ''), 180) }}</p>
+              <p class="text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($career->content ?? $career->job_requirements ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 180) }}</p>
               @if($career->deadline)
                 <p class="text-[13px] text-on-surface-variant mb-4">Apply by {{ date('d M Y', strtotime($career->deadline)) }}</p>
               @endif
@@ -122,8 +122,9 @@
             <span class="text-red-600 text-sm">{{ $errors->first('cv') }}</span>
           </div>
           <div>
-            @captcha
-            <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+            <label class="block text-[13px] font-semibold text-on-surface mb-2" for="captcha">Verification Code</label>
+            @include('front-end.partials.captcha')
+            <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter the code above" autocomplete="off"></div>
             <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
           </div>
           <button class="w-full bg-primary text-on-primary hover:bg-primary-container py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Submit Application</button>

@@ -80,8 +80,9 @@
             </div>
             <div><label class="block text-[13px] font-semibold text-on-surface mb-2" for="message">Message</label><textarea id="message" name="message" rows="4" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] focus:border-primary focus:outline-none">{{ old('message') }}</textarea></div>
             <div>
-              @captcha
-              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full max-w-xs bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="captcha">Verification Code</label>
+              @include('front-end.partials.captcha')
+              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full max-w-xs bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] focus:border-primary focus:outline-none" placeholder="Enter the code above" autocomplete="off"></div>
               <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
             </div>
             <button class="bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded-lg shadow-sm transition-colors" type="submit">Book Now</button>

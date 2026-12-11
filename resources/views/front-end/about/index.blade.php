@@ -22,7 +22,7 @@
         <div class="lg:col-span-8 relative rounded-xl overflow-hidden shadow-lg min-h-[420px]">
           <img alt="{{ $model->title ?? 'RB Hair & Beauty Lounge Interior' }}" class="w-full h-full object-cover" src="{{ $heroImage }}">
           <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-8">
-            <p class="font-headline-sm text-[22px] text-white italic max-w-lg">
+            <p class="text-left font-headline-sm text-[22px] text-white italic max-w-lg">
               “Every guest is listened to, cared for, and treated like family.”
             </p>
           </div>
@@ -31,17 +31,17 @@
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Open 7 Days</span>
             <span class="font-headline-lg text-[32px] text-primary font-semibold block">{{ $hours }}</span>
-            <p class="text-[15px] text-on-surface-variant mt-1">Open Monday to Sunday for your convenience.</p>
+            <p class="text-left text-[15px] text-on-surface-variant mt-1">Open Monday to Sunday for your convenience.</p>
           </div>
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Australian Certified</span>
             <span class="font-headline-lg text-[32px] text-primary font-semibold block">100% Qualified</span>
-            <p class="text-[15px] text-on-surface-variant mt-1">{{ $cert }}</p>
+            <p class="text-left text-[15px] text-on-surface-variant mt-1">{{ $cert }}</p>
           </div>
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Local Reviews</span>
             <span class="font-headline-lg text-[32px] text-primary font-semibold block">3,500+ Clients</span>
-            <p class="text-[15px] text-on-surface-variant mt-1">5-star local Mortdale &amp; Sydney reviews.</p>
+            <p class="text-left text-[15px] text-on-surface-variant mt-1">5-star local Mortdale &amp; Sydney reviews.</p>
           </div>
         </div>
       </div>
@@ -84,14 +84,14 @@
             <span class="material-symbols-outlined text-[24px]">verified</span>
           </div>
           <h3 class="font-headline-sm text-[22px] text-primary mb-3">Trained &amp; Qualified</h3>
-          <p class="text-[16px] leading-[1.65] text-on-surface-variant">Australian-qualified hairdressers and beauty therapists for haircuts, colour, and facials.</p>
+          <p class="text-left text-[16px] leading-[1.65] text-on-surface-variant">Australian-qualified hairdressers and beauty therapists for haircuts, colour, and facials.</p>
         </div>
         <div class="bg-surface-container-lowest p-8 rounded-xl border border-surface-container-highest shadow-sm">
           <div class="w-12 h-12 rounded-lg bg-secondary-container text-on-surface flex items-center justify-center mb-5">
             <span class="material-symbols-outlined text-[24px]">spa</span>
           </div>
           <h3 class="font-headline-sm text-[22px] text-primary mb-3">Trusted Products</h3>
-          <p class="text-[16px] leading-[1.65] text-on-surface-variant">Genuine Brasil Cacau Keratin, Nutri Care masks, and Wine Therapy serums for healthy hair.</p>
+          <p class="text-left text-[16px] leading-[1.65] text-on-surface-variant">Genuine Brasil Cacau Keratin, Nutri Care masks, and Wine Therapy serums for healthy hair.</p>
         </div>
         <div class="bg-surface-container-lowest p-8 rounded-xl border border-surface-container-highest shadow-sm">
           <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center mb-5">

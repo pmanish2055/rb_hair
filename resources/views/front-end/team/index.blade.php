@@ -1,6 +1,6 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => 'Our Team'])
 @section('content')
-@php $teamItems = collect($teams ?? []); @endphp
+@php $teamItems = $teams ?? collect(); @endphp
 <div class="flex flex-col w-full">
   <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">

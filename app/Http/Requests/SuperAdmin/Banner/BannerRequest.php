@@ -28,8 +28,8 @@ class BannerRequest extends FormRequest
         $mediaType = $this->input('media_type', $existing ? ($existing->media_type ?: 'image') : 'image');
 
         $rules = [
-            'title' => 'required',
-            'content' => 'required',
+            'title' => 'nullable|string|max:255',
+            'content' => 'nullable|string',
             'media_type' => 'required|in:image,video',
             'display_location' => 'required|in:home_slider,page_banner',
             'status' => 'required',

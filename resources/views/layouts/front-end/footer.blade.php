@@ -1,7 +1,7 @@
       </main>
     </div>
 
-    <footer class="w-full bg-[#0a291e] pt-16 pb-8">
+    <footer class="w-full bg-[#292D29] pt-16 pb-8">
       <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div class="flex flex-col gap-5">
           <img src="{{ asset('uploads/Settings/thumbnail/'.$site_data->footer_logo) }}" alt="RB Hair &amp; Beauty Lounge" class="h-16 w-auto object-contain self-start brightness-0 invert"/>

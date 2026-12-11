@@ -10,50 +10,29 @@
 <title>@isset($pagetitle) {{ $pagetitle }} : {{ SITE_TITLE }} @else {{ SITE_TITLE }} @endisset</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <style>
-@font-face {
-  font-family: 'Brandon Text';
-  src: url('/fonts/BrandonText-Regular.woff2') format('woff2'),
-       url('/fonts/BrandonText-Regular.woff') format('woff'),
-       url('/fonts/BrandonText-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Brandon Text';
-  src: url('/fonts/BrandonText-Medium.woff2') format('woff2'),
-       url('/fonts/BrandonText-Medium.woff') format('woff'),
-       url('/fonts/BrandonText-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Brandon Text';
-  src: url('/fonts/BrandonText-Bold.woff2') format('woff2'),
-       url('/fonts/BrandonText-Bold.woff') format('woff'),
-       url('/fonts/BrandonText-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@layer base{html,body{margin:0;padding:0;}html{scroll-behavior:smooth;}body{overscroll-behavior-x:none;overflow-x:hidden;font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;background:#ffffff;color:#0f1f17;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}img,video{max-width:100%;height:auto;}a,button{ -webkit-tap-highlight-color: transparent; }
+@layer base{html,body{margin:0;padding:0;}html{scroll-behavior:smooth;overflow-x:clip;}body{overscroll-behavior-x:none;overflow-x:clip;font-family:'Poppins',sans-serif !important;background:#F7F4EC;color:#292D29;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}html,body,button,input,select,textarea{font-family:'Poppins',sans-serif !important;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}img,video{max-width:100%;height:auto;}a,button{ -webkit-tap-highlight-color: transparent; }
 }
 ::-webkit-scrollbar{display:none;}
 body, .font-body-sm, .font-body-md, .font-body-lg, .font-label-sm, .font-label-md, .font-label-lg,
 .font-headline-sm, .font-headline-md, .font-headline-lg, .font-headline-xl, .font-headline-lg-mobile, .font-headline-xl-mobile,
-h1,h2,h3,h4,h5,h6,p,a,span,li,button,input,textarea,select,label,div { font-family: 'Brandon Text', 'Helvetica Neue', Arial, sans-serif !important; }
+h1,h2,h3,h4,h5,h6,p,a,span,li,button,input,textarea,select,label,div { font-family: 'El Messiri', sans-serif !important; }
 .material-symbols-outlined { font-family: 'Material Symbols Outlined' !important; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; line-height:1; vertical-align:middle; }
-::selection{background:#d8efe2;color:#0a291e;}
-:focus-visible{outline:2px solid #0f764e;outline-offset:3px;}
+::selection{background:#EDE80B;color:#292D29;}
+:focus-visible{outline:2px solid #0F9948;outline-offset:3px;}
 /* Form consistency */
 input[type="text"],input[type="email"],input[type="tel"],input[type="url"],input[type="date"],input[type="number"],select,textarea{min-height:48px;}
 textarea{min-height:120px;}
 /* Avoid horizontal scroll from long words */
 p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
+
+  /* Description alignment */
+  main p, main .prose, main .prose p, main .prose li, main .text-on-surface-variant { text-align: justify; }
+  main p.text-left, main .prose.text-left { text-align: left !important; }
+  #home-hero-slider .hero-copy p, #home-hero-slider .hero-copy .hero-title, #home-hero-slider .hero-copy { text-align: center !important; }
 </style>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -62,11 +41,11 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     theme: {
       extend: {
         colors: {
-          "on-tertiary": "#ffffff","surface-container-lowest": "#ffffff","error-container": "#ffdad6","surface-container-low": "#ffffff","primary-container": "#0f764e","on-secondary-fixed": "#281800","surface": "#ffffff","surface-dim": "#f7f7f7","primary-fixed-dim": "#7fd8a8","secondary-container": "#feb63c","on-tertiary-fixed": "#00210d","tertiary": "#1d5a33","on-secondary-container": "#6e4900","on-primary-container": "#9ffac7","surface-tint": "#006c46","outline": "#6f7a71","on-tertiary-fixed-variant": "#12512c","outline-variant": "#d6e2db","on-error": "#ffffff","on-surface-variant": "#3f4942","inverse-surface": "#24342b","tertiary-fixed": "#b1f2be","primary": "#005b3a","surface-container-highest": "#eef2f0","on-primary-fixed": "#002112","on-surface": "#0f1f17","surface-variant": "#ffffff","on-tertiary-container": "#b5f6c2","surface-container-high": "#f8faf9","error": "#ba1a1a","secondary-fixed-dim": "#ffba46","tertiary-container": "#37734a","background": "#ffffff","surface-bright": "#ffffff","on-secondary": "#ffffff","inverse-primary": "#7fd8a8","tertiary-fixed-dim": "#96d5a3","on-secondary-fixed-variant": "#614000","surface-container": "#ffffff","inverse-on-surface": "#e2f5e9","on-background": "#0f1f17","secondary-fixed": "#ffddb0","on-error-container": "#93000a","secondary": "#805600","primary-fixed": "#9af5c3","on-primary-fixed-variant": "#005234","on-primary": "#ffffff"
+          "on-tertiary": "#292D29","surface-container-lowest": "#ffffff","error-container": "#ffdad6","surface-container-low": "#FBF8F1","primary-container": "#0F9948","on-secondary-fixed": "#292D29","surface": "#F7F4EC","surface-dim": "#F1EBDF","primary-fixed-dim": "#7FD8A8","secondary-container": "#D6C5A5","on-tertiary-fixed": "#145C39","tertiary": "#0F9948","on-secondary-container": "#292D29","on-primary-container": "#ffffff","surface-tint": "#0F9948","outline": "#D6C5A5","on-tertiary-fixed-variant": "#145C39","outline-variant": "#E4D9C2","on-error": "#ffffff","on-surface-variant": "#655D53","inverse-surface": "#292D29","tertiary-fixed": "#EDE80B","primary": "#145C39","surface-container-highest": "#D6C5A5","on-primary-fixed": "#ffffff","on-surface": "#292D29","surface-variant": "#ffffff","on-tertiary-container": "#ffffff","surface-container-high": "#EAE2D2","error": "#ba1a1a","secondary-fixed-dim": "#D6C5A5","tertiary-container": "#0F9948","background": "#F7F4EC","surface-bright": "#ffffff","on-secondary": "#ffffff","inverse-primary": "#D6C5A5","tertiary-fixed-dim": "#EDE80B","on-secondary-fixed-variant": "#145C39","surface-container": "#F1EBDF","inverse-on-surface": "#F7F4EC","on-background": "#292D29","secondary-fixed": "#D6C5A5","on-error-container": "#93000a","secondary": "#145C39","primary-fixed": "#D6C5A5","on-primary-fixed-variant": "#145C39","on-primary": "#ffffff"
         },
         borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
         spacing: { "margin": "2.5rem", "space-xl": "2.5rem", "gutter": "1.5rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter-mobile": "1rem", "margin-mobile": "1.25rem", "space-xs": "0.25rem", "space-md": "1rem" },
-        fontFamily: { "body-sm":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"body-md":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"label-md":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-md":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-xl":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-lg-mobile":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-sm":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"label-lg":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"label-sm":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-xl-mobile":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"body-lg":["Brandon Text","Helvetica Neue","Arial","sans-serif"],"headline-lg":["Brandon Text","Helvetica Neue","Arial","sans-serif"] },
+        fontFamily: { "body-sm":["El Messiri","Helvetica Neue","Arial","sans-serif"],"body-md":["El Messiri","Helvetica Neue","Arial","sans-serif"],"label-md":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-md":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-xl":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-lg-mobile":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-sm":["El Messiri","Helvetica Neue","Arial","sans-serif"],"label-lg":["El Messiri","Helvetica Neue","Arial","sans-serif"],"label-sm":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-xl-mobile":["El Messiri","Helvetica Neue","Arial","sans-serif"],"body-lg":["El Messiri","Helvetica Neue","Arial","sans-serif"],"headline-lg":["El Messiri","Helvetica Neue","Arial","sans-serif"] },
         fontSize: {
           "body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"headline-md":["28px",{"lineHeight":"36px","fontWeight":"500"}],"headline-xl":["52px",{"lineHeight":"60px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["28px",{"lineHeight":"34px","fontWeight":"600"}],"headline-sm":["22px",{"lineHeight":"28px","fontWeight":"500"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.04em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"600"}],"headline-xl-mobile":["36px",{"lineHeight":"42px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"headline-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.015em","fontWeight":"600"}]
         }
@@ -98,9 +77,9 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   main img { transition: transform .7s cubic-bezier(.22,1,.36,1), filter .45s ease; }
   main .group:hover img, main a:hover img { transform: scale(1.03); }
   /* Buttons/links polish */
-  a[class*="bg-primary"], a[class*="bg-surface"], button[class*="bg-primary"] { will-change: transform; }
-  a[class*="bg-primary"]:hover, button[class*="bg-primary"]:hover { transform: translateY(-1px); }
-  a[class*="bg-primary"]:active, button[class*="bg-primary"]:active { transform: translateY(0); }
+  a[class~="bg-primary"], a[class~="bg-surface"], button[class~="bg-primary"] { will-change: transform; }
+  a[class~="bg-primary"]:hover, button[class~="bg-primary"]:hover { transform: translateY(-1px); }
+  a[class~="bg-primary"]:active, button[class~="bg-primary"]:active { transform: translateY(0); }
   /* Card consistency */
   .rb-card, [class*="rounded-2xl"][class*="border"][class*="shadow"] { transition: box-shadow .35s ease, transform .35s ease, border-color .35s ease; }
   .rb-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(10,41,30,.08); }
@@ -108,13 +87,13 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   .prose p { margin-bottom: 1em; line-height: 1.75; }
   .prose ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 1em; }
   .prose ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 1em; }
-  .prose h2, .prose h3, .prose h4 { color:#005b3a; margin: 1.2em 0 .5em; line-height:1.25; }
+  .prose h2, .prose h3, .prose h4 { color:#145C39; margin: 1.2em 0 .5em; line-height:1.25; }
   .prose img { border-radius: 12px; }
   .prose table { width:100%; border-collapse: collapse; margin: 1rem 0; }
-  .prose th,.prose td { border:1px solid #e3ece7; padding:.75rem; text-align:left; }
+  .prose th,.prose td { border:1px solid #D6C5A5; padding:.75rem; text-align:left; }
   .pagination { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0; }
-  .page-link, .pagination li a, .pagination li span { display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:40px; padding:0 12px; border:1px solid #d8e6df; border-radius:8px; color:#0f4d35; background:#fff; }
-  .pagination li.active span, .pagination li.active a { background:#005b3a; color:#fff; border-color:#005b3a; }
+  .page-link, .pagination li a, .pagination li span { display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:40px; padding:0 12px; border:1px solid #D6C5A5; border-radius:8px; color:#145C39; background:#fff; }
+  .pagination li.active span, .pagination li.active a { background:#0F9948; color:#fff; border-color:#0F9948; }
   /* Make legacy injected images responsive */
   .prose iframe, .prose video { max-width:100%; }
   /* Subtle ambient detail for section labels */
@@ -123,6 +102,8 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   @media (max-width: 767px){
     .font-headline-lg{font-size:32px !important; line-height:1.15 !important;}
     .font-headline-md{font-size:28px !important; line-height:1.2 !important;}
+    /* Portrait crops can lose the subject and leave pale space behind white copy */
+    .hero-readability-scrim{background:linear-gradient(180deg, rgba(15,42,28,0.14) 0%, rgba(15,42,28,0.44) 26%, rgba(15,42,28,0.82) 46%, rgba(15,42,28,0.94) 66%, rgba(15,42,28,0.97) 100%) !important;}
   }
   /* Sticky header safe anchor offset */
   section[id] { scroll-margin-top: 140px; }
@@ -133,7 +114,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   }
   /* Navbar polish */
   .nav-link-anim { position: relative; }
-  .nav-link-anim::after { content:''; position:absolute; left:50%; bottom:-6px; width:3px; height:3px; border-radius:999px; background:#0f764e; opacity:0; transform:translateX(-50%) scale(.5); transition:opacity .25s ease, transform .25s ease; }
+  .nav-link-anim::after { content:''; position:absolute; left:50%; bottom:-6px; width:3px; height:3px; border-radius:999px; background:#0F9948; opacity:0; transform:translateX(-50%) scale(.5); transition:opacity .25s ease, transform .25s ease; }
   .nav-link-anim:hover::after { opacity:.35; transform:translateX(-50%) scale(1); }
   .nav-link-anim[aria-current="page"]::after { opacity:0; }
   #site-header { animation: navDrop .55s cubic-bezier(.22,1,.36,1) both; }
@@ -151,6 +132,80 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   #stitch-mobile-nav.mobile-nav-open .mobile-nav-link:nth-child(6){ animation-delay:.15s; }
   #stitch-mobile-nav.mobile-nav-open .mobile-nav-link:nth-child(7){ animation-delay:.18s; }
   @keyframes navItemIn { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
+  /* Buttons: brand green with deep green hover (brand palette) */
+  main a[class~="bg-primary"], main button[class~="bg-primary"],
+  header a[class~="bg-primary"], header button[class~="bg-primary"],
+  #stitch-mobile-nav a[class~="bg-primary"],
+  .btn-primary, a.btn-primary, button.btn-primary,
+  main a[class~="bg-[#0F9948]"], main button[class~="bg-[#0F9948]"] {
+    background-color: #0F9948 !important;
+    border-color: #0F9948 !important;
+    color: #ffffff !important;
+  }
+  main a[class~="bg-primary"]:hover, main button[class~="bg-primary"]:hover,
+  header a[class~="bg-primary"]:hover, header button[class~="bg-primary"]:hover,
+  #stitch-mobile-nav a[class~="bg-primary"]:hover,
+  .btn-primary:hover, a.btn-primary:hover, button.btn-primary:hover,
+  main a[class~="bg-[#0F9948]"]:hover, main button[class~="bg-[#0F9948]"]:hover {
+    background-color: #145C39 !important;
+    border-color: #145C39 !important;
+    color: #ffffff !important;
+  }
+
+  /* H1 size (user request) */
+  main h1, .font-headline-xl, h1.hero-title { font-size: 55px !important; line-height: 1.08 !important; }
+  @media (max-width: 767px) { main h1, .font-headline-xl, h1.hero-title { font-size: 40px !important; line-height: 1.1 !important; } }
+  @media (min-width: 768px) and (max-width: 1023px) { main h1, .font-headline-xl, h1.hero-title { font-size: 48px !important; } }
+
+  /* Fonts: El Messiri for headings, Poppins for descriptions (user request) */
+  h1, h2, h3, h4, h5, h6,
+  .font-headline-xl, .font-headline-lg, .font-headline-md, .font-headline-sm {
+    font-family: 'El Messiri', sans-serif !important;
+  }
+  body, p, li, small, label, input, select, textarea,
+  .font-body-lg, .font-body-md, .text-on-surface-variant, .prose, .prose p, .prose li, .prose span {
+    font-family: 'Poppins', sans-serif !important;
+  }
+  /* Keep heading descendants on El Messiri */
+  h1 *, h2 *, h3 *, h4 *, h5 *, h6 * { font-family: 'El Messiri', sans-serif !important; }
+  /* Navbar links use Poppins */
+  header nav a, header nav a span, #stitch-mobile-nav a, #stitch-mobile-nav a span { font-family: 'Poppins', sans-serif !important; }
+
+  /* Brand palette: deep green headings, warm body copy */
+  main h1, main h2, main h3, main h4, main h5, main h6,
+  main .font-headline-xl, main .font-headline-lg, main .font-headline-md, main .font-headline-sm {
+    color: #145C39 !important;
+  }
+  main p, main .text-on-surface-variant, main .prose, main .prose p, main .prose li, main .prose span,
+  main .font-body-lg, main .font-body-md {
+    color: #655D53 !important;
+  }
+  /* Authored light text always wins (overlays, image captions, dark panels) */
+  main [class^="text-white"], main [class^="text-white"] *,
+  main [class*=" text-white"], main [class*=" text-white"] * { color: #ffffff !important; }
+  main [class~="text-on-primary"], main [class~="text-on-primary"] * { color: #ffffff !important; }
+  /* Keep links/buttons styled (not forced dark) */
+  main a, main a p, main button, main button span { color: inherit; }
+  main a.text-primary, main a .text-primary { color: #145C39 !important; }
+
+  /* Dark-background sections inside main keep light text */
+  main [class*="bg-[#145C39]"] h1, main [class*="bg-[#145C39]"] h2, main [class*="bg-[#145C39]"] h3, main [class*="bg-[#145C39]"] h4,
+  main [class*="bg-[#145C39]"] p, main [class*="bg-[#145C39]"] span, main [class*="bg-[#145C39]"] a,
+  main [class*="bg-[#292D29]"] h1, main [class*="bg-[#292D29]"] h2, main [class*="bg-[#292D29]"] h3, main [class*="bg-[#292D29]"] h4,
+  main [class*="bg-[#292D29]"] p, main [class*="bg-[#292D29]"] span, main [class*="bg-[#292D29]"] a,
+  main [class*="bg-[#0a462e]"] h1, main [class*="bg-[#0a462e]"] h2, main [class*="bg-[#0a462e]"] h3, main [class*="bg-[#0a462e]"] h4,
+  main [class*="bg-[#0a462e]"] p, main [class*="bg-[#0a462e]"] span, main [class*="bg-[#0a462e]"] a,
+  main .bg-primary h1, main .bg-primary h2, main .bg-primary h3, main .bg-primary h4,
+  main .bg-primary p, main .bg-primary span, main .bg-primary a { color: #ffffff !important; }
+  main [class*="bg-[#145C39]"] a.bg-white, main [class*="bg-[#145C39]"] a.bg-white span,
+  main [class*="bg-[#0a462e]"] a.bg-white, main [class*="bg-[#0a462e]"] a.bg-white span { color: #145C39 !important; }
+
+  /* Image-backed banners keep light text */
+  main .rb-on-media h1, main .rb-on-media h2, main .rb-on-media h3, main .rb-on-media h4,
+  main .rb-on-media p, main .rb-on-media span, main .rb-on-media li, main .rb-on-media div { color: #ffffff !important; }
+  main .rb-on-media p { color: rgba(255,255,255,0.92) !important; }
+  main .rb-on-media a.bg-white, main .rb-on-media a.bg-white span { color: #145C39 !important; }
+
   /* Hero text safety (prevent dark/inherited colors over media) */
   #home-hero-slider .hero-copy { color: #ffffff !important; }
   #home-hero-slider .hero-copy h1,
@@ -167,13 +222,13 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   #home-hero-slider .hero-copy .hero-kicker { color: rgba(255,255,255,0.84) !important; }
   #home-hero-slider .hero-copy a:hover { color: #ffffff !important; }
   #home-hero-slider .hero-copy a.hero-btn-primary,
-  #home-hero-slider .hero-copy a.hero-btn-primary span { color: #0f2d22 !important; }
+  #home-hero-slider .hero-copy a.hero-btn-primary span { color: #ffffff !important; background-color: #0F9948 !important; border-color: #0F9948 !important; }
   #home-hero-slider .hero-copy a.hero-btn-primary:hover,
-  #home-hero-slider .hero-copy a.hero-btn-primary:hover span { color: #0f2d22 !important; }
+  #home-hero-slider .hero-copy a.hero-btn-primary:hover span { color: #ffffff !important; background-color: #145C39 !important; border-color: #145C39 !important; }
   #home-hero-slider .hero-copy a.hero-btn-secondary,
   #home-hero-slider .hero-copy a.hero-btn-secondary span { color: #ffffff !important; }
   #home-hero-slider .hero-copy a.hero-btn-secondary:hover,
-  #home-hero-slider .hero-copy a.hero-btn-secondary:hover span { color: #0f2d22 !important; }
+  #home-hero-slider .hero-copy a.hero-btn-secondary:hover span { color: #292D29 !important; background-color: #D6C5A5 !important; border-color: #D6C5A5 !important; }
   #site-header.nav-scrolled { box-shadow: 0 6px 20px rgba(15,23,42,0.08) !important; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -182,29 +237,29 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   }
 </style>
 </head>
-<body class="bg-surface font-body-md text-body-md text-on-surface" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;background:#ffffff;">
+<body class="bg-surface font-body-md text-body-md text-on-surface" style="font-family:'Poppins',sans-serif;background:#F7F4EC;color:#292D29;">
 @php $globalNotices = isset($globalNotices) ? $globalNotices : collect(); @endphp
 @if($globalNotices->count() > 0)
-<div id="site-notice-ribbon" class="fixed top-0 left-0 w-full z-[60] bg-[#0a291e] text-white border-b border-white/10" style="height:44px;">
+<div id="site-notice-ribbon" class="fixed top-0 left-0 w-full z-[60] bg-[#145C39] text-white border-b border-white/10" style="height:44px;">
   <div class="max-w-7xl mx-auto px-4 lg:px-margin h-full flex items-center gap-3">
     <button type="button" id="notice-prev" class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/10 transition-colors flex-shrink-0" aria-label="Previous notice">
-      <span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="flex-1 min-w-0 overflow-hidden">
       <div class="relative h-[24px]">
         @foreach($globalNotices->values() as $ni => $notice)
           <div class="notice-slide absolute inset-0 flex items-center justify-center text-center transition-all duration-500 {{ $ni === 0 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none' }}" data-notice-slide="{{ $ni }}">
             @if(!empty($notice->link))
-              <a href="{{ $notice->link }}" class="text-[12px] sm:text-[13px] tracking-[0.04em] text-white/95 hover:text-secondary-fixed-dim transition-colors truncate block w-full" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">{{ $notice->title }}</a>
+              <a href="{{ $notice->link }}" class="text-[12px] sm:text-[13px] tracking-[0.04em] text-white/95 hover:text-secondary-fixed-dim transition-colors truncate block w-full" style="font-family:'El Messiri',sans-serif;">{{ $notice->title }}</a>
             @else
-              <span class="text-[12px] sm:text-[13px] tracking-[0.04em] text-white/95 truncate block w-full" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">{{ $notice->title }}</span>
+              <span class="text-[12px] sm:text-[13px] tracking-[0.04em] text-white/95 truncate block w-full" style="font-family:'El Messiri',sans-serif;">{{ $notice->title }}</span>
             @endif
           </div>
         @endforeach
       </div>
     </div>
     <button type="button" id="notice-next" class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/10 transition-colors flex-shrink-0" aria-label="Next notice">
-      <span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </button>
   </div>
 </div>
@@ -212,7 +267,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
 @php
   $site_data = isset($site_data) ? $site_data : (isset($siteSettings) ? $siteSettings : \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1));
   $navBase = 'nav-link-anim group relative inline-flex items-center py-1 text-[11px] xl:text-[12px] uppercase tracking-[0.16em] transition-colors duration-300';
-  $navIdle = 'text-on-surface-variant/90 hover:text-primary';
+  $navIdle = 'text-[#292D29]/75 hover:text-primary';
   $navOn = 'text-primary font-semibold';
   $navActive = function($name) use ($navBase,$navIdle,$navOn){ return $navBase . ' ' . (request()->routeIs($name) ? $navOn : $navIdle); };
   $galleryActive = $navBase . ' ' . (request()->is('albums*') ? $navOn : $navIdle);
@@ -274,7 +329,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
         @php
           $mBase = 'mobile-nav-link flex items-center justify-between py-3 text-[11px] uppercase tracking-[0.14em] border-b border-surface-container-high/40 transition-all duration-200';
           $mOn = 'text-primary font-semibold';
-          $mOff = 'text-on-surface-variant hover:text-primary';
+          $mOff = 'text-[#292D29]/80 hover:text-primary';
         @endphp
         <a class="{{ $mBase }} {{ request()->routeIs('home.index') ? $mOn : $mOff }}" href="{{ route('home.index') }}"><span>Home</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
         <a class="{{ $mBase }} {{ request()->routeIs('about.index') ? $mOn : $mOff }}" href="{{ route('about.index') }}"><span>About</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
@@ -293,7 +348,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
 <main class="w-full bg-surface {{ (isset($globalNotices) && $globalNotices->count() > 0) ? 'pt-[100px] lg:pt-[108px]' : 'pt-14 lg:pt-16' }}">
 @yield('content')
 </main>
-<footer class="w-full bg-[#0a291e] text-on-primary py-space-xl border-t border-primary/30">
+<footer class="w-full bg-[#292D29] text-[#E8E3D8] py-space-xl border-t border-primary/30">
   <div class="max-w-7xl mx-auto px-5 lg:px-margin grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
     <div class="lg:col-span-1">
       <h3 class="font-headline-sm text-headline-sm text-surface mb-space-md">RB Hair &amp; Beauty Lounge</h3>

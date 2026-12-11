@@ -65,11 +65,6 @@
             <textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="message" name="message" placeholder="How can we help you?" rows="5" required>{{ old('message') }}</textarea>
             <span class="text-red-600 text-sm">{{ $errors->first('message') }}</span>
           </div>
-          <div>
-            @captcha
-            <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
-            <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
-          </div>
           <button class="bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Send Message</button>
         </form>
       </div>
@@ -97,8 +92,24 @@
             </a>
           </div>
         </div>
-        <div class="w-full h-72 bg-cover bg-center rounded-2xl overflow-hidden border border-surface-container-highest shadow-sm bg-surface-container">
-          <iframe width="100%" height="100%" style="min-height:288px;border:0;" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=151.0770%2C-33.9742%2C151.0870%2C-33.9642&amp;layer=mapnik&amp;marker=-33.9692186%2C151.0820734"></iframe>
+        <div class="relative w-full h-72 rounded-2xl overflow-hidden border border-surface-container-highest shadow-sm bg-surface-container">
+          <img alt="Map showing RB Hair &amp; Beauty Lounge near Mortdale station" class="absolute inset-0 w-full h-full object-cover" src="{{ asset('uploads/Site/mortdale-map.jpg') }}" loading="lazy">
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg, rgba(20,40,29,0.0) 45%, rgba(20,40,29,0.22) 100%);"></div>
+          <a class="absolute inset-0 group" href="https://maps.google.com/?q={{ urlencode($address) }}" target="_blank" rel="noopener noreferrer" aria-label="Open RB Hair &amp; Beauty Lounge location in Google Maps">
+            <span class="absolute" style="left:69%; top:48%; transform:translate(-50%,-100%);">
+              <span class="flex flex-col items-center">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0F9948] text-white ring-4 ring-white/80 shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </span>
+                <span class="mt-2 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-[9px] uppercase tracking-[0.12em] font-semibold text-[#145C39] shadow-sm">RB Hair &amp; Beauty Lounge</span>
+              </span>
+            </span>
+            <span class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-3 py-2 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#145C39] shadow-sm group-hover:bg-[#145C39] group-hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+              Open Map
+            </span>
+            <span class="absolute bottom-1.5 left-3 text-[9px] text-[#292D29]/70">© OpenStreetMap contributors</span>
+          </a>
         </div>
       </div>
     </div>

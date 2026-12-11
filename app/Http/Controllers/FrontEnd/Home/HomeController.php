@@ -52,7 +52,7 @@ class HomeController extends Controller
         ->where('parent_id', 0)
             ->orderBy('order', 'asc')
             ->get();
-        $data['featuredProducts'] = Product::where('status','active')->orderBy('order','asc')->take(3)->get();
+        $data['featuredProducts'] = Product::where('status','active')->orderBy('order','asc')->take(4)->get();
         $data['galleryImages'] = \App\Models\Model\SuperAdmin\Gallery\Gallery::where('status','active')->orderBy('order','asc')->orderBy('id','desc')->take(6)->get();
         if ($data['galleryImages']->isEmpty()) {
             $dir = public_path('uploads/Gallery');

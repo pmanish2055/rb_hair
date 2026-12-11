@@ -21,7 +21,7 @@
                     }
                     $hasImage = !empty($banner->image);
                 @endphp
-                <div class="relative overflow-hidden rounded-2xl border border-surface-container-highest shadow-sm {{ $hasImage ? 'min-h-[260px] md:min-h-[320px]' : '' }}"
+                <div class="relative overflow-hidden rounded-2xl border border-surface-container-highest shadow-sm {{ $hasImage ? 'rb-on-media min-h-[260px] md:min-h-[320px]' : '' }}"
                     @if($hasImage)
                         style="background-image:url('{{ asset('uploads/SectionBanner/thumbnail/'.$banner->image) }}'); background-size:cover; background-position:center;"
                     @else
@@ -32,7 +32,7 @@
                     @endif
                     <div class="relative z-10 p-8 md:p-10 lg:p-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6 {{ $hasImage ? 'min-h-[260px] md:min-h-[320px] justify-end' : '' }}">
                         <div class="max-w-2xl">
-                            <h2 class="font-headline-md text-[30px] md:text-[38px] leading-[1.15] font-semibold mb-3 {{ $hasImage ? 'text-white' : 'text-primary' }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">{{ $banner->title }}</h2>
+                            <h2 class="font-headline-md text-[30px] md:text-[38px] leading-[1.15] font-semibold mb-3 {{ $hasImage ? 'text-white' : 'text-primary' }}" style="font-family:'El Messiri',sans-serif;">{{ $banner->title }}</h2>
                             @if($banner->subtitle)
                                 <p class="text-[16px] md:text-[18px] leading-[1.7] mb-3 {{ $hasImage ? 'text-white/88' : 'text-on-surface-variant' }}">{{ $banner->subtitle }}</p>
                             @endif
@@ -42,7 +42,7 @@
                         </div>
                         @if($banner->button_text)
                             <div class="shrink-0">
-                                <a href="{{ $buttonHref }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-[13px] uppercase tracking-[0.12em] font-semibold transition-colors shadow-sm {{ $hasImage ? 'bg-white text-primary hover:bg-surface-container-low' : 'bg-primary text-on-primary hover:bg-primary-container' }}" style="font-family:'Brandon Text','Helvetica Neue',Arial,sans-serif;">
+                                <a href="{{ $buttonHref }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-[13px] uppercase tracking-[0.12em] font-semibold transition-colors shadow-sm {{ $hasImage ? 'bg-white text-primary hover:bg-surface-container-low' : 'bg-primary text-on-primary hover:bg-primary-container' }}" style="font-family:'El Messiri',sans-serif;">
                                     <span>{{ $banner->button_text }}</span>
                                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                                 </a>

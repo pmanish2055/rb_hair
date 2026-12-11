@@ -33,40 +33,51 @@
 
   @include('front-end.banner.section', ['placement' => 'products_page'])
 
-  <!-- 3-Column Product Grid -->
+  <!-- Borderless Product Grid (editorial / storefront style) -->
   <section class="max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="productGrid">
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7 lg:gap-x-8 gap-y-10 md:gap-y-12" id="productGrid">
       @forelse($productItems as $product)
         @php
-          $displayPrice = $product->sale_price ?: $product->price;
+          $pPrice = (float) $product->price;
+          $pSale = (float) $product->sale_price;
+          $pHasSale = $pSale > 0 && ($pPrice <= 0 || $pSale < $pPrice);
+          $displayPrice = $pHasSale ? $pSale : $pPrice;
+          $pDiscount = ($pHasSale && $pPrice > 0) ? (int) round((1 - ($pSale / $pPrice)) * 100) : 0;
+          $pPopular = (($product->popular_product ?? 'no') === 'yes');
           $pImg = $product->image ? asset('uploads/Product/thumbnail/'.$product->image) : asset('resources/front-end/images/no-image.jpg');
         @endphp
-        <article class="product-item group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
-          <a href="{{ route('product', $product->slug) }}" class="aspect-square overflow-hidden bg-surface-container block">
-            <img alt="{{ $product->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ $pImg }}">
-          </a>
-          <div class="p-7 flex-1 flex flex-col justify-between">
-            <div>
-              <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1.5">RB Salon Product</span>
-              <h3 class="font-headline-sm text-[22px] text-primary font-semibold mb-2">
-                <a href="{{ route('product', $product->slug) }}" class="hover:text-primary-container transition-colors">{{ $product->title }}</a>
-              </h3>
-              <p class="text-[15px] leading-[1.6] text-on-surface-variant mb-5">{{ \Illuminate\Support\Str::limit(strip_tags($product->content ?? ''), 110) }}</p>
-            </div>
-            <div class="flex items-center justify-between pt-4 border-t border-surface-container-highest gap-4">
-              <span class="text-[17px] font-semibold text-on-surface">
-                @if(!empty($displayPrice))
-                  ${{ number_format((float)$displayPrice, 2) }} <span class="text-[12px] font-normal text-on-surface-variant">AUD</span>
-                @else
-                  <span class="text-[14px] font-normal text-on-surface-variant">Enquire in salon</span>
+        <article class="product-item group relative flex flex-col">
+          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+            @if($pDiscount > 0 || $pPopular)
+              <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+                @if($pDiscount > 0)
+                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $pDiscount }}% Off</span>
                 @endif
-              </span>
-              <a class="bg-primary text-on-primary hover:bg-primary-container px-5 py-2.5 text-[12px] uppercase tracking-wider font-semibold rounded transition-colors shrink-0" href="{{ route('product', $product->slug) }}">View Product</a>
+                @if($pPopular)
+                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                @endif
+              </div>
+            @endif
+            <img alt="{{ $product->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $pImg }}">
+          </a>
+          <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
+            <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">
+              <a href="{{ route('product', $product->slug) }}" class="hover:text-primary transition-colors">{{ $product->title }}</a>
+            </h3>
+            <div class="mt-auto flex items-center justify-center gap-2 flex-wrap">
+              @if($displayPrice > 0)
+                <span class="text-[14px] sm:text-[15px] font-semibold text-[#292D29]">${{ number_format($displayPrice, 2) }}</span>
+                @if($pHasSale && $pPrice > $pSale)
+                  <span class="text-[12px] sm:text-[13px] text-on-surface-variant line-through">${{ number_format($pPrice, 2) }}</span>
+                @endif
+              @else
+                <span class="text-[12px] uppercase tracking-wider font-semibold text-on-surface-variant">Enquire in salon</span>
+              @endif
             </div>
           </div>
         </article>
       @empty
-        <div class="sm:col-span-2 lg:col-span-3 bg-surface-container-lowest border border-surface-container-highest rounded-xl p-10 text-center text-on-surface-variant">
+        <div class="col-span-2 lg:col-span-3 xl:col-span-4 py-12 text-center text-on-surface-variant">
           No products found.
         </div>
       @endforelse
@@ -80,7 +91,7 @@
   </section>
 
   <!-- In-Salon Pickup Banner -->
-  <section class="w-full py-16 bg-[#0a462e] text-white">
+  <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
         <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">Mortdale Salon Pickup</span>

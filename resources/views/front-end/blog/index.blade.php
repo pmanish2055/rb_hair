@@ -23,7 +23,7 @@
               <h2 class="font-headline-sm text-[24px] leading-[1.25] text-primary font-semibold mb-3">
                 <a href="{{ route('blog-single', $blog->slug) }}" class="hover:text-primary-container transition-colors">{{ $blog->title }}</a>
               </h2>
-              <p class="text-[15px] leading-[1.75] text-on-surface-variant mb-5 flex-1">{{ \Illuminate\Support\Str::limit(strip_tags($blog->content), 140) }}</p>
+              <p class="text-[15px] leading-[1.75] text-on-surface-variant mb-5 flex-1">{{ \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($blog->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140) }}</p>
               <a href="{{ route('blog-single', $blog->slug) }}" class="inline-flex items-center gap-2 text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors">
                 <span>Read More</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
               </a>

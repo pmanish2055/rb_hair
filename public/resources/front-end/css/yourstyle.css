@@ -643,7 +643,7 @@ body, .page-wrapper, .bg-light, .light-blue, .bg-white {
   background-color: #ffffff !important;
 }
 body, h1, h2, h3, h4, h5, h6, p, a, span, li, button, input, textarea, select, label, div, .font-body, .font-14 {
-  font-family: 'Brandon Text', 'Helvetica Neue', Arial, sans-serif !important;
+  font-family: 'El Messiri', 'Helvetica Neue', Arial, sans-serif !important;
 }
 /* keep icon fonts intact */
 .fa, [class*=" fa-"] { font-family: FontAwesome !important; }
@@ -788,3 +788,33 @@ label { color:#1f352c; font-weight:600; margin-bottom:8px; }
   .footer2 .f2-middle { padding: 44px 0 20px; }
   .display-7 { font-size: 28px; }
 }
+
+/* Font enforcement + title/description color (user request) */
+html, body, button, input, select, textarea { font-family: 'El Messiri','Helvetica Neue',Arial,sans-serif !important; }
+main h1, main h2, main h3, main h4, main h5, main h6 { color:#145C39 !important; }
+main p, main .text-on-surface-variant, main .prose, main .prose p, main .prose li { color:#655D53 !important; }
+main [class*="bg-[#145C39]"] h1, main [class*="bg-[#145C39]"] h2, main [class*="bg-[#145C39]"] h3, main [class*="bg-[#145C39]"] p, main [class*="bg-[#145C39]"] span, main [class*="bg-[#145C39]"] a,
+main [class*="bg-[#292D29]"] h1, main [class*="bg-[#292D29]"] h2, main [class*="bg-[#292D29]"] h3, main [class*="bg-[#292D29]"] p, main [class*="bg-[#292D29]"] span, main [class*="bg-[#292D29]"] a { color:#fff !important; }
+main .bg-\[\#0f2d22\] a.bg-white, main .bg-\[\#0f2d22\] a.bg-white span { color:#0f2d22 !important; }
+#home-hero-slider .hero-copy h1,#home-hero-slider .hero-copy h2,#home-hero-slider .hero-copy h3,#home-hero-slider .hero-copy p,#home-hero-slider .hero-copy span,#home-hero-slider .hero-copy div,#home-hero-slider .hero-copy a{color:#fff !important;}
+#home-hero-slider .hero-copy p{color:rgba(255,255,255,.94) !important;}
+#home-hero-slider .hero-copy a.hero-btn-primary,#home-hero-slider .hero-copy a.hero-btn-primary span{color:#fff !important;background-color:#0F9948 !important;border-color:#0F9948 !important;}
+#home-hero-slider .hero-copy a.hero-btn-secondary:hover,#home-hero-slider .hero-copy a.hero-btn-secondary:hover span{color:#292D29 !important;background-color:#D6C5A5 !important;border-color:#D6C5A5 !important;}
+
+/* Button palette */
+main a[class~="bg-primary"], main button[class~="bg-primary"], header a[class~="bg-primary"], #stitch-mobile-nav a[class~="bg-primary"], .btn-primary {
+  background-color:#0F9948 !important; border-color:#0F9948 !important; color:#fff !important;
+}
+main a[class~="bg-primary"]:hover, main button[class~="bg-primary"]:hover, header a[class~="bg-primary"]:hover, #stitch-mobile-nav a[class~="bg-primary"]:hover, .btn-primary:hover {
+  background-color:#145C39 !important; border-color:#145C39 !important; color:#fff !important;
+}
+
+
+html, body, button, input, select, textarea { font-family: 'Poppins',sans-serif !important; }
+h1,h2,h3,h4,h5,h6,.font-headline-xl,.font-headline-lg,.font-headline-md,.font-headline-sm{font-family:'El Messiri',sans-serif !important;}
+p,li,span,a,label,small,.text-on-surface-variant,.prose,.prose p,.prose li{font-family:'Poppins',sans-serif !important;}
+h1 *,h2 *,h3 *,h4 *,h5 *,h6 *{font-family:'El Messiri',sans-serif !important;}
+
+  /* Description alignment */
+  main p, main .prose, main .prose p, main .prose li, main .text-on-surface-variant { text-align: justify; }
+  #home-hero-slider .hero-copy p, #home-hero-slider .hero-copy .hero-title, #home-hero-slider .hero-copy { text-align: center !important; }

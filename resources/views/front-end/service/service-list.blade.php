@@ -76,7 +76,7 @@
           </div>
           <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">{{ $item->title }}</h3>
           @if(!empty($item->description) || !empty($item->content))
-            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ \Illuminate\Support\Str::limit(strip_tags($item->description ?? $item->content), 120) }}</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($item->description ?? $item->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 120) }}</p>
           @endif
         </div>
         <div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between">
@@ -126,7 +126,7 @@
   </div>
 </section>
 
-<section class="w-full py-space-xl bg-[#0a291e] text-on-primary relative overflow-hidden">
+<section class="w-full py-space-xl bg-[#145C39] text-on-primary relative overflow-hidden">
   <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
   <div class="max-w-5xl mx-auto px-5 lg:px-margin relative z-10 text-center">
     <span class="inline-flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface/10 text-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider mb-space-md"><span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span>Mortdale, Sydney • 7 Days A Week</span>

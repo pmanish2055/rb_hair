@@ -10,14 +10,14 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label>Slide Title</label>
-                                    <input type="text" class="form-control" name="title" id="title" value="{{ old('title', isset($banner->title) ? $banner->title: '')}}" placeholder="Enter hero slide title" parsley-trigger="change" required>
+                                    <label>Slide Title <small class="text-muted">(optional)</small></label>
+                                    <input type="text" class="form-control" name="title" id="title" value="{{ old('title', isset($banner->title) ? $banner->title: '')}}" placeholder="Enter hero slide title (optional)" parsley-trigger="change">
                                 </div>
                                 <span class="text-danger">{{ $errors->first('title') }}</span>
 
                                 <div class="form-group">
-                                    <label for="content">Description / Content</label>
-                                    <textarea name="content" id="editor" rows="8" class="form-control" placeholder="Enter banner content..." required>{{ old('content', isset($banner->content) ? $banner->content: '')}}</textarea>
+                                    <label for="content">Description / Content <small class="text-muted">(optional)</small></label>
+                                    <textarea name="content" id="editor" rows="8" class="form-control" placeholder="Enter banner content (optional)...">{{ old('content', isset($banner->content) ? $banner->content: '')}}</textarea>
                                 </div>
                                 <span class="text-danger">{{ $errors->first('content') }}</span>
                             </div>

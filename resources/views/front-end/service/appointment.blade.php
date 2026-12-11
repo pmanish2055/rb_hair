@@ -173,8 +173,9 @@
               <textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="body_message" name="body_message" placeholder="Share any hair goals, inspiration notes, or allergies..." rows="3">{{ old('body_message') }}</textarea>
             </div>
             <div>
-              @captcha
-              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter Captcha"></div>
+              <label class="block text-[13px] font-semibold text-on-surface mb-2" for="captcha">Verification Code *</label>
+              @include('front-end.partials.captcha')
+              <div class="mt-2"><input type="text" id="captcha" name="captcha" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" placeholder="Enter the code above" autocomplete="off"></div>
               <span class="text-red-600 text-sm">{{ $errors->first('captcha') }}</span>
             </div>
           </div>
@@ -214,16 +215,16 @@
   .services-selection ul{list-style:none !important;margin:0 !important;padding:0 !important;}
   .services-selection > ul > li{margin:0 0 10px 0 !important;padding:14px 16px;background:#fff;border:1px solid #d4e7da;border-radius:12px;list-style:none !important;}
   .services-selection > ul > li:last-child{margin-bottom:0 !important;}
-  .services-selection input[type="checkbox"]{width:18px;height:18px;min-width:18px;accent-color:#005b3a;vertical-align:middle;margin:0 10px 0 0;cursor:pointer;flex-shrink:0;}
-  .services-selection label{font-weight:600;color:#0f1f17;cursor:pointer;margin:0;display:inline;vertical-align:middle;font-size:15px;line-height:1.4;}
-  .services-selection .multi-collapse{display:block !important;margin-top:12px;padding:12px 14px;border-top:1px dashed #bec9c0;background:#f4fbf7;border-radius:10px;}
-  .services-selection .multi-collapse.show{display:block !important;}
+  .services-selection input[type="checkbox"]{width:18px;height:18px;min-width:18px;accent-color:#0F9948;vertical-align:middle;margin:0 10px 0 0;cursor:pointer;flex-shrink:0;}
+  .services-selection label{font-weight:600;color:#292D29;cursor:pointer;margin:0;display:inline;vertical-align:middle;font-size:15px;line-height:1.4;}
+  .services-selection .multi-collapse{display:none;visibility:visible !important;margin-top:12px;padding:12px 14px;border-top:1px dashed #bec9c0;background:#f4fbf7;border-radius:10px;}
+  .services-selection .multi-collapse.show{display:block;visibility:visible !important;}
   .services-selection .multi-collapse ul{padding:0 !important;margin:0 !important;}
   .services-selection .multi-collapse ul li{display:flex !important;align-items:flex-start;gap:0;padding:9px 0;border-bottom:1px solid #e3efe8;list-style:none !important;margin:0 !important;}
   .services-selection .multi-collapse ul li:last-child{border-bottom:none;padding-bottom:2px;}
   .services-selection .multi-collapse label{font-weight:500;font-size:14px;color:#3f4942;line-height:1.45;display:inline;}
-  .services-selection .mainSer:checked + label{color:#005b3a;}
-  .services-selection .subSer:checked + label{color:#005b3a;font-weight:600;}
+  .services-selection .mainSer:checked + label{color:#145C39;}
+  .services-selection .subSer:checked + label{color:#145C39;font-weight:600;}
   .services-selection .service-sub-hint{display:block;font-size:12px;color:#6f7a71;margin:0 0 10px 0;font-weight:500;}
   @media (max-width:640px){.services-selection > ul > li{padding:12px;}.services-selection .multi-collapse{padding:10px;}}
 </style>

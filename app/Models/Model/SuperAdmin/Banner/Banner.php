@@ -12,7 +12,12 @@ class Banner extends Model
     {
         return [
             'slug' => [
-                'source' => 'title'
+                'source' => 'title',
+                'method' => function ($string, $separator = '-') {
+                    $slug = \Illuminate\Support\Str::slug((string) $string, $separator);
+                    return $slug !== '' ? $slug : 'hero-slide-' . time();
+                },
+                'onUpdate' => false,
             ]
         ];
     }
