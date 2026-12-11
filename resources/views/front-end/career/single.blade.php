@@ -25,6 +25,11 @@
     @endif
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <div class="lg:col-span-7 space-y-8">
+        @if(!empty($career->image))
+          <div class="rounded-2xl overflow-hidden border border-surface-container-highest shadow-sm bg-surface-container">
+            <img src="{{ asset('uploads/Career/thumbnail/'.$career->image) }}" alt="{{ $career->title }}" class="w-full h-auto max-h-[420px] object-cover" onerror="this.onerror=null;this.src='{{ asset('uploads/Career/'.$career->image) }}';">
+          </div>
+        @endif
         @if($career->content)
         <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
           <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">About the Role</h2>

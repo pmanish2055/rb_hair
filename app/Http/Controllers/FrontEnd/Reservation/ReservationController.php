@@ -159,25 +159,38 @@ class ReservationController extends Controller
             $staff->save();
         }
 
-        // Send emails to admin (correct FROM address)
-        Mail::send('emails.reservation-mail', $data, function ($message) use ($data) {
-            // Change FROM to info@rbhairlounge.com.au (matching the SMTP address)
-            $message->from('info@rbhairlounge.com.au', $data['name'])  // From the fixed email address
-                    ->to('info1@rbhairlounge.com.au')
-                    ->cc(['rbhairlounge@gmail.com'])
-                    ->subject('New Booking Info');
-        });
+        // Send notification emails (non-fatal: booking is already saved)
+        $mailWarning = false;
+        try {
+            $fromAddress = config('mail.from.address', 'info@rbhairlounge.com.au');
+            $fromName = config('mail.from.name', env('SITE_TITLE', 'RB Hair & Beauty Lounge'));
 
-        // Send booking confirmation to the user (correct FROM address)
-        Mail::send('emails.booking-mail', $data, function ($message) use ($data) {
-            // Always use a fixed "From" email like 'noreply@yourdomain.com' for consistency with your SMTP configuration
-            $message->from('info@rbhairlounge.com.au', 'Salon')  // Use fixed FROM address
-                    ->to($data['email'])  // To the user's email
-                    ->cc(['rbhairlounge@gmail.com'])
-                    ->subject('Appointment Request Sent for ' . env('SITE_TITLE', 'Salon'));
-        });
+            Mail::send('emails.reservation-mail', $data, function ($message) use ($data, $fromAddress, $fromName) {
+                $message->from($fromAddress, $fromName)
+                        ->replyTo($data['email'], $data['name'])
+                        ->to('info1@rbhairlounge.com.au')
+                        ->cc(['rbhairlounge@gmail.com'])
+                        ->subject('New Booking Info');
+            });
 
-        return Redirect::route('appointment')->with('message', 'Success! Please check your email (inbox/spam) for details.');
+            Mail::send('emails.booking-mail', $data, function ($message) use ($data, $fromAddress, $fromName) {
+                $message->from($fromAddress, $fromName)
+                        ->to($data['email'])
+                        ->subject('Appointment Request Sent for ' . env('SITE_TITLE', 'RB Hair & Beauty Lounge'));
+            });
+        } catch (\Exception $mailException) {
+            $mailWarning = true;
+            \Log::warning('Appointment saved but email notification failed: ' . $mailException->getMessage(), [
+                'reservation_id' => $reservation->id ?? null,
+                'email' => $data['email'] ?? null,
+            ]);
+        }
+
+        if ($mailWarning) {
+            return Redirect::route('appointment')->with('message', 'Your appointment request was received. We could not send the confirmation email right now, but our team will contact you to confirm.');
+        }
+
+        return Redirect::route('appointment')->with('message', 'Success! Your appointment request was received. Please check your email (inbox/spam) for details.');
     
     } catch (\Exception $e) {
         // Log the exception and display a more user-friendly error message

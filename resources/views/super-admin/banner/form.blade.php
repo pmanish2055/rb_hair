@@ -27,6 +27,54 @@
 
                 <div class="card">
                     <div class="card-header">
+                        <h5>Hero Buttons <small class="text-muted">(optional)</small></h5>
+                        <small class="text-muted d-block mt-1">Set button text and link for this slide. Leave text empty to hide a button.</small>
+                    </div>
+                    <div class="card-body">
+                        @php
+                            $bannerButtonsConfigured = isset($banner) && (!is_null($banner->button_text) || !is_null($banner->button_link) || !is_null($banner->button2_text) || !is_null($banner->button2_link));
+                            $btn1TextVal = old('button_text', $bannerButtonsConfigured ? ($banner->button_text ?? '') : (isset($banner) ? 'Book Appointment' : ''));
+                            $btn1LinkVal = old('button_link', $bannerButtonsConfigured ? ($banner->button_link ?? '') : (isset($banner) ? url('/appointment') : ''));
+                            $btn2TextVal = old('button2_text', $bannerButtonsConfigured ? ($banner->button2_text ?? '') : (isset($banner) ? 'Explore Services' : ''));
+                            $btn2LinkVal = old('button2_link', $bannerButtonsConfigured ? ($banner->button2_link ?? '') : (isset($banner) ? url('/services') : ''));
+                        @endphp
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Button 1 Text</label>
+                                    <input type="text" class="form-control" name="button_text" value="{{ $btn1TextVal }}" placeholder="e.g. Book Appointment">
+                                    <small class="text-muted">Leave empty to hide this button.</small>
+                                </div>
+                                <span class="text-danger">{{ $errors->first('button_text') }}</span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Button 1 Link</label>
+                                    <input type="text" class="form-control" name="button_link" value="{{ $btn1LinkVal }}" placeholder="e.g. /appointment or https://...">
+                                </div>
+                                <span class="text-danger">{{ $errors->first('button_link') }}</span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Button 2 Text</label>
+                                    <input type="text" class="form-control" name="button2_text" value="{{ $btn2TextVal }}" placeholder="e.g. Explore Services">
+                                    <small class="text-muted">Leave empty to hide this button.</small>
+                                </div>
+                                <span class="text-danger">{{ $errors->first('button2_text') }}</span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Button 2 Link</label>
+                                    <input type="text" class="form-control" name="button2_link" value="{{ $btn2LinkVal }}" placeholder="e.g. /services or https://...">
+                                </div>
+                                <span class="text-danger">{{ $errors->first('button2_link') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
                         <h5>Hero Media</h5>
                         <small class="text-muted d-block mt-1">Choose whether this hero slide uses an image or a video. The selected media will display on the website hero section.</small>
                     </div>

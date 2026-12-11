@@ -65,7 +65,7 @@
           </div>
 
           <!-- Content over media (centered at bottom; only backend-provided text) -->
-          <div class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-6 md:px-10 pt-24 pb-20 sm:pb-20 lg:pb-24">
+          <div class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-6 md:px-10 pt-32 sm:pt-40 lg:pt-48 pb-10 sm:pb-12 lg:pb-14">
             <div class="hero-copy mx-auto max-w-3xl text-white text-center">
               @if($heroSubtitle !== '')
                 <div class="inline-flex items-center justify-center gap-3 mb-4 sm:mb-5 hero-anim hero-anim-d1">
@@ -100,14 +100,39 @@
                 </ul>
               @endif
 
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 {{ $hasHeroText ? 'mb-2' : 'mt-2' }} hero-anim hero-anim-d4">
-                <a class="hero-btn-primary inline-flex items-center justify-center bg-[#0F9948] hover:bg-[#145C39] px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md shadow-[0_10px_24px_rgba(0,0,0,0.16)] hover:-translate-y-px w-full sm:w-auto" href="{{ route('appointment') }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
-                  Book Appointment
-                </a>
-                <a class="hero-btn-secondary inline-flex items-center justify-center border border-white/75 bg-black/10 hover:bg-white px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md backdrop-blur-[2px] w-full sm:w-auto" href="{{ route('services') }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
-                  Explore Services
-                </a>
-              </div>
+              @php
+                $btn1Text = $hero->button_text ?? null;
+                $btn1Link = $hero->button_link ?? null;
+                $btn2Text = $hero->button2_text ?? null;
+                $btn2Link = $hero->button2_link ?? null;
+                $hasButtonFields = !is_null($btn1Text) || !is_null($btn1Link) || !is_null($btn2Text) || !is_null($btn2Link);
+                if (!$hasButtonFields) {
+                    $btn1Text = 'Book Appointment';
+                    $btn1Link = route('appointment');
+                    $btn2Text = 'Explore Services';
+                    $btn2Link = route('services');
+                }
+                $btn1Text = is_string($btn1Text) ? trim($btn1Text) : '';
+                $btn1Link = is_string($btn1Link) ? trim($btn1Link) : '';
+                $btn2Text = is_string($btn2Text) ? trim($btn2Text) : '';
+                $btn2Link = is_string($btn2Link) ? trim($btn2Link) : '';
+                $showBtn1 = $btn1Text !== '';
+                $showBtn2 = $btn2Text !== '';
+              @endphp
+              @if($showBtn1 || $showBtn2)
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 {{ $hasHeroText ? 'mb-2' : 'mt-2' }} hero-anim hero-anim-d4">
+                  @if($showBtn1)
+                    <a class="hero-btn-primary inline-flex items-center justify-center bg-[#0F9948] hover:bg-[#145C39] px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md shadow-[0_10px_24px_rgba(0,0,0,0.16)] hover:-translate-y-px w-full sm:w-auto" href="{{ $btn1Link !== '' ? $btn1Link : '#' }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
+                      {{ $btn1Text }}
+                    </a>
+                  @endif
+                  @if($showBtn2)
+                    <a class="hero-btn-secondary inline-flex items-center justify-center border border-white/75 bg-black/10 hover:bg-white px-7 sm:px-8 py-3.5 sm:py-4 min-h-[48px] text-[12px] sm:text-[13px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 rounded-md backdrop-blur-[2px] w-full sm:w-auto" href="{{ $btn2Link !== '' ? $btn2Link : '#' }}" style="font-family:'Poppins',sans-serif;color:#ffffff !important;">
+                      {{ $btn2Text }}
+                    </a>
+                  @endif
+                </div>
+              @endif
             </div>
           </div>
         </div>
@@ -121,11 +146,6 @@
       <button type="button" class="hero-next absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow flex items-center justify-center transition-colors" aria-label="Next slide">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
-      <div class="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-        @foreach($heroSlides as $i => $hero)
-          <button type="button" class="hero-dot h-2.5 rounded-full transition-all {{ $i === 0 ? 'bg-white w-7' : 'bg-white/40 w-2.5 hover:bg-white/70' }}" data-hero-dot="{{ $i }}" aria-label="Go to slide {{ $i + 1 }}"></button>
-        @endforeach
-      </div>
     @endif
   </div>
 </section>
@@ -234,18 +254,20 @@
           $pPopular = (($product->popular_product ?? 'no') === 'yes');
         @endphp
         <article class="product-item group relative flex flex-col">
-          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-[#FBF8F1] rounded-xl border border-surface-container-highest/70 p-4 sm:p-5">
             @if($pDiscount > 0 || $pPopular)
-              <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+              <div class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
                 @if($pDiscount > 0)
-                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $pDiscount }}% Off</span>
+                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">{{ $pDiscount }}% Off</span>
                 @endif
                 @if($pPopular)
-                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">Bestseller</span>
                 @endif
               </div>
             @endif
-            <img alt="{{ $product->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $pImg }}">
+            <div class="w-full h-full flex items-center justify-center overflow-hidden rounded-lg">
+              <img alt="{{ $product->title }}" loading="lazy" class="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" src="{{ $pImg }}">
+            </div>
           </a>
           <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
             <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">

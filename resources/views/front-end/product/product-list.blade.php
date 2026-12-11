@@ -6,16 +6,11 @@
   $total = $products instanceof \Illuminate\Pagination\LengthAwarePaginator ? $products->total() : $productItems->count();
 @endphp
 <div class="flex flex-col w-full">
-  <!-- Editorial Header & Filter -->
-  <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
+  <!-- Page Header -->
+  <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Home Hair Care</span>
-      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">
-        Salon Hair Care Products
-      </h1>
-      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl mb-10">
-        Genuine shampoos, masks, and serums chosen by our Mortdale stylists to keep your colour bright and your hair smooth at home.
-      </p>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">Products</h1>
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <a href="{{ route('productList') }}" class="px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold {{ request()->routeIs('productList') ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-lowest text-on-surface-variant hover:text-primary border border-surface-container-highest' }} transition-colors">All Products</a>
@@ -47,18 +42,20 @@
           $pImg = $product->image ? asset('uploads/Product/thumbnail/'.$product->image) : asset('resources/front-end/images/no-image.jpg');
         @endphp
         <article class="product-item group relative flex flex-col">
-          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-[#FBF8F1] rounded-xl border border-surface-container-highest/70 p-4 sm:p-5">
             @if($pDiscount > 0 || $pPopular)
-              <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+              <div class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
                 @if($pDiscount > 0)
-                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $pDiscount }}% Off</span>
+                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">{{ $pDiscount }}% Off</span>
                 @endif
                 @if($pPopular)
-                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">Bestseller</span>
                 @endif
               </div>
             @endif
-            <img alt="{{ $product->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $pImg }}">
+            <div class="w-full h-full flex items-center justify-center overflow-hidden rounded-lg">
+              <img alt="{{ $product->title }}" loading="lazy" class="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" src="{{ $pImg }}">
+            </div>
           </a>
           <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
             <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">

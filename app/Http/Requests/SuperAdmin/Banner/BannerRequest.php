@@ -30,6 +30,10 @@ class BannerRequest extends FormRequest
         $rules = [
             'title' => 'nullable|string|max:255',
             'content' => 'nullable|string',
+            'button_text' => 'nullable|string|max:100',
+            'button_link' => 'nullable|string|max:500',
+            'button2_text' => 'nullable|string|max:100',
+            'button2_link' => 'nullable|string|max:500',
             'media_type' => 'required|in:image,video',
             'display_location' => 'required|in:home_slider,page_banner',
             'status' => 'required',

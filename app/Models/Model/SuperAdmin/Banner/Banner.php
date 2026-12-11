@@ -21,7 +21,7 @@ class Banner extends Model
             ]
         ];
     }
-    protected $fillable=['title','content','image','media_type','video','display_location','status','order'];
+    protected $fillable=['title','content','button_text','button_link','button2_text','button2_link','image','media_type','video','display_location','status','order'];
 
     public static function mediaTypeOptions()
     {

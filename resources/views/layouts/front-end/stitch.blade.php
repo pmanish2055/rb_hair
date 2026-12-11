@@ -384,7 +384,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   </div>
   <div class="max-w-7xl mx-auto px-5 lg:px-margin mt-space-lg pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm text-surface/60 font-label-sm text-label-sm uppercase border-t border-surface/10">
     <span>© {{ date('Y') }} RB Hair &amp; Beauty Lounge. All rights reserved.</span>
-    <span>Mortdale, Sydney</span>
+    <span>Developed by <a href="https://maptechnepal.com" target="_blank" rel="noopener noreferrer" class="text-surface/80 hover:text-secondary-fixed transition-colors">Mapttech</a></span>
   </div>
 </footer>
 <script>

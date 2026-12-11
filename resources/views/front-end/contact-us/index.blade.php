@@ -8,11 +8,10 @@
   $hours = $siteSettings->open_hours ?? 'Monday – Sunday, 9:30 AM – 6:30 PM';
 @endphp
 <div class="flex flex-col w-full">
-  <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
+  <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Visit Our Salon</span>
-      <h1 class="font-headline-xl text-[44px] lg:text-[52px] leading-[1.12] text-primary font-semibold mb-3">Contact &amp; Location</h1>
-      <p class="text-[18px] text-on-surface-variant">{{ $address }} @if($hours) • {{ $hours }} @endif</p>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold" style="font-family:'El Messiri',sans-serif;">Contact Us</h1>
     </div>
   </section>
 

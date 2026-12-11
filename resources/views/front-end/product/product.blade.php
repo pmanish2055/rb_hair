@@ -27,35 +27,35 @@
   </section>
 
   <!-- Product detail -->
-  <section class="max-w-7xl mx-auto px-6 md:px-10 py-14 lg:py-20">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+  <section class="max-w-7xl mx-auto px-6 md:px-10 py-10 lg:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       <!-- Image -->
-      <div class="lg:col-span-6">
-        <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm overflow-hidden">
-          <div class="aspect-[4/4] bg-surface-container overflow-hidden">
-            <img class="w-full h-full object-cover" src="{{ $img }}" alt="{{ $product->title }}">
+      <div class="lg:col-span-5">
+        <div class="bg-[#FBF8F1] rounded-2xl border border-surface-container-highest shadow-sm overflow-hidden p-5 sm:p-8">
+          <div class="aspect-[4/5] max-h-[480px] mx-auto flex items-center justify-center overflow-hidden">
+            <img class="max-w-full max-h-full w-auto h-auto object-contain" src="{{ $img }}" alt="{{ $product->title }}">
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-4 mt-5">
-          <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest flex items-start gap-3">
-            <span class="material-symbols-outlined text-primary text-[22px]">verified</span>
-            <div><p class="text-[13px] font-semibold text-primary">Genuine Stock</p><p class="text-[12px] text-on-surface-variant mt-0.5">Salon-approved</p></div>
+        <div class="grid grid-cols-3 gap-3 mt-4">
+          <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">verified</span>
+            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Genuine Stock</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Salon-approved</p></div>
           </div>
-          <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest flex items-start gap-3">
-            <span class="material-symbols-outlined text-primary text-[22px]">storefront</span>
-            <div><p class="text-[13px] font-semibold text-primary">Salon Pickup</p><p class="text-[12px] text-on-surface-variant mt-0.5">Mortdale lounge</p></div>
+          <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">storefront</span>
+            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Salon Pickup</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Mortdale</p></div>
           </div>
-          <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest flex items-start gap-3">
-            <span class="material-symbols-outlined text-primary text-[22px]">support_agent</span>
-            <div><p class="text-[13px] font-semibold text-primary">Stylist Advice</p><p class="text-[12px] text-on-surface-variant mt-0.5">Tailored for you</p></div>
+          <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">support_agent</span>
+            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Stylist Advice</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Personalised</p></div>
           </div>
         </div>
       </div>
 
       <!-- Details -->
-      <div class="lg:col-span-6">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">RB Hair &amp; Beauty Lounge</span>
-        <h1 class="font-headline-xl text-[40px] lg:text-[48px] leading-[1.12] text-primary font-semibold mb-4">{{ $product->title }}</h1>
+      <div class="lg:col-span-7">
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
+        <h1 class="font-headline-xl text-[34px] sm:text-[40px] lg:text-[46px] leading-[1.12] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $product->title }}</h1>
 
         @if(count($cats))
           <div class="flex flex-wrap gap-2 mb-6">
@@ -136,18 +136,20 @@
             $rpImg = $rp->image ? asset('uploads/Product/thumbnail/'.$rp->image) : asset('resources/front-end/images/no-image.jpg');
           @endphp
           <article class="product-item group relative flex flex-col">
-            <a href="{{ route('product', $rp->slug ?? '#') }}" class="relative block aspect-square overflow-hidden bg-surface-container">
+            <a href="{{ route('product', $rp->slug ?? '#') }}" class="relative block aspect-square overflow-hidden bg-[#FBF8F1] rounded-xl border border-surface-container-highest/70 p-4 sm:p-5">
               @if($rpDiscount > 0 || $rpPopular)
-                <div class="absolute left-0 top-0 z-10 flex flex-wrap items-center gap-1.5">
+                <div class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
                   @if($rpDiscount > 0)
-                    <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">{{ $rpDiscount }}% Off</span>
+                    <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">{{ $rpDiscount }}% Off</span>
                   @endif
                   @if($rpPopular)
-                    <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none">Bestseller</span>
+                    <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">Bestseller</span>
                   @endif
                 </div>
               @endif
-              <img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" src="{{ $rpImg }}" alt="{{ $rp->title ?? 'Related Product' }}" loading="lazy">
+              <div class="w-full h-full flex items-center justify-center overflow-hidden rounded-lg">
+                <img class="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" src="{{ $rpImg }}" alt="{{ $rp->title ?? 'Related Product' }}" loading="lazy">
+              </div>
             </a>
             <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
               <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">

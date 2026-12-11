@@ -6,20 +6,14 @@
   $hours = $site_data->open_hours ?? 'Monday – Sunday: 9:30 AM – 6:30 PM';
 @endphp
 <div class="flex flex-col w-full">
-  <!-- 50/50 Editorial Header -->
-  <section class="w-full bg-surface-container-low border-b border-surface-container-highest">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
-      <div class="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px] overflow-hidden bg-surface-container">
-        <img alt="RB Hair &amp; Beauty Lounge Salon" class="w-full h-full object-cover" src="{{ asset('uploads/Banner/slide-1_1554633321.jpg') }}">
-      </div>
-      <div class="lg:col-span-7 flex flex-col justify-center px-6 md:px-12 py-12 lg:py-16">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Online Booking • Mortdale</span>
-        <h1 class="font-headline-xl text-[42px] lg:text-[52px] leading-[1.12] text-primary font-semibold mb-4">Book Your Appointment</h1>
-        <p class="text-[17px] leading-[1.65] text-on-surface-variant max-w-xl mb-6">Choose your service, preferred stylist, and time below. No upfront payment is needed—simply pay when you visit the salon.</p>
-        <div class="flex flex-wrap gap-6 text-[14px] text-on-surface-variant font-medium">
-          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">schedule</span><span>{{ $hours }}</span></div>
-          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">call</span><a class="text-primary font-semibold hover:underline" href="{{ $phoneHref }}">{{ $phone }}</a></div>
-        </div>
+  <!-- Page Header -->
+  <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
+    <div class="max-w-7xl mx-auto px-6 md:px-10">
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">Book Appointment</h1>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-on-surface-variant" style="font-family:'Poppins',sans-serif;">
+        <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">schedule</span>{{ $hours }}</span>
+        @if($phone)<a class="inline-flex items-center gap-2 text-primary font-semibold hover:underline" href="{{ $phoneHref }}"><span class="material-symbols-outlined text-[18px]">call</span>{{ $phone }}</a>@endif
       </div>
     </div>
   </section>
@@ -108,7 +102,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <div class="md:col-span-5">
                 <label class="block text-[13px] font-semibold text-on-surface mb-2" for="d_today">Preferred Date <span class="text-red-500">*</span></label>
-                <input id="d_today" type="date" min="{{ date('Y-m-d') }}" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" name="booking_date" onchange="getTime(this.value); document.getElementById('sumDate').textContent=this.value||'—';" value="{{ old('booking_date') }}">
+                <input id="d_today" type="date" min="{{ date('Y-m-d') }}" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none cursor-pointer" name="booking_date" onclick="try{this.showPicker()}catch(e){}" onfocus="try{this.showPicker()}catch(e){}" onchange="getTime(this.value); document.getElementById('sumDate').textContent=this.value||'—';" value="{{ old('booking_date') }}">
                 <span class="text-red-600 text-sm block mt-1" data-field="booking_date">{{ $errors->first('booking_date') }}</span>
               </div>
               <div class="md:col-span-7">

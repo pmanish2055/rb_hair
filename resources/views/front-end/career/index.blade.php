@@ -33,7 +33,7 @@
       </div>
       <div class="lg:col-span-6">
         <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
-          <img alt="RB Hair &amp; Beauty Lounge team" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg') }}">
+          <img alt="RB Hair &amp; Beauty Lounge team" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg') }}" onerror="this.onerror=null;this.src='{{ asset('uploads/Gallery/IMG_5036_1691726369.jpeg') }}';">
         </div>
       </div>
     </div>
@@ -50,19 +50,27 @@
         @forelse($careerItems as $career)
           @php
             $catTitle = optional(\App\Helpers\TreeHelper::getCareerCategory($career->category_id))->title ?: 'Open Role';
+            $careerImg = !empty($career->image) ? asset('uploads/Career/thumbnail/'.$career->image) : null;
           @endphp
-          <article class="bg-surface-container-lowest p-8 rounded-xl border border-surface-container-highest shadow-sm flex flex-col justify-between">
-            <div>
-              <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ $catTitle }}</span>
-              <h3 class="font-headline-md text-[26px] text-primary font-semibold mb-3">{{ $career->title }}</h3>
-              <p class="text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($career->content ?? $career->job_requirements ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 180) }}</p>
-              @if($career->deadline)
-                <p class="text-[13px] text-on-surface-variant mb-4">Apply by {{ date('d M Y', strtotime($career->deadline)) }}</p>
-              @endif
-            </div>
-            <div class="flex items-center gap-4">
-              <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('career-single', $career->slug) }}">View &amp; Apply</a>
-              <a class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors" href="#apply-section">Quick Apply</a>
+          <article class="bg-surface-container-lowest rounded-xl border border-surface-container-highest shadow-sm overflow-hidden flex flex-col">
+            @if($careerImg)
+              <a href="{{ route('career-single', $career->slug) }}" class="block aspect-[16/9] overflow-hidden bg-surface-container">
+                <img src="{{ $careerImg }}" alt="{{ $career->title }}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('uploads/Career/'.$career->image) }}';">
+              </a>
+            @endif
+            <div class="p-8 flex flex-col justify-between flex-1">
+              <div>
+                <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ $catTitle }}</span>
+                <h3 class="font-headline-md text-[26px] text-primary font-semibold mb-3">{{ $career->title }}</h3>
+                <p class="text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($career->content ?? $career->job_requirements ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 180) }}</p>
+                @if($career->deadline)
+                  <p class="text-[13px] text-on-surface-variant mb-4">Apply by {{ date('d M Y', strtotime($career->deadline)) }}</p>
+                @endif
+              </div>
+              <div class="flex items-center gap-4">
+                <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('career-single', $career->slug) }}">View &amp; Apply</a>
+                <a class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors" href="#apply-section">Quick Apply</a>
+              </div>
             </div>
           </article>
         @empty
