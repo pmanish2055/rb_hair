@@ -8,9 +8,7 @@
 @endphp
 
 <!-- 4a. Videos -->
-<section class="w-full py-12 lg:py-16 relative overflow-hidden" style="background:linear-gradient(180deg,#F7F4EC 0%,#FBF8F1 100%);">
-  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(214,197,165,0.35) 0%, rgba(214,197,165,0) 70%);"></div>
-  <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(20,92,57,0.10) 0%, rgba(20,92,57,0) 70%);"></div>
+<section class="w-full py-12 lg:py-16 relative overflow-hidden" style="background:#F2EEE3;">
 
   <div class="relative max-w-7xl mx-auto px-6 md:px-10">
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8 lg:mb-10">
@@ -25,26 +23,26 @@
 
       <div class="flex items-center gap-3 shrink-0">
         @if(!empty($site_data->instagram))
-          <a href="{{ $site_data->instagram }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+          <a href="{{ $site_data->instagram }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
             {!! $socialIcons['instagram'] !!} <span class="hidden sm:inline">Instagram</span>
           </a>
         @endif
         @if(!empty($site_data->facebook))
-          <a href="{{ $site_data->facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+          <a href="{{ $site_data->facebook }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
             {!! $socialIcons['facebook'] !!} <span class="hidden sm:inline">Facebook</span>
           </a>
         @endif
         @if(!empty($site_data->youtube))
-          <a href="{{ $site_data->youtube }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+          <a href="{{ $site_data->youtube }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
             {!! $socialIcons['youtube'] !!} <span class="hidden sm:inline">YouTube</span>
           </a>
         @endif
 
         <div class="hidden md:flex items-center gap-2 ml-1">
-          <button type="button" id="rb-video-prev" aria-label="Scroll videos left" class="w-12 h-12 rounded-full border border-[#145C39]/30 bg-white text-[#145C39] flex items-center justify-center shadow-sm transition-all hover:bg-[#145C39] hover:text-white disabled:opacity-40">
+          <button type="button" id="rb-video-prev" aria-label="Scroll videos left" class="neu-btn w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-40" style="color:#145C39 !important;">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
           </button>
-          <button type="button" id="rb-video-next" aria-label="Scroll videos right" class="w-12 h-12 rounded-full border border-[#145C39]/30 bg-white text-[#145C39] flex items-center justify-center shadow-sm transition-all hover:bg-[#145C39] hover:text-white disabled:opacity-40">
+          <button type="button" id="rb-video-next" aria-label="Scroll videos right" class="neu-btn w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-40" style="color:#145C39 !important;">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_forward</span>
           </button>
         </div>
@@ -52,7 +50,7 @@
     </div>
 
     <div class="relative">
-      <div id="rb-video-scroller" class="rb-video-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-4 px-1 -mx-1 cursor-grab select-none">
+      <div id="rb-video-scroller" class="rb-video-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory pb-8 pt-6 px-3 -mx-3 cursor-grab select-none">
         @foreach($videos as $videoItem)
           @php
             $vThumb = $videoItem->thumbnailUrl();
@@ -65,7 +63,7 @@
           @endphp
           <button
             type="button"
-            class="rb-video-card group relative shrink-0 snap-start w-[212px] sm:w-[228px] lg:w-[242px] text-left rounded-[18px] bg-white border border-[#EAE2D2] shadow-[0_10px_30px_rgba(20,92,57,0.08)] transition-all duration-300 hover:shadow-[0_20px_42px_rgba(20,92,57,0.16)] hover:-translate-y-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
+            class="rb-video-card neu-card group relative shrink-0 snap-start w-[212px] sm:w-[228px] lg:w-[242px] text-left rounded-[24px] focus:outline-none"
             data-rb-video-card
             data-title="{{ $videoItem->title }}"
             data-platform="{{ $videoItem->platform_label }}"
@@ -76,36 +74,39 @@
             data-vertical="{{ $vVertical }}"
             aria-label="Play video: {{ $videoItem->title }}"
           >
-            <span class="relative block aspect-[1/1] overflow-hidden rounded-t-[18px] bg-[#EEF3EE]">
-              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" style="background:linear-gradient(160deg,#EAF2EA 0%,#F7F4EC 100%);">
-                <span class="material-symbols-outlined" style="font-size:52px;color:rgba(20,92,57,0.25);font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
-                <span class="text-[10px] uppercase tracking-[0.18em] font-semibold" style="color:rgba(20,92,57,0.5);">{{ $videoItem->platform_label }}</span>
-              </span>
+            <span class="block p-3 pb-0">
+              <span class="relative block aspect-[1/1] overflow-hidden rounded-[16px]" style="background:#E9E3D3;">
+                <span class="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" style="background:linear-gradient(160deg,#E9EAE0 0%,#F2EEE3 100%);">
+                  <span class="material-symbols-outlined" style="font-size:52px;color:rgba(20,92,57,0.25);font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                  <span class="text-[10px] uppercase tracking-[0.18em] font-semibold" style="color:rgba(20,92,57,0.5);">{{ $videoItem->platform_label }}</span>
+                </span>
 
-              @if($vThumb)
-                <img
-                  src="{{ $vThumb }}"
-                  alt="{{ $videoItem->title }}"
-                  loading="lazy"
-                  draggable="false"
-                  class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                  onerror="this.onerror=null;{{ $vThumbFallback ? "this.src='" . $vThumbFallback . "';" : "this.remove();" }}"
-                >
-              @endif
+                @if($vThumb)
+                  <img
+                    src="{{ $vThumb }}"
+                    alt="{{ $videoItem->title }}"
+                    loading="lazy"
+                    draggable="false"
+                    class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    onerror="this.onerror=null;{{ $vThumbFallback ? "this.src='" . $vThumbFallback . "';" : "this.remove();" }}"
+                  >
+                @endif
 
-              <span class="absolute inset-0 bg-[#145C39]/0 transition-colors duration-300 group-hover:bg-[#145C39]/10"></span>
+                <span class="absolute inset-0 bg-[#145C39]/0 transition-colors duration-300 group-hover:bg-[#145C39]/10"></span>
+                <span class="neu-well absolute inset-0 rounded-[16px] pointer-events-none z-[5]" aria-hidden="true"></span>
 
-              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold shadow-sm" style="color:#145C39 !important;">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#0F9948]"></span>
-                {{ $videoItem->platform_label }}
-              </span>
+                <span class="neu-badge absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold" style="color:#145C39 !important;">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#0F9948]"></span>
+                  {{ $videoItem->platform_label }}
+                </span>
 
-              <span class="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#145C39]" style="color:#145C39 !important;">
-                <span class="material-symbols-outlined text-[22px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
+                <span class="neu-play absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
+                </span>
               </span>
             </span>
 
-            <span class="block px-4 pt-3.5 pb-4">
+            <span class="block px-5 pt-4 pb-5">
               <span class="block text-[10px] uppercase tracking-[0.16em] font-bold mb-1" style="color:#0F9948 !important;">{{ $videoItem->platform_label }}</span>
               <span class="block text-[15px] font-semibold leading-snug line-clamp-2 min-h-[42px]" style="color:#292D29 !important;">{{ $videoItem->title }}</span>
               @if($videoItem->description)
@@ -113,24 +114,25 @@
               @else
                 <span class="block min-h-[38px] mt-1" aria-hidden="true"></span>
               @endif
-              <span class="flex items-center justify-between mt-2.5 pt-3" style="border-top:1px solid #F1EBDF;">
+              <span class="neu-groove block mt-3.5 mb-3" aria-hidden="true"></span>
+              <span class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold" style="color:#145C39 !important;">
                   {{ $vWatchLabel }}
                   <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </span>
-                <span class="material-symbols-outlined text-[20px]" style="color:#D6C5A5 !important;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                <span class="material-symbols-outlined text-[20px]" style="color:#B7A67F !important;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
               </span>
             </span>
           </button>
         @endforeach
       </div>
 
-      <div class="hidden md:block absolute inset-y-0 left-0 w-10 pointer-events-none" style="background:linear-gradient(90deg,#F7F4EC 0%,rgba(247,244,236,0) 100%);"></div>
-      <div class="hidden md:block absolute inset-y-0 right-0 w-10 pointer-events-none" style="background:linear-gradient(-90deg,#FBF8F1 0%,rgba(251,248,241,0) 100%);"></div>
+      <div class="hidden md:block absolute inset-y-0 left-0 w-10 pointer-events-none" style="background:linear-gradient(90deg,#F2EEE3 0%,rgba(242,238,227,0) 100%);"></div>
+      <div class="hidden md:block absolute inset-y-0 right-0 w-10 pointer-events-none" style="background:linear-gradient(-90deg,#F2EEE3 0%,rgba(242,238,227,0) 100%);"></div>
     </div>
 
     <div class="flex items-center gap-4 mt-1">
-      <div class="flex-1 h-1.5 rounded-full bg-[#145C39]/10 overflow-hidden">
+      <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#E7E0CC;box-shadow:inset 2px 2px 4px rgba(173,164,146,0.45), inset -2px -2px 4px rgba(255,255,255,0.75);">
         <div id="rb-video-progress" class="h-full rounded-full bg-[#0F9948] transition-all duration-200" style="width:18%;"></div>
       </div>
       <span class="text-[11px] uppercase tracking-[0.14em] font-semibold text-on-surface-variant hidden sm:inline">Swipe or use arrows</span>
@@ -170,6 +172,17 @@
 
 <style>
   .rb-video-scroller{ scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; }
+  .rb-video-card.neu-card{ background:#F2EEE3; box-shadow:7px 7px 15px rgba(173,164,146,0.45), -7px -7px 15px rgba(255,255,255,0.85); transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1); }
+  .rb-video-card.neu-card:hover{ transform:translateY(-3px); box-shadow:10px 12px 24px rgba(173,164,146,0.5), -7px -7px 15px rgba(255,255,255,0.9); }
+  .rb-video-card:focus-visible{ outline:2px solid #0F9948; outline-offset:4px; }
+  .neu-well{ box-shadow:inset 3px 3px 8px rgba(41,45,41,0.20), inset -3px -3px 8px rgba(255,255,255,0.55); }
+  .neu-badge{ background:rgba(242,238,227,0.96); box-shadow:inset 2px 2px 4px rgba(173,164,146,0.45), inset -2px -2px 4px rgba(255,255,255,0.75); }
+  .neu-play{ background:#F2EEE3; color:#145C39; box-shadow:4px 4px 9px rgba(173,164,146,0.55), -4px -4px 9px rgba(255,255,255,0.9); transition:box-shadow .3s ease, transform .3s ease, color .3s ease; }
+  .rb-video-card:hover .neu-play{ box-shadow:inset 3px 3px 7px rgba(173,164,146,0.55), inset -3px -3px 7px rgba(255,255,255,0.85); color:#0F9948; transform:scale(0.96); }
+  .neu-btn{ background:#F2EEE3; box-shadow:4px 4px 9px rgba(173,164,146,0.55), -4px -4px 9px rgba(255,255,255,0.9); transition:box-shadow .3s ease, background-color .3s ease, color .3s ease; }
+  .neu-btn:hover{ box-shadow:inset 3px 3px 7px rgba(173,164,146,0.55), inset -3px -3px 7px rgba(255,255,255,0.85); }
+  .neu-groove{ height:1px; background:rgba(173,164,146,0.38); box-shadow:0 1px 0 rgba(255,255,255,0.75); }
+  @media (prefers-reduced-motion: reduce){ .rb-video-card.neu-card, .neu-play, .neu-btn{ transition:none; } .rb-video-card.neu-card:hover{ transform:none; } }
   .rb-video-scroller::-webkit-scrollbar{ display:none; width:0; height:0; }
   .rb-video-scroller.rb-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; }
 </style>
