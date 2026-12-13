@@ -168,14 +168,17 @@
       </a>
     </div>
     <div class="lg:col-span-6">
-      <div class="aspect-[4/5] overflow-hidden rounded-xl bg-surface-container shadow-md">
+      <div class="aspect-square overflow-hidden rounded-xl bg-surface-container shadow-md">
         @php
-          $welcomeThumb = $welcome && $welcome->image ? 'uploads/Page/thumbnail/'.$welcome->image : null;
-          if (!$welcomeThumb || !file_exists(public_path($welcomeThumb))) {
-              $welcomeThumb = 'uploads/Gallery/thumbnail/52594339_529558790902576_820812574328094720_o_1554794203.jpg';
+          $welcomeThumb = 'uploads/Page/welcome-story.jpg';
+          if (!file_exists(public_path($welcomeThumb))) {
+              $welcomeThumb = $welcome && $welcome->image ? 'uploads/Page/thumbnail/'.$welcome->image : null;
+              if (!$welcomeThumb || !file_exists(public_path($welcomeThumb))) {
+                  $welcomeThumb = 'uploads/Gallery/thumbnail/52594339_529558790902576_820812574328094720_o_1554794203.jpg';
+              }
           }
         @endphp
-        <img alt="Luminous glossy hair portrait" class="w-full h-full object-cover" src="{{ asset($welcomeThumb) }}">
+        <img alt="RB Hair & Beauty Lounge stylist at work" class="w-full h-full object-cover" src="{{ asset($welcomeThumb) }}">
       </div>
     </div>
   </div>
