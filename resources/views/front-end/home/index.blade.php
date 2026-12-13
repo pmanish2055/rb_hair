@@ -382,32 +382,151 @@
 @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'before_gallery'])
 
 <!-- 4b. Gallery Preview -->
-<section class="w-full py-14 lg:py-16 bg-surface-container-lowest border-y border-surface-container-high/40">
+<section class="w-full py-16 lg:py-20 bg-surface-container-lowest border-y border-surface-container-high/40">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 lg:mb-12">
       <div>
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Inside Our Lounge</span>
         <h2 class="font-headline-lg text-[34px] lg:text-[40px] leading-[1.18] text-primary font-semibold">A Glimpse of Our Work</h2>
       </div>
       <a class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto" href="{{ url('albums') }}">View Full Gallery</a>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-      @forelse(($galleryImages ?? collect())->take(4) as $g)
-        @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); @endphp
-        <a href="{{ url('albums') }}" class="group relative overflow-hidden rounded-lg bg-surface-container border border-surface-container-highest shadow-sm block">
-          <div class="aspect-[4/4.8] sm:aspect-[4/5] max-h-[320px] overflow-hidden">
-            <img src="{{ $gImg }}" alt="{{ $g->title ?? 'RB Hair & Beauty Lounge' }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $gFull }}';">
-          </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity"></div>
-          <div class="absolute left-3 bottom-3 right-3">
-            <span class="inline-flex items-center gap-1.5 text-white text-[11px] uppercase tracking-[0.1em] font-semibold transition-opacity">View <span class="material-symbols-outlined text-[15px]">arrow_forward</span></span>
-          </div>
-        </a>
+
+    @php
+      $galleryItems = ($galleryImages ?? collect())->take(6)->values();
+      $galleryCount = $galleryItems->count();
+      $gallerySpans = [
+        'col-span-2 row-span-2',
+        '',
+        '',
+        'col-span-2 lg:col-span-1',
+        'lg:row-span-2',
+        'col-span-2 sm:col-span-3 lg:col-span-3',
+      ];
+      if ($galleryCount === 4) {
+        $gallerySpans[3] = 'col-span-2 lg:col-span-2';
+        $gallerySpans[4] = '';
+        $gallerySpans[5] = '';
+      } elseif ($galleryCount === 5) {
+        $gallerySpans[3] = 'col-span-2 lg:col-span-2';
+        $gallerySpans[4] = 'col-span-2 lg:col-span-4';
+        $gallerySpans[5] = '';
+      } elseif ($galleryCount < 4) {
+        $gallerySpans = ['', '', '', '', '', ''];
+      }
+    @endphp
+
+    <div class="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-[148px] sm:auto-rows-[168px] lg:auto-rows-[182px] gap-3 md:gap-4">
+      @forelse($galleryItems as $idx => $g)
+        @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); $gTitle = $g->title ?? 'RB Hair & Beauty Lounge'; @endphp
+        <button
+          type="button"
+          class="rb-home-gallery-item group relative block overflow-hidden rounded-2xl bg-surface-container text-left {{ $gallerySpans[$idx] ?? '' }}"
+          data-home-gallery-item
+          data-full="{{ $gFull }}"
+          data-title="{{ $gTitle }}"
+          aria-label="View photo: {{ $gTitle }}"
+        >
+          <img src="{{ $gImg }}" alt="{{ $gTitle }}" loading="lazy" draggable="false" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $gFull }}';">
+        </button>
       @empty
-        <div class="col-span-2 sm:col-span-3 lg:col-span-4 text-on-surface-variant">Gallery images will appear here soon.</div>
+        <div class="col-span-2 sm:col-span-3 lg:col-span-4 text-on-surface-variant py-6">Gallery images will appear here soon.</div>
       @endforelse
     </div>
   </div>
+
+  <!-- Home gallery lightbox -->
+  <style>
+    #home-gallery-lightbox{ opacity:0; transition:opacity .3s ease; }
+    #home-gallery-lightbox.lb-open{ opacity:1; }
+    #home-gallery-lightbox-img{ transform:scale(.97); transition:transform .35s cubic-bezier(.22,1,.36,1); }
+    #home-gallery-lightbox.lb-open #home-gallery-lightbox-img{ transform:scale(1); }
+    .rb-home-gallery-item:focus-visible{ outline:2px solid #0F9948; outline-offset:3px; }
+    @media (prefers-reduced-motion: reduce){ #home-gallery-lightbox, #home-gallery-lightbox-img{ transition:none; } }
+  </style>
+  <div id="home-gallery-lightbox" class="fixed inset-0 z-[100] hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Gallery image viewer">
+    <div class="absolute inset-0" id="home-gallery-lightbox-backdrop" style="background:rgba(20,26,22,0.94);"></div>
+    <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 sm:p-6">
+      <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 pointer-events-none">
+        <span id="home-gallery-lightbox-counter" class="text-white/85 text-[13px] font-medium tracking-wide pointer-events-auto" style="font-family:'Poppins',sans-serif;"></span>
+      </div>
+      <button type="button" id="home-gallery-lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center backdrop-blur-sm transition-colors" aria-label="Previous image">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <figure class="max-w-6xl w-full flex flex-col items-center px-2 sm:px-12">
+        <div class="relative inline-block max-w-full">
+          <button type="button" id="home-gallery-lightbox-close" class="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white hover:bg-[#F7F4EC] shadow-lg transition-colors" style="color:#292D29 !important;" aria-label="Close gallery">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <img id="home-gallery-lightbox-img" src="" alt="" class="max-h-[76vh] w-auto max-w-full object-contain rounded-lg shadow-2xl bg-black/20">
+        </div>
+        <figcaption class="mt-4 text-center">
+          <p id="home-gallery-lightbox-title" class="text-white text-[15px] font-medium" style="font-family:'Poppins',sans-serif;"></p>
+        </figcaption>
+      </figure>
+      <button type="button" id="home-gallery-lightbox-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center backdrop-blur-sm transition-colors" aria-label="Next image">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var lb = document.getElementById('home-gallery-lightbox');
+    var lbImg = document.getElementById('home-gallery-lightbox-img');
+    var counter = document.getElementById('home-gallery-lightbox-counter');
+    var titleEl = document.getElementById('home-gallery-lightbox-title');
+    var closeBtn = document.getElementById('home-gallery-lightbox-close');
+    var prevBtn = document.getElementById('home-gallery-lightbox-prev');
+    var nextBtn = document.getElementById('home-gallery-lightbox-next');
+    var backdrop = document.getElementById('home-gallery-lightbox-backdrop');
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-home-gallery-item]'));
+    if (!lb || !lbImg || !items.length) return;
+    var index = 0;
+
+    function openAt(i) {
+      index = (i + items.length) % items.length;
+      var it = items[index];
+      lbImg.src = it.getAttribute('data-full') || '';
+      lbImg.alt = it.getAttribute('data-title') || '';
+      if (titleEl) titleEl.textContent = it.getAttribute('data-title') || '';
+      if (counter) counter.textContent = (index + 1) + ' / ' + items.length;
+      lb.classList.remove('hidden');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(function () { lb.classList.add('lb-open'); });
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+
+    function close() {
+      lb.classList.remove('lb-open');
+      lb.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      setTimeout(function () {
+        if (!lb.classList.contains('lb-open')) {
+          lb.classList.add('hidden');
+          lbImg.src = '';
+        }
+      }, 300);
+    }
+
+    function move(step) { openAt(index + step); }
+
+    items.forEach(function (it, i) {
+      it.addEventListener('click', function () { openAt(i); });
+    });
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (backdrop) backdrop.addEventListener('click', close);
+    if (prevBtn) prevBtn.addEventListener('click', function () { move(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { move(1); });
+    document.addEventListener('keydown', function (e) {
+      if (lb.classList.contains('hidden')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') move(-1);
+      if (e.key === 'ArrowRight') move(1);
+    });
+  })();
+  </script>
 </section>
 
 <!-- 5. Client Voices -->
