@@ -32,11 +32,13 @@
         <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded shadow-sm" href="#open-roles">View Open Roles</a>
       </div>
       <div class="lg:col-span-6">
-        <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
+        <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
           @php
             $teamImgSrc = null;
             $teamImgFallback = null;
-            if (file_exists(public_path('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg'))) {
+            if (file_exists(public_path('uploads/Career/career-team.jpg'))) {
+                $teamImgSrc = asset('uploads/Career/career-team.jpg');
+            } elseif (file_exists(public_path('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg'))) {
                 $teamImgSrc = asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg');
                 $teamImgFallback = asset('uploads/Gallery/IMG_5036_1691726369.jpeg');
             } elseif (!empty($career_bg->bgimage) && file_exists(public_path('uploads/Page/bg/' . $career_bg->bgimage))) {
