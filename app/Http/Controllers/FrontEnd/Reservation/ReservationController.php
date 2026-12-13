@@ -17,6 +17,8 @@ use App\Models\Model\SuperAdmin\Service\Service;
 use App\Models\Model\SuperAdmin\Service\ServiceCategory;
 use App\Models\Model\SuperAdmin\Staff\Staff;
 use App\Models\Service\SuperAdmin\Reservation\ReservationService;
+use App\Services\Stripe\StripeService;
+use Illuminate\Support\Str;
 
 class ReservationController extends Controller
 {
@@ -42,6 +44,13 @@ class ReservationController extends Controller
         // return $data['stafs'];
         $data['reservation'] = Reservation::where('status', 'active')->orderBy('order')->get();
         $data['service-categories']=ServiceCategory::where('status', 'active')->orderBy('order')->get();
+
+        $stripe = new StripeService();
+        $data['paymentEnabled'] = $stripe->configured();
+        $data['paymentDeposit'] = $stripe->depositAmount();
+        $data['paymentCurrency'] = strtoupper($stripe->currency());
+        $data['paymentDescription'] = $stripe->description();
+
         // return ServiceCategory::where('status', 'active')->orderBy('order')->get();
         return view('front-end.service.appointment',$data);
     }
@@ -159,6 +168,25 @@ class ReservationController extends Controller
             $staff->save();
         }
 
+        // Prepare the secure deposit link before sending the confirmation email.
+        $stripe = new StripeService();
+        $paymentUrl = null;
+        if ($stripe->configured() && $reservation) {
+            if (empty($reservation->payment_token)) {
+                $reservation->payment_token = Str::random(48);
+                $reservation->save();
+            }
+
+            $paymentUrl = request()->getSchemeAndHttpHost() . route('appointment.payment', [
+                'reservation' => $reservation->id,
+                'token' => $reservation->payment_token,
+            ], false);
+
+            $data['payment_url'] = $paymentUrl;
+            $data['payment_amount'] = $stripe->depositAmount();
+            $data['payment_currency'] = strtoupper($stripe->currency());
+        }
+
         // Send notification emails (non-fatal: booking is already saved)
         $mailWarning = false;
         try {
@@ -184,6 +212,21 @@ class ReservationController extends Controller
                 'reservation_id' => $reservation->id ?? null,
                 'email' => $data['email'] ?? null,
             ]);
+        }
+
+        if ($stripe->configured() && $reservation) {
+            $paymentPath = route('appointment.payment', [
+                'reservation' => $reservation->id,
+                'token' => $reservation->payment_token,
+            ], false);
+
+            $paymentMessage = 'Your appointment request was received. Pay the ' . strtoupper($stripe->currency()) . ' ' . number_format($stripe->depositAmount(), 2) . ' deposit to secure your booking.';
+
+            if ($mailWarning) {
+                $paymentMessage .= ' We could not send the confirmation email right now, but your booking is saved.';
+            }
+
+            return Redirect::to(request()->getSchemeAndHttpHost() . $paymentPath)->with('message', $paymentMessage);
         }
 
         if ($mailWarning) {

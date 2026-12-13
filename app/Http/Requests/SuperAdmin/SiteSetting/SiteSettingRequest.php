@@ -36,6 +36,14 @@ class SiteSettingRequest extends FormRequest
             'cloud_1'=>'sometimes|mimes:jpeg,jpg,png,gif',
             'cloud_2'=>'sometimes|mimes:jpeg,jpg,png,gif',
             'cloud_3'=>'sometimes|mimes:jpeg,jpg,png,gif',
+            'stripe_enabled'=>'nullable|in:yes,no',
+            'stripe_mode'=>'nullable|in:test,live',
+            'stripe_publishable_key'=>'nullable|string|max:255',
+            'stripe_secret_key'=>'nullable|string|max:255',
+            'stripe_webhook_secret'=>'nullable|string|max:255',
+            'stripe_currency'=>'nullable|string|size:3',
+            'stripe_deposit_amount'=>'nullable|numeric|min:0|max:100000',
+            'stripe_description'=>'nullable|string|max:255',
 
         ];
     }

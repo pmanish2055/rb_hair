@@ -46,6 +46,7 @@
                                                     <th>Time</th>
                                                     <th>Stylist</th>
                                                     <th>Services</th>
+                                                    <th>Payment</th>
                                                     <th>Status</th>
                                                     <th>Action</th>
                                                 </tr>
@@ -73,6 +74,16 @@
                                                     <td style="max-width:220px;">
                                                         <div style="font-size:12px;color:#475569;">{{ \Illuminate\Support\Str::limit($booking->sub_categories ?: $booking->categories, 60) }}</div>
                                                     </td>
+                                                    <td>
+                                                        @php
+                                                            $paymentStatus = strtolower($booking->payment_status ?? 'unpaid');
+                                                            $paymentBadge = $paymentStatus === 'paid' ? 'badge-success' : ($paymentStatus === 'failed' ? 'badge-danger' : 'badge-secondary');
+                                                        @endphp
+                                                        <span class="badge {{ $paymentBadge }}">{{ ucfirst($paymentStatus) }}</span>
+                                                        @if($booking->payment_amount)
+                                                            <div class="text-muted" style="font-size:12px;">{{ $booking->payment_currency }} {{ number_format((float) $booking->payment_amount, 2) }}</div>
+                                                        @endif
+                                                    </td>
                                                     <td><span class="badge {{ $badge }}">{{ ucfirst($status) }}</span></td>
                                                     <td>
                                                         <div class="table-actions">
@@ -83,7 +94,7 @@
                                                     </td>
                                                 </tr>
                                                 @empty
-                                                <tr><td colspan="9" class="text-center text-muted p-4">No bookings found.</td></tr>
+                                                <tr><td colspan="10" class="text-center text-muted p-4">No bookings found.</td></tr>
                                                 @endforelse
                                             </tbody>
                                         </table>

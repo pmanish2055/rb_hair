@@ -97,6 +97,126 @@
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
+                                                    <h5>Payment Settings (Stripe)</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="alert alert-info" style="border-radius:8px;">
+                                                        Stripe details are stored securely in your database &mdash; no <code>.env</code> changes are needed. Leave a secret field blank to keep the saved value.
+                                                        Adding the webhook below lets Stripe confirm payments even if a customer closes their browser after paying.
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label>Online Card Payments</label>
+                                                                <select class="form-control" name="stripe_enabled">
+                                                                    <option value="no" {{ old('stripe_enabled', $siteSetting->stripe_enabled ?? 'no') === 'yes' ? '' : 'selected' }}>Disabled</option>
+                                                                    <option value="yes" {{ old('stripe_enabled', $siteSetting->stripe_enabled ?? 'no') === 'yes' ? 'selected' : '' }}>Enabled</option>
+                                                                </select>
+                                                                <small class="text-muted">Shows a secure deposit payment step after a booking is requested.</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label>Stripe Mode</label>
+                                                                <select class="form-control" name="stripe_mode">
+                                                                    <option value="test" {{ old('stripe_mode', $siteSetting->stripe_mode ?? 'test') === 'live' ? '' : 'selected' }}>Test</option>
+                                                                    <option value="live" {{ old('stripe_mode', $siteSetting->stripe_mode ?? 'test') === 'live' ? 'selected' : '' }}>Live</option>
+                                                                </select>
+                                                                <small class="text-muted">Use matching test or live API keys.</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label>Currency</label>
+                                                                @php
+                                                                    $stripeCurrency = strtolower(old('stripe_currency', $siteSetting->stripe_currency ?? 'aud'));
+                                                                    $stripeCurrencies = ['aud' => 'AUD - Australian Dollar', 'nzd' => 'NZD - New Zealand Dollar', 'usd' => 'USD - US Dollar', 'gbp' => 'GBP - British Pound', 'eur' => 'EUR - Euro', 'cad' => 'CAD - Canadian Dollar', 'sgd' => 'SGD - Singapore Dollar', 'inr' => 'INR - Indian Rupee', 'aed' => 'AED - UAE Dirham', 'jpy' => 'JPY - Japanese Yen'];
+                                                                @endphp
+                                                                <select class="form-control" name="stripe_currency">
+                                                                    @foreach($stripeCurrencies as $code => $label)
+                                                                        <option value="{{ $code }}" {{ $stripeCurrency === $code ? 'selected' : '' }}>{{ $label }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label>Publishable Key</label>
+                                                                <input type="text" class="form-control" name="stripe_publishable_key" value="{{ old('stripe_publishable_key', $siteSetting->stripe_publishable_key ?? '') }}" placeholder="pk_live_... or pk_test_..." autocomplete="off">
+                                                                <small class="text-muted">Safe to use in the browser. Starts with <code>pk_</code>.</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label>
+                                                                    Secret Key
+                                                                    @if(!empty($siteSetting->stripe_secret_key))
+                                                                        <span class="badge badge-success">Configured</span>
+                                                                    @else
+                                                                        <span class="badge badge-secondary">Not set</span>
+                                                                    @endif
+                                                                </label>
+                                                                <input type="password" class="form-control" name="stripe_secret_key" value="" placeholder="{{ !empty($siteSetting->stripe_secret_key) ? 'Leave blank to keep the saved key' : 'sk_live_... or sk_test_...' }}" autocomplete="new-password">
+                                                                <small class="text-muted">Never shown again. Starts with <code>sk_</code>.</small>
+                                                                @if(!empty($siteSetting->stripe_secret_key))
+                                                                    <div class="custom-control custom-checkbox mt-2">
+                                                                        <input type="checkbox" class="custom-control-input" id="clear_stripe_secret" name="clear_stripe_secret" value="1">
+                                                                        <label class="custom-control-label" for="clear_stripe_secret">Remove the saved secret key</label>
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label>
+                                                                    Webhook Signing Secret
+                                                                    @if(!empty($siteSetting->stripe_webhook_secret))
+                                                                        <span class="badge badge-success">Configured</span>
+                                                                    @else
+                                                                        <span class="badge badge-secondary">Recommended</span>
+                                                                    @endif
+                                                                </label>
+                                                                <input type="password" class="form-control" name="stripe_webhook_secret" value="" placeholder="{{ !empty($siteSetting->stripe_webhook_secret) ? 'Leave blank to keep the saved secret' : 'whsec_...' }}" autocomplete="new-password">
+                                                                @if(!empty($siteSetting->stripe_webhook_secret))
+                                                                    <div class="custom-control custom-checkbox mt-2">
+                                                                        <input type="checkbox" class="custom-control-input" id="clear_stripe_webhook_secret" name="clear_stripe_webhook_secret" value="1">
+                                                                        <label class="custom-control-label" for="clear_stripe_webhook_secret">Remove the saved webhook secret</label>
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="form-group">
+                                                                <label>Deposit Amount</label>
+                                                                <input type="number" class="form-control" name="stripe_deposit_amount" min="0" step="0.01" value="{{ old('stripe_deposit_amount', $siteSetting->stripe_deposit_amount ?? '0.00') }}" placeholder="20.00">
+                                                                <small class="text-muted">Minimum charge is 0.50.</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="form-group">
+                                                                <label>Payment Description</label>
+                                                                <input type="text" class="form-control" name="stripe_description" value="{{ old('stripe_description', $siteSetting->stripe_description ?? '') }}" placeholder="Appointment deposit">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group mb-1">
+                                                        <label>Webhook Endpoint</label>
+                                                        <input type="text" class="form-control" value="{{ request()->getSchemeAndHttpHost() }}/appointment/payment/webhook" readonly onclick="this.select()">
+                                                        <small class="text-muted">
+                                                            Add this URL in Stripe Dashboard &rarr; Developers &rarr; Webhooks, then paste the signing secret above. Enable
+                                                            <code>payment_intent.succeeded</code>, <code>payment_intent.payment_failed</code> and <code>payment_intent.canceled</code>.
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12">
+                                            <div class="card">
+                                                <div class="card-header">
                                                     <h5>Social Links</h5>
                                                 </div>
                                                 <div class="card-body">

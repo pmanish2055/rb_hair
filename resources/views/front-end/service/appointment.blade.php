@@ -185,10 +185,23 @@
               <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Date</span><span class="font-semibold text-on-surface" id="sumDate">{{ old('booking_date', '—') }}</span></div>
               <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Time</span><span class="font-semibold text-on-surface" id="sumTime">{{ old('booking_time', '—') }}</span></div>
               <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Ends</span><span class="font-semibold text-on-surface" id="sumEnd">{{ old('booking_time_to', '—') }}</span></div>
+              @if(!empty($paymentEnabled))
+                <div class="flex justify-between gap-4 pt-4 border-t border-surface-container-highest">
+                  <span class="text-on-surface-variant">Booking deposit</span>
+                  <span class="font-semibold text-primary">{{ $paymentCurrency }} {{ number_format($paymentDeposit, 2) }}</span>
+                </div>
+              @endif
             </div>
             <button class="w-full bg-primary text-on-primary hover:bg-primary-container py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Request Appointment</button>
+            @if(!empty($paymentEnabled))
+              <p class="mt-3 text-[12px] leading-relaxed text-on-surface-variant">After requesting your appointment, you can pay the deposit securely by card on the next step.</p>
+            @endif
             <div class="mt-6 pt-5 border-t border-surface-container-highest space-y-2 text-[13px] text-on-surface-variant">
-              <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">check_circle</span> No upfront payment required</p>
+              @if(!empty($paymentEnabled))
+                <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">lock</span> Secure card payment powered by Stripe</p>
+              @else
+                <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">check_circle</span> No upfront payment required</p>
+              @endif
               <p class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[18px]">check_circle</span> Free changes up to 24 hours before</p>
             </div>
             <div class="mt-6 pt-5 border-t border-surface-container-highest">

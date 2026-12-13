@@ -23,6 +23,9 @@
                         [ {{$sub_categories}} ] <br/>
                         <strong>Booking Date:</strong>  {{date('d M Y', strtotime($booking_date))}}<br/>
                         <strong>Booking Time:</strong>  {{$booking_time}}<br/>
+                        @if(!empty($payment_url))
+                            <strong>Deposit:</strong> {{ $payment_currency }} {{ number_format((float) $payment_amount, 2) }} (secure payment link sent to client)<br/>
+                        @endif
                     </div>
             </div>
         </div>

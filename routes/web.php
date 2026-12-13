@@ -352,6 +352,12 @@ Route::get('/get-time/appointment', array('as', 'uses' => 'FrontEnd\Reservation\
 Route::post('book-appointment/mail', array('as', 'uses' => 'FrontEnd\Reservation\ReservationController@mail'))->name('book-appointment.mail');
 Route::post('book-id/search', array('as', 'uses' => 'FrontEnd\Reservation\ReservationController@searchBookingId'))->name('book-id.search');
 
+// Appointment deposit payments (Stripe)
+Route::get('appointment/payment/{reservation}/{token}', 'FrontEnd\Payment\StripePaymentController@show')->name('appointment.payment');
+Route::post('appointment/payment/{reservation}/{token}/intent', 'FrontEnd\Payment\StripePaymentController@intent')->name('appointment.payment.intent');
+Route::post('appointment/payment/{reservation}/{token}/confirm', 'FrontEnd\Payment\StripePaymentController@confirm')->name('appointment.payment.confirm');
+Route::post('appointment/payment/webhook', 'FrontEnd\Payment\StripePaymentController@webhook')->name('appointment.payment.webhook');
+
 
 /*Gallery Route*/
 Route::get('albums', array('as', 'uses' => 'FrontEnd\Albums\AlbumsController@index'));

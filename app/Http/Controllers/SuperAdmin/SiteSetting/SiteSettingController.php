@@ -85,6 +85,36 @@ class SiteSettingController extends Controller
         $siteSettingInfo=$request->all();
         $folder_name='Settings';
         $siteSetting=$this->siteSetting->find($id);
+
+        // Stripe settings are stored in the database (not .env).
+        $siteSettingInfo['stripe_enabled'] = $request->input('stripe_enabled') === 'yes' ? 'yes' : 'no';
+        $siteSettingInfo['stripe_mode'] = $request->input('stripe_mode') === 'live' ? 'live' : 'test';
+        $siteSettingInfo['stripe_currency'] = strtolower(trim((string) $request->input('stripe_currency', 'aud')));
+        $siteSettingInfo['stripe_deposit_amount'] = round((float) $request->input('stripe_deposit_amount', 0), 2);
+
+        foreach (['stripe_publishable_key', 'stripe_description'] as $stripeField) {
+            if (isset($siteSettingInfo[$stripeField])) {
+                $siteSettingInfo[$stripeField] = trim((string) $siteSettingInfo[$stripeField]);
+            }
+        }
+
+        $newSecret = trim((string) $request->input('stripe_secret_key'));
+        if ($newSecret !== '') {
+            $siteSettingInfo['stripe_secret_key'] = $newSecret;
+        } elseif ($request->has('clear_stripe_secret')) {
+            $siteSettingInfo['stripe_secret_key'] = null;
+        } else {
+            unset($siteSettingInfo['stripe_secret_key']);
+        }
+
+        $newWebhookSecret = trim((string) $request->input('stripe_webhook_secret'));
+        if ($newWebhookSecret !== '') {
+            $siteSettingInfo['stripe_webhook_secret'] = $newWebhookSecret;
+        } elseif ($request->has('clear_stripe_webhook_secret')) {
+            $siteSettingInfo['stripe_webhook_secret'] = null;
+        } else {
+            unset($siteSettingInfo['stripe_webhook_secret']);
+        }
         if($request->file('image')==''){
             if($request->get('remove_image') || $request->get('delete_image')){
                 $this->imageController->deleteImg($folder_name,$siteSetting->image);

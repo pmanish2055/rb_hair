@@ -126,6 +126,45 @@
                                                                 <th>Booking Time : </th>
                                                                 <td>{{$client->booking_time}}</td>
                                                             </tr>
+                                                            <tr>
+                                                                <th>Payment Status : </th>
+                                                                <td>
+                                                                    @php
+                                                                        $paymentStatus = strtolower($client->payment_status ?? 'unpaid');
+                                                                        $paymentBadge = $paymentStatus === 'paid' ? 'badge-success' : ($paymentStatus === 'failed' ? 'badge-danger' : 'badge-secondary');
+                                                                    @endphp
+                                                                    <span class="badge {{ $paymentBadge }}">{{ ucfirst($paymentStatus) }}</span>
+                                                                </td>
+                                                            </tr>
+                                                            @if($client->payment_amount)
+                                                                <tr>
+                                                                    <th>Deposit Amount : </th>
+                                                                    <td>{{ $client->payment_currency }} {{ number_format((float) $client->payment_amount, 2) }}</td>
+                                                                </tr>
+                                                            @endif
+                                                            @if($client->paid_at)
+                                                                <tr>
+                                                                    <th>Paid At : </th>
+                                                                    <td>{{ \Carbon\Carbon::parse($client->paid_at)->format('d M Y, g:i A') }}</td>
+                                                                </tr>
+                                                            @endif
+                                                            @if($client->payment_intent_id)
+                                                                <tr>
+                                                                    <th>Stripe Reference : </th>
+                                                                    <td><code style="font-size:12px;">{{ $client->payment_intent_id }}</code></td>
+                                                                </tr>
+                                                            @endif
+                                                            @if(($client->payment_status ?? 'unpaid') !== 'paid' && $client->payment_token)
+                                                                <tr>
+                                                                    <th>Payment Link : </th>
+                                                                    <td>
+                                                                        <input type="text" class="form-control" style="font-size:12px;" readonly
+                                                                               value="{{ url('appointment/payment/' . $client->id . '/' . $client->payment_token) }}"
+                                                                               onclick="this.select()">
+                                                                        <small class="text-muted">Send this secure link to the client to collect the deposit.</small>
+                                                                    </td>
+                                                                </tr>
+                                                            @endif
                                                         </tbody>
                                                     </table>
                                                 </div>
