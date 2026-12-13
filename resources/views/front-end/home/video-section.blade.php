@@ -1,9 +1,9 @@
 @if(($videos ?? collect())->count())
 @php
   $socialIcons = [
-    'facebook' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>',
-    'instagram' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none"/></svg>',
-    'youtube' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136C19.505 20.495 12 20.495 12 20.495s7.505 0 9.377-.505A3.017 3.017 0 0023.498 12c0-1.782-.145-3.53-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+    'facebook' => '<svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>',
+    'instagram' => '<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none"/></svg>',
+    'youtube' => '<svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136C19.505 20.495 12 20.495 12 20.495s7.505 0 9.377-.505A3.017 3.017 0 0023.498 12c0-1.782-.145-3.53-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
   ];
 @endphp
 
@@ -18,23 +18,22 @@
           Watch · Learn · Be Inspired
         </span>
         <h2 class="font-headline-lg text-[36px] lg:text-[44px] leading-[1.15] text-primary font-semibold mb-3">Inside the Lounge, In Motion</h2>
-        <p class="text-[15.5px] sm:text-[16.5px] leading-[1.8] text-on-surface-variant">Transformations, tips and behind-the-scenes moments from our Mortdale salon. Tap any video to play it right here.</p>
-      </div>
+              </div>
 
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
         @if(!empty($site_data->instagram))
-          <a href="{{ $site_data->instagram }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
-            {!! $socialIcons['instagram'] !!} <span class="hidden sm:inline">Instagram</span>
+          <a href="{{ $site_data->instagram }}" target="_blank" rel="noopener" class="rb-social-btn rb-social-instagram">
+            {!! $socialIcons['instagram'] !!} <span>Instagram</span>
           </a>
         @endif
         @if(!empty($site_data->facebook))
-          <a href="{{ $site_data->facebook }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
-            {!! $socialIcons['facebook'] !!} <span class="hidden sm:inline">Facebook</span>
+          <a href="{{ $site_data->facebook }}" target="_blank" rel="noopener" class="rb-social-btn rb-social-facebook">
+            {!! $socialIcons['facebook'] !!} <span>Facebook</span>
           </a>
         @endif
         @if(!empty($site_data->youtube))
-          <a href="{{ $site_data->youtube }}" target="_blank" rel="noopener" class="neu-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white">
-            {!! $socialIcons['youtube'] !!} <span class="hidden sm:inline">YouTube</span>
+          <a href="{{ $site_data->youtube }}" target="_blank" rel="noopener" class="rb-social-btn rb-social-youtube">
+            {!! $socialIcons['youtube'] !!} <span>YouTube</span>
           </a>
         @endif
 
@@ -135,8 +134,7 @@
       <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#E7E0CC;box-shadow:inset 2px 2px 4px rgba(173,164,146,0.45), inset -2px -2px 4px rgba(255,255,255,0.75);">
         <div id="rb-video-progress" class="h-full rounded-full bg-[#0F9948] transition-all duration-200" style="width:18%;"></div>
       </div>
-      <span class="text-[11px] uppercase tracking-[0.14em] font-semibold text-on-surface-variant hidden sm:inline">Swipe or use arrows</span>
-    </div>
+          </div>
   </div>
 </section>
 
@@ -182,6 +180,16 @@
   .neu-btn{ background:#F2EEE3; box-shadow:4px 4px 9px rgba(173,164,146,0.55), -4px -4px 9px rgba(255,255,255,0.9); transition:box-shadow .3s ease, background-color .3s ease, color .3s ease; }
   .neu-btn:hover{ box-shadow:inset 3px 3px 7px rgba(173,164,146,0.55), inset -3px -3px 7px rgba(255,255,255,0.85); }
   .neu-groove{ height:1px; background:rgba(173,164,146,0.38); box-shadow:0 1px 0 rgba(255,255,255,0.75); }
+  .rb-social-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:46px; padding:10px 20px; border-radius:999px; color:#FFFFFF !important; font-family:'Poppins',sans-serif; font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; text-decoration:none; transition:transform .3s ease, box-shadow .3s ease, filter .3s ease; }
+  .rb-social-btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .rb-social-btn:hover{ transform:translateY(-2px); filter:brightness(1.07); color:#FFFFFF !important; }
+  .rb-social-instagram{ background:linear-gradient(45deg,#F58529 0%,#DD2A7B 55%,#8134AF 100%); box-shadow:0 10px 22px rgba(221,42,123,0.28); }
+  .rb-social-instagram:hover{ box-shadow:0 14px 28px rgba(221,42,123,0.38); }
+  .rb-social-facebook{ background:#1877F2; box-shadow:0 10px 22px rgba(24,119,242,0.30); }
+  .rb-social-facebook:hover{ box-shadow:0 14px 28px rgba(24,119,242,0.40); }
+  .rb-social-youtube{ background:#FF0000; box-shadow:0 10px 22px rgba(255,0,0,0.26); }
+  .rb-social-youtube:hover{ box-shadow:0 14px 28px rgba(255,0,0,0.36); }
+  @media (prefers-reduced-motion: reduce){ .rb-social-btn{ transition:none; } .rb-social-btn:hover{ transform:none; } }
   @media (prefers-reduced-motion: reduce){ .rb-video-card.neu-card, .neu-play, .neu-btn{ transition:none; } .rb-video-card.neu-card:hover{ transform:none; } }
   .rb-video-scroller::-webkit-scrollbar{ display:none; width:0; height:0; }
   .rb-video-scroller.rb-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; }
