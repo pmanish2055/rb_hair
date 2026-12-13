@@ -31,12 +31,13 @@
                                         <input type="text" class="form-control" id="d_today" placeholder="Choose Date" name="deadline" value="{{ old('deadline', isset($career->deadline) ? $career->deadline: '')}}" >
                                     </div>
                                     <span class="text-danger">{{ $errors->first('deadline') }}</span>
-                                    {{-- <div class="row">
+                                    <div class="row">
                                         <div class="@if(isset($career->image))col-md-8 @else col-md-12 @endif"><div class="form-group">
                                                 <label>Upload Career Image</label>
                                                 <div class="custom-file">
                                                     <input type="file" class="custom-file-input" id="image" name="image" value="{{ old('image', isset($career->image) ? $career->image: '')}}" @if(!isset($career->image)) @endif>
-                                                    <label class="custom-file-label" for="image">Choose file...</label>
+                                                    <label class="custom-file-label" for="image">Choose career image...</label>
+                                                    <small class="form-text text-muted">Shown on the careers page card and detail page. JPG/PNG recommended.</small>
                                                     <div class="invalid-feedback">Example invalid custom file feedback</div>
                                                 </div>
                                                 <span class="text-danger">{{ $errors->first('image') }}</span>
@@ -54,7 +55,7 @@
                                 </div>
                                             </div>
                                         @endif
-                                    </div> --}}
+                                    </div>
                                     {{-- <div class="form-group">
                                         <label for="content">Content</label>
                                         <textarea name="content" id="editor" rows="8" class="form-control" placeholder="Enter content here." required>{{ old('content', isset($career->content) ? $career->content: '')}}</textarea>

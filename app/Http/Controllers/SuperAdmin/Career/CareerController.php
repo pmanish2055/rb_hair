@@ -38,7 +38,7 @@ class CareerController extends Controller
 public function store(CareerRequest $request)
 {
     $validator = Validator::make($request->all(), [
-        'image' => 'mimes:jpeg,jpg,png,gif',
+        'image' => 'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120',
     ]);
 
     if ($validator->fails()) {
@@ -64,10 +64,9 @@ public function store(CareerRequest $request)
     $careerInfo['slug'] = $slug;
     $careerInfo['order'] = DbHelper::nextSortOrder('careers');
 
-    // Uncomment and adjust if you want to handle image upload
-    // $folder_name = 'Career';
-    // $ImgName = $this->imageController->saveImg($request, $folder_name, 740, 479);
-    // $careerInfo['image'] = $ImgName;
+    // Handle image upload (saved under public/uploads/Career/)
+    unset($careerInfo['_token'], $careerInfo['image'], $careerInfo['remove_image']);
+    $careerInfo['image'] = $request->hasFile('image') ? $this->saveCareerImage($request) : null;
 
     $career = Career::create($careerInfo);
 
@@ -98,15 +97,17 @@ public function store(CareerRequest $request)
         $career = Career::findOrFail($id);
         $careerInfo = $request->all();
 
-        // Uncomment and adjust if you want to handle image upload
-        // $folder_name = 'Career';
-        // if ($request->hasFile('image')) {
-        //     $this->imageController->deleteImg($folder_name, $career->image);
-        //     $ImgName = $this->imageController->saveImg($request, $folder_name, 740, 479);
-        //     $careerInfo['image'] = $ImgName;
-        // } else {
-        //     $careerInfo['image'] = $career->image;
-        // }
+        unset($careerInfo['_token'], $careerInfo['image'], $careerInfo['remove_image']);
+
+        if ($request->hasFile('image')) {
+            $this->imageController->deleteImg('Career', $career->image);
+            $careerInfo['image'] = $this->saveCareerImage($request);
+        } elseif ($request->boolean('remove_image')) {
+            $this->imageController->deleteImg('Career', $career->image);
+            $careerInfo['image'] = null;
+        } else {
+            $careerInfo['image'] = $career->image;
+        }
 
         if ($career->update($careerInfo)) {
             Toastr::success('Career updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
@@ -122,8 +123,9 @@ public function store(CareerRequest $request)
         $career = Career::findOrFail($id);
         
         if ($career->delete()) {
-            // Uncomment if you need to delete the image
-            // $this->imageController->deleteImg('career', $career->image);
+            if (!empty($career->image)) {
+                $this->imageController->deleteImg('Career', $career->image);
+            }
             Toastr::success('Career deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('career.index');
         } else {
@@ -141,4 +143,36 @@ public function store(CareerRequest $request)
         $show_search = 'yes';
         return view('super-admin.career.index', compact('careers', 'show_search'));
     }
+    protected function saveCareerImage(Request $request)
+    {
+        $file = $request->file('image');
+        $baseName = \Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'career';
+        $extension = strtolower($file->getClientOriginalExtension());
+        $filename = $baseName . '_' . time() . '.' . $extension;
+        $directory = public_path('uploads/Career');
+
+        if (!file_exists($directory)) {
+            mkdir($directory, 0777, true);
+        }
+
+        $file->move($directory, $filename);
+
+        try {
+            $thumbnailDirectory = $directory . '/thumbnail';
+            if (!file_exists($thumbnailDirectory)) {
+                mkdir($thumbnailDirectory, 0777, true);
+            }
+            if (function_exists('ini_set')) {
+                @ini_set('memory_limit', '256M');
+            }
+            \Intervention\Image\Facades\Image::make($directory . '/' . $filename)
+                ->fit(740, 479)
+                ->save($thumbnailDirectory . '/' . $filename);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Career thumbnail generation failed for ' . $filename . ': ' . $e->getMessage());
+        }
+
+        return $filename;
+    }
+
 }

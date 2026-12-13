@@ -25,7 +25,7 @@ class CareerRequest extends FormRequest
     {
         return [
             'title'=>'required',
-            'image'=>'mimes:jpeg,jpg,png,gif',
+            'image'=>'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120',
         ];
     }
 }

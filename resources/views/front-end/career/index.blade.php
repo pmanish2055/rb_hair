@@ -33,7 +33,28 @@
       </div>
       <div class="lg:col-span-6">
         <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
-          <img alt="RB Hair &amp; Beauty Lounge team" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg') }}" onerror="this.onerror=null;this.src='{{ asset('uploads/Gallery/IMG_5036_1691726369.jpeg') }}';">
+          @php
+            $teamImgSrc = null;
+            $teamImgFallback = null;
+            if (file_exists(public_path('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg'))) {
+                $teamImgSrc = asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg');
+                $teamImgFallback = asset('uploads/Gallery/IMG_5036_1691726369.jpeg');
+            } else {
+                foreach (['thumbnail', ''] as $teamSubDir) {
+                    $teamDir = public_path('uploads/Gallery' . ($teamSubDir ? '/' . $teamSubDir : ''));
+                    if (!is_dir($teamDir)) continue;
+                    foreach (scandir($teamDir) as $teamFile) {
+                        if (preg_match('/\.(jpe?g|png|webp)$/i', $teamFile) && is_file($teamDir . '/' . $teamFile)) {
+                            $teamImgSrc = asset('uploads/Gallery' . ($teamSubDir ? '/' . $teamSubDir : '') . '/' . $teamFile);
+                            break 2;
+                        }
+                    }
+                }
+            }
+          @endphp
+          @if($teamImgSrc)
+            <img alt="RB Hair &amp; Beauty Lounge team" class="w-full h-full object-cover" src="{{ $teamImgSrc }}" @if($teamImgFallback) onerror="this.onerror=null;this.src='{{ $teamImgFallback }}';" @endif>
+          @endif
         </div>
       </div>
     </div>
@@ -51,12 +72,13 @@
         @forelse($careerItems as $career)
           @php
             $catTitle = optional(\App\Helpers\TreeHelper::getCareerCategory($career->category_id))->title ?: 'Open Role';
-            $careerImg = !empty($career->image) ? asset('uploads/Career/thumbnail/'.$career->image) : null;
+            $careerImg = $career->frontendImageUrl();
+            $careerImgFallback = (!empty($career->image) && $careerImg && strpos($careerImg, 'uploads/Career/thumbnail/') !== false) ? $career->frontendImageFallbackUrl() : null;
           @endphp
           <article class="bg-surface-container-lowest rounded-xl border border-surface-container-highest shadow-sm overflow-hidden flex flex-col">
             @if($careerImg)
               <a href="{{ route('career-single', $career->slug) }}" class="block aspect-[16/9] overflow-hidden bg-surface-container">
-                <img src="{{ $careerImg }}" alt="{{ $career->title }}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('uploads/Career/'.$career->image) }}';">
+                <img src="{{ $careerImg }}" alt="{{ $career->title }}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]" loading="lazy" @if($careerImgFallback) onerror="this.onerror=null;this.src='{{ $careerImgFallback }}';" @endif>
               </a>
             @endif
             <div class="p-8 flex flex-col justify-between flex-1">
