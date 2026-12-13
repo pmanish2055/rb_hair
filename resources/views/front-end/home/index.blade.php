@@ -12,7 +12,7 @@
       ]]);
   }
   $welcome = isset($first_page) ? $first_page->first() : null;
-  $spotlights = isset($categories) ? $categories->take(2)->values() : collect();
+  $spotlights = isset($categories) ? $categories->values() : collect();
   $phone = $site_data->tel_no ?? '(02) 8065 4661';
   $phoneHref = 'tel:' . preg_replace('/[^0-9+]/', '', $phone);
   $hours = $site_data->open_hours ?? 'Monday – Sunday, 9:30 AM – 6:30 PM';
@@ -183,58 +183,132 @@
 
 @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_welcome'])
 
-<!-- 3. Alternating Editorial Service Spotlights -->
-<section class="w-full py-20 lg:py-24 bg-surface-container-low">
-  <div class="max-w-7xl mx-auto px-6 md:px-10 space-y-20">
-    @forelse($spotlights as $idx => $cat)
-      @php
-        $catImg = $cat->image ? asset('uploads/ServiceCategory/thumbnail/'.$cat->image) : ($idx % 2 == 0 ? asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') : asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg'));
-        $catDesc = \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($cat->content ?? $cat->short_description ?? 'Discover our expert service tailored for you.'), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 180);
-        $isEven = $idx % 2 == 0;
-      @endphp
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6 {{ $isEven ? '' : 'order-2 lg:order-1 lg:pr-8' }}">
-          @if($isEven)
-            <div class="aspect-[4/3] overflow-hidden rounded-xl bg-surface-container shadow-sm">
-              <img alt="{{ $cat->title }}" class="w-full h-full object-cover" src="{{ $catImg }}">
-            </div>
-          @else
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ str_pad($idx+1, 2, '0', STR_PAD_LEFT) }} / Featured Service</span>
-            <h2 class="font-headline-lg text-[34px] lg:text-[40px] leading-[1.2] text-primary font-semibold mb-4">{{ $cat->title }}</h2>
-            <p class="text-[17px] leading-[1.7] text-on-surface-variant mb-7">{{ $catDesc }}</p>
-            <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('category', $cat->slug) }}">View Service</a>
-          @endif
-        </div>
-        <div class="lg:col-span-6 {{ $isEven ? 'lg:pl-8' : 'order-1 lg:order-2' }}">
-          @if($isEven)
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ str_pad($idx+1, 2, '0', STR_PAD_LEFT) }} / Featured Service</span>
-            <h2 class="font-headline-lg text-[34px] lg:text-[40px] leading-[1.2] text-primary font-semibold mb-4">{{ $cat->title }}</h2>
-            <p class="text-[17px] leading-[1.7] text-on-surface-variant mb-7">{{ $catDesc }}</p>
-            <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('category', $cat->slug) }}">View Service</a>
-          @else
-            <div class="aspect-[4/3] overflow-hidden rounded-xl bg-surface-container shadow-sm">
-              <img alt="{{ $cat->title }}" class="w-full h-full object-cover" src="{{ $catImg }}">
-            </div>
-          @endif
-        </div>
+<!-- 3. Services -->
+<section class="w-full py-16 lg:py-20 bg-surface-container-low">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 lg:mb-10">
+      <div>
+        <span class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.24em] font-semibold text-[#145C39] mb-4">
+          <span class="h-px w-9 bg-[#D6C5A5]"></span>
+          What We Do
+        </span>
+        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">Explore Our Services</h2>
       </div>
-    @empty
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6">
-          <div class="aspect-[4/3] overflow-hidden rounded-xl bg-surface-container shadow-sm">
-            <img alt="Hair Colour" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') }}">
+      <a href="{{ route('services') }}" class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto shrink-0">View All Services</a>
+    </div>
+
+    <div id="rb-service-scroller" class="rb-service-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory px-2 -mx-2 pt-3 pb-5 cursor-grab select-none">
+      @forelse($spotlights as $idx => $cat)
+        @php
+          $catImg = $cat->image ? asset('uploads/ServiceCategory/thumbnail/'.$cat->image) : ($idx % 2 == 0 ? asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') : asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg'));
+          $catImgFallback = $cat->image ? asset('uploads/ServiceCategory/'.$cat->image) : $catImg;
+          $catDesc = \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($cat->content ?? $cat->short_description ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140);
+          $catPopular = (($cat->popular_service ?? '') === 'yes');
+        @endphp
+        <article class="rb-service-card group relative shrink-0 snap-start w-[254px] sm:w-[276px] lg:w-[296px] rounded-[20px] overflow-hidden">
+          <a href="{{ route('category', $cat->slug) }}" class="relative block aspect-[4/3] overflow-hidden bg-[#EEF3EE]" aria-label="{{ $cat->title }}">
+            <img src="{{ $catImg }}" alt="{{ $cat->title }}" loading="lazy" draggable="false" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $catImgFallback }}';">
+            @if($catPopular)
+              <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold shadow-sm" style="color:#145C39 !important;">Popular</span>
+            @endif
+          </a>
+          <div class="px-5 pt-4 pb-5">
+            <h3 class="line-clamp-2 min-h-[52px] mb-2" style="font-family:'El Messiri',sans-serif;">
+              <a href="{{ route('category', $cat->slug) }}" class="text-[20px] leading-snug font-semibold">{{ $cat->title }}</a>
+            </h3>
+            @if($catDesc !== '')
+              <p class="text-[14px] leading-[1.7] text-on-surface-variant line-clamp-3 min-h-[72px]">{{ $catDesc }}</p>
+            @else
+              <p class="min-h-[72px]" aria-hidden="true"></p>
+            @endif
+            @if(!empty($cat->price))
+              <p class="text-[14px] font-semibold mt-2" style="color:#0F9948 !important;">From ${{ number_format((float) $cat->price, 2) }}</p>
+            @endif
+            <span class="block mt-4 mb-3.5 h-px bg-[#F1EBDF]" aria-hidden="true"></span>
+            <a href="{{ route('category', $cat->slug) }}" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold" style="color:#145C39 !important;">
+              Explore Service
+              <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+            </a>
           </div>
-        </div>
-        <div class="lg:col-span-6 lg:pl-8">
-          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">01 / Hair Colour</span>
-          <h2 class="font-headline-lg text-[34px] lg:text-[40px] leading-[1.2] text-primary font-semibold mb-4">Natural Colour &amp; Foils</h2>
-          <p class="text-[17px] leading-[1.7] text-on-surface-variant mb-7">Soft balayage, rich all-over colour, and fine foils with gentle care so your hair stays healthy and grows out smoothly.</p>
-          <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('services') }}">View All Services</a>
+        </article>
+      @empty
+        <div class="text-on-surface-variant text-[15px] py-6">Services will appear here once added.</div>
+      @endforelse
+    </div>
+
+    @if($spotlights->count() > 1)
+      <div class="flex items-center mt-1">
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:rgba(20,92,57,0.12);">
+          <div id="rb-service-progress" class="h-full rounded-full bg-[#0F9948] transition-all duration-200" style="width:18%;"></div>
         </div>
       </div>
-    @endforelse
+    @endif
   </div>
 </section>
+
+<style>
+  .rb-service-scroller{ scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; }
+  .rb-service-scroller::-webkit-scrollbar{ display:none; width:0; height:0; }
+  .rb-service-scroller.rb-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; }
+  .rb-service-card{ background:#FFFFFF; border:1px solid #EAE2D2; box-shadow:0 2px 10px rgba(41,45,41,0.05); transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .rb-service-card:hover{ transform:translateY(-2px); border-color:#D8CDB4; box-shadow:0 14px 30px rgba(20,92,57,0.12); }
+  .rb-service-card h3 a{ color:#145C39; transition:color .3s ease; }
+  .rb-service-card:hover h3 a{ color:#0F9948; }
+  .rb-service-card:focus-within{ outline:2px solid #0F9948; outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce){ .rb-service-card{ transition:none; } .rb-service-card:hover{ transform:none; } }
+</style>
+
+<script>
+(function () {
+  var scroller = document.getElementById('rb-service-scroller');
+  var progress = document.getElementById('rb-service-progress');
+  if (!scroller) return;
+  var suppressClickUntil = 0;
+
+  function updateProgress() {
+    if (!progress) return;
+    var max = scroller.scrollWidth - scroller.clientWidth;
+    var pct = max > 0 ? (scroller.scrollLeft / max) : 0;
+    progress.style.width = (18 + pct * 82) + '%';
+  }
+
+  scroller.addEventListener('scroll', function () { window.requestAnimationFrame(updateProgress); }, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+  window.setTimeout(updateProgress, 300);
+
+  var dragging = false, startX = 0, startScroll = 0, moved = false;
+  scroller.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragging = true; moved = false;
+    startX = event.clientX; startScroll = scroller.scrollLeft;
+  });
+  scroller.addEventListener('pointermove', function (event) {
+    if (!dragging) return;
+    var dx = event.clientX - startX;
+    if (Math.abs(dx) > 6) {
+      moved = true;
+      scroller.classList.add('rb-dragging');
+      scroller.scrollLeft = startScroll - dx;
+    }
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    scroller.classList.remove('rb-dragging');
+    if (moved) suppressClickUntil = Date.now() + 250;
+  }
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('pointerleave', endDrag);
+  scroller.addEventListener('click', function (event) {
+    if (Date.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+})();
+</script>
 
 @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_services'])
 
