@@ -47,20 +47,20 @@
         $hasHeroText = ($heroTitle !== '' || $heroSubtitle !== '' || $heroContent !== '' || $heroFacts);
       @endphp
       <div class="hero-slide {{ $i === 0 ? '' : 'hidden' }}" data-hero-slide="{{ $i }}">
-        <div class="relative min-h-[76vh] md:min-h-[84vh] lg:min-h-[88vh] flex items-end justify-center">
+        <div class="relative min-h-[76vh] md:min-h-[min(88vh,56.25vw)] flex items-end justify-center">
           <!-- Background media: blurred fill + contained media (nothing is cropped) -->
           <div class="absolute inset-0 bg-[#292D29] hero-media-anim overflow-hidden">
-            <img src="{{ $heroPoster }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl saturate-150 scale-[1.15] opacity-90">
+            <img src="{{ $heroPoster }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl saturate-150 scale-[1.15] opacity-90 md:hidden">
             @if($isVideo)
               @php
                 $heroVideoExt = strtolower(pathinfo((string)($hero->video ?? ''), PATHINFO_EXTENSION));
                 $heroVideoMime = $heroVideoExt === 'webm' ? 'video/webm' : ($heroVideoExt === 'ogg' || $heroVideoExt === 'ogv' ? 'video/ogg' : 'video/mp4');
               @endphp
-              <video class="hero-media-video w-full h-full object-contain absolute inset-0" style="opacity:1;" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="{{ $heroPoster }}" aria-label="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge hero video' }}">
+              <video class="hero-media-video w-full h-full object-contain md:object-cover object-[50%_38%] absolute inset-0" style="opacity:1;" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="{{ $heroPoster }}" aria-label="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge hero video' }}">
                 <source src="{{ $heroVideo }}" type="{{ $heroVideoMime }}">
               </video>
             @else
-              <img alt="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge' }}" class="w-full h-full object-contain absolute inset-0" style="opacity:1;" src="{{ $heroImg }}" onerror="this.onerror=null;this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
+              <img alt="{{ $heroTitle !== '' ? $heroTitle : 'RB Hair & Beauty Lounge' }}" class="w-full h-full object-contain md:object-cover object-[50%_38%] absolute inset-0" style="opacity:1;" src="{{ $heroImg }}" onerror="this.onerror=null;this.style.display='none';this.parentElement.style.backgroundImage='url({{ asset('uploads/Banner/slide-1_1554633321.jpg') }})';this.parentElement.style.backgroundSize='cover';this.parentElement.style.backgroundPosition='center';">
             @endif
           <!-- Readability scrim: media stays clear at the top, copy sits on a deep-green fade -->
             <div class="absolute inset-0 hero-readability-scrim" style="background: linear-gradient(180deg, rgba(15,42,28,0.06) 0%, rgba(15,42,28,0.03) 35%, rgba(15,42,28,0.48) 58%, rgba(15,42,28,0.80) 80%, rgba(15,42,28,0.94) 100%);"></div>
