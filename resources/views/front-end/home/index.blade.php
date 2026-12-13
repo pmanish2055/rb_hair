@@ -394,34 +394,14 @@
 
     @php
       $galleryItems = ($galleryImages ?? collect())->take(6)->values();
-      $galleryCount = $galleryItems->count();
-      $gallerySpans = [
-        'col-span-2 row-span-2',
-        '',
-        '',
-        'col-span-2 lg:col-span-1',
-        'lg:row-span-2',
-        'col-span-2 sm:col-span-3 lg:col-span-3',
-      ];
-      if ($galleryCount === 4) {
-        $gallerySpans[3] = 'col-span-2 lg:col-span-2';
-        $gallerySpans[4] = '';
-        $gallerySpans[5] = '';
-      } elseif ($galleryCount === 5) {
-        $gallerySpans[3] = 'col-span-2 lg:col-span-2';
-        $gallerySpans[4] = 'col-span-2 lg:col-span-4';
-        $gallerySpans[5] = '';
-      } elseif ($galleryCount < 4) {
-        $gallerySpans = ['', '', '', '', '', ''];
-      }
     @endphp
 
-    <div class="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-[148px] sm:auto-rows-[168px] lg:auto-rows-[182px] gap-3 md:gap-4">
+    <div class="rb-gallery-rail flex items-start gap-4 lg:gap-5 overflow-x-auto lg:overflow-visible px-2 -mx-2 pt-4 pb-6">
       @forelse($galleryItems as $idx => $g)
-        @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); $gTitle = $g->title ?? 'RB Hair & Beauty Lounge'; @endphp
+        @php $gImg = asset('uploads/Gallery/thumbnail/'.$g->image); $gFull = asset('uploads/Gallery/'.$g->image); $gTitle = $g->title ?? 'RB Hair & Beauty Lounge'; $cardOffset = ($idx % 2 === 1) ? 'mt-8 lg:mt-12' : 'mt-0'; @endphp
         <button
           type="button"
-          class="rb-home-gallery-item group relative block overflow-hidden rounded-2xl bg-surface-container text-left {{ $gallerySpans[$idx] ?? '' }}"
+          class="rb-home-gallery-item group relative block shrink-0 flex-1 min-w-[176px] sm:min-w-[196px] lg:min-w-0 aspect-[4/5] overflow-hidden rounded-[18px] bg-surface-container text-left {{ $cardOffset }}"
           data-home-gallery-item
           data-full="{{ $gFull }}"
           data-title="{{ $gTitle }}"
@@ -442,6 +422,8 @@
     #home-gallery-lightbox-img{ transform:scale(.97); transition:transform .35s cubic-bezier(.22,1,.36,1); }
     #home-gallery-lightbox.lb-open #home-gallery-lightbox-img{ transform:scale(1); }
     .rb-home-gallery-item:focus-visible{ outline:2px solid #0F9948; outline-offset:3px; }
+    .rb-gallery-rail{ scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; }
+    .rb-gallery-rail::-webkit-scrollbar{ display:none; width:0; height:0; }
     @media (prefers-reduced-motion: reduce){ #home-gallery-lightbox, #home-gallery-lightbox-img{ transition:none; } }
   </style>
   <div id="home-gallery-lightbox" class="fixed inset-0 z-[100] hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Gallery image viewer">
