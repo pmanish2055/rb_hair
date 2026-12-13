@@ -202,33 +202,15 @@
         @php
           $catImg = $cat->image ? asset('uploads/ServiceCategory/thumbnail/'.$cat->image) : ($idx % 2 == 0 ? asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') : asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg'));
           $catImgFallback = $cat->image ? asset('uploads/ServiceCategory/'.$cat->image) : $catImg;
-          $catDesc = \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($cat->content ?? $cat->short_description ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140);
-          $catPopular = (($cat->popular_service ?? '') === 'yes');
         @endphp
         <article class="rb-service-card group relative shrink-0 snap-start w-[254px] sm:w-[276px] lg:w-[296px] rounded-[20px] overflow-hidden">
           <a href="{{ route('category', $cat->slug) }}" class="relative block aspect-[4/3] overflow-hidden bg-[#EEF3EE]" aria-label="{{ $cat->title }}">
             <img src="{{ $catImg }}" alt="{{ $cat->title }}" loading="lazy" draggable="false" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $catImgFallback }}';">
-            @if($catPopular)
-              <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold shadow-sm" style="color:#145C39 !important;">Popular</span>
-            @endif
           </a>
-          <div class="px-5 pt-4 pb-5">
-            <h3 class="line-clamp-2 min-h-[52px] mb-2" style="font-family:'El Messiri',sans-serif;">
-              <a href="{{ route('category', $cat->slug) }}" class="text-[20px] leading-snug font-semibold">{{ $cat->title }}</a>
+          <div class="flex items-center justify-center text-center px-5 py-6 min-h-[104px]">
+            <h3 class="line-clamp-2" style="font-family:'El Messiri',sans-serif;">
+              <a href="{{ route('category', $cat->slug) }}" class="text-[21px] lg:text-[22px] leading-snug font-semibold">{{ $cat->title }}</a>
             </h3>
-            @if($catDesc !== '')
-              <p class="text-[14px] leading-[1.7] text-on-surface-variant line-clamp-3 min-h-[72px]">{{ $catDesc }}</p>
-            @else
-              <p class="min-h-[72px]" aria-hidden="true"></p>
-            @endif
-            @if(!empty($cat->price))
-              <p class="text-[14px] font-semibold mt-2" style="color:#0F9948 !important;">From ${{ number_format((float) $cat->price, 2) }}</p>
-            @endif
-            <span class="block mt-4 mb-3.5 h-px bg-[#F1EBDF]" aria-hidden="true"></span>
-            <a href="{{ route('category', $cat->slug) }}" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold" style="color:#145C39 !important;">
-              Explore Service
-              <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-            </a>
           </div>
         </article>
       @empty
