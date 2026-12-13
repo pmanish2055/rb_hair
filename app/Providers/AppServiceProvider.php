@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Model\SuperAdmin\SiteSetting\SiteSetting;
 use App\Models\Model\SuperAdmin\User\User;
 use Illuminate\Support\Arr;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 use View;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Schema::defaultStringLength(191);
+        Paginator::useBootstrapFour();
 
         $site_data = null;
         try {

@@ -100,7 +100,9 @@
                                         </table>
                                     </div>
                                     @if(method_exists($reservations, 'hasPages') && $reservations->hasPages())
-                                        <div class="mt-3">{{ $reservations->links() }}</div>
+                                        <div class="mt-3 d-flex justify-content-end">
+                                            {{ $reservations->links() }}
+                                        </div>
                                     @endif
                                 </div>
                             </div>

@@ -32,8 +32,12 @@ class ClientsController extends Controller
     }
     public function index()
     {
-        $teams = Clients::where('status','active')->orderBy('received_date', 'desc')->get();
-        return view('super-admin.rbcustomer.customer.index',compact('teams'));
+        $teams = Clients::where('status', 'active')
+            ->orderByDesc('received_date')
+            ->orderByDesc('created_at')
+            ->paginate(20);
+
+        return view('super-admin.rbcustomer.customer.index', compact('teams'));
     }
     public function create()
     {

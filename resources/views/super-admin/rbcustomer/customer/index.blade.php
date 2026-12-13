@@ -33,7 +33,7 @@
                                         </div>
                                         <div class="card-block">
                                             <div class="table-responsive">
-                                                <table id="key-act-button" class="display table nowrap table-striped table-hover" style="width:100%">
+                                                <table class="table table-hover" style="width:100%">
                                                     <thead>
                                                         <tr>
                                                             <th>S.N.</th>
@@ -48,7 +48,7 @@
                                                     <tbody>
                                                         @foreach($teams as $k => $team)
                                                             <tr>
-                                                                <td>{{ $k+1 }}</td>
+                                                                <td>{{ (method_exists($teams, 'currentPage') ? ($teams->currentPage() - 1) * $teams->perPage() : 0) + $k + 1 }}</td>
                                                                 <td>
                                                                     <h6 class="mb-1">{{ $team->name }}</h6>
                                                                 </td>
@@ -89,6 +89,11 @@
                                                     </tbody>
                                                 </table>
                                             </div>
+                                            @if(method_exists($teams, 'hasPages') && $teams->hasPages())
+                                                <div class="mt-3 d-flex justify-content-end">
+                                                    {{ $teams->links() }}
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>

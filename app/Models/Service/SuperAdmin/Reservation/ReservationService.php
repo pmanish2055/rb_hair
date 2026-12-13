@@ -60,15 +60,20 @@ class ReservationService
     }
 
     /**
-     * Paginate all Product PageList
+     * Paginate booking list for admin.
      *
      * @param array $filter
-     * @return Collection
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     public function paginate(array $filter = [])
     {
-        $filter['limit'] = 500;
-        return $this->reservation->where('status','active')->get();
+        $limit = $filter['limit'] ?? 20;
+
+        return $this->reservation
+            ->where('status', 'active')
+            ->orderByDesc('booking_date')
+            ->orderByDesc('created_at')
+            ->paginate($limit);
     }
 
     /**

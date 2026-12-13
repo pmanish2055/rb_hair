@@ -119,7 +119,7 @@
                                                         @endforelse
                                                     </tbody>
                                                 </table>
-                                                <div class="pagination-container d-flex justify-content-center">
+                                                <div class="pagination-container mt-3 d-flex justify-content-end">
                                                     {!! $products->links() ?? '' !!}
                                                 </div>
                                             </div>

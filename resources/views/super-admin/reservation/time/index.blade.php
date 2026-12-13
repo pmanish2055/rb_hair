@@ -80,7 +80,7 @@
                                                     @endforeach
                                                    </tbody>
                                                 </table>
-                                                <div class="justify-content-center">
+                                                <div class="mt-3 d-flex justify-content-end">
                                                     <ul class="pagination">
                                                         {!! $time_list->render() !!}
                                                     </ul>
