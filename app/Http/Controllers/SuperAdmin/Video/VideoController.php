@@ -204,7 +204,7 @@ class VideoController extends Controller
                     $constraint->upsize();
                 });
             }
-            $image->fit(900, 900)->save($thumbnailDirectory . '/' . $filename);
+            $image->fit(900, 1125)->save($thumbnailDirectory . '/' . $filename);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Video thumbnail generation failed for ' . $filename . ': ' . $e->getMessage());
             // Keep the original upload; frontend falls back to it if the thumbnail is missing.

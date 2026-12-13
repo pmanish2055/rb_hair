@@ -49,11 +49,10 @@
             $vPlayable = $videoItem->playable_url;
             $vExternal = $videoItem->externalUrl();
             $vVertical = $videoItem->is_vertical ? '1' : '0';
-            $vWatchLabel = ($vEmbed || $vPlayable) ? 'Watch Video' : 'Watch on ' . $videoItem->platform_label;
           @endphp
           <button
             type="button"
-            class="rb-video-card group relative shrink-0 snap-start w-[226px] sm:w-[246px] lg:w-[262px] text-left rounded-[20px] overflow-hidden focus:outline-none"
+            class="rb-video-card group relative shrink-0 snap-start w-[238px] sm:w-[262px] lg:w-[284px] text-left rounded-[20px] overflow-hidden focus:outline-none"
             data-rb-video-card
             data-title="{{ $videoItem->title }}"
             data-platform="{{ $videoItem->platform_label }}"
@@ -64,7 +63,11 @@
             data-vertical="{{ $vVertical }}"
             aria-label="Play video: {{ $videoItem->title }}"
           >
-            <span class="relative block aspect-video overflow-hidden bg-[#EEF3EE]">
+            <span class="flex items-center justify-center text-center px-4 pt-4 pb-3 min-h-[56px]">
+              <span class="block text-[14px] font-medium leading-snug line-clamp-2" style="color:#292D29 !important;font-family:'Poppins',sans-serif;">{{ $videoItem->title }}</span>
+            </span>
+
+            <span class="relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-[#EEF3EE] mx-3 mb-3">
               @if($vThumb)
                 <img
                   src="{{ $vThumb }}"
@@ -76,30 +79,10 @@
                 >
               @endif
 
-              <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold shadow-sm" style="color:#145C39 !important;">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#0F9948]"></span>
-                {{ $videoItem->platform_label }}
-              </span>
-
               <span class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                <span class="rb-play-btn w-12 h-12 rounded-full flex items-center justify-center">
-                  <span class="material-symbols-outlined text-[24px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
+                <span class="rb-play-btn w-11 h-11 rounded-full flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
                 </span>
-              </span>
-            </span>
-
-            <span class="block px-5 pt-4 pb-5">
-              <span class="block text-[10px] uppercase tracking-[0.16em] font-bold mb-1" style="color:#0F9948 !important;">{{ $videoItem->platform_label }}</span>
-              <span class="block text-[15px] font-semibold leading-snug line-clamp-2 min-h-[42px]" style="color:#292D29 !important;">{{ $videoItem->title }}</span>
-              @if($videoItem->description)
-                <span class="block text-[12.5px] leading-relaxed line-clamp-2 min-h-[38px] mt-1" style="color:#655D53 !important;">{{ $videoItem->description }}</span>
-              @else
-                <span class="block min-h-[38px] mt-1" aria-hidden="true"></span>
-              @endif
-              <span class="block mt-4 mb-3.5 h-px bg-[#F1EBDF]" aria-hidden="true"></span>
-              <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold" style="color:#145C39 !important;">
-                {{ $vWatchLabel }}
-                <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
               </span>
             </span>
           </button>

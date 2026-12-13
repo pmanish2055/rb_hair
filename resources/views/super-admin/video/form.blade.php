@@ -106,7 +106,7 @@
                                 <label class="custom-file-label" for="thumbnail">Choose cover image...</label>
                                 <div class="invalid-feedback">Please select a valid image.</div>
                             </div>
-                            <small class="form-text text-muted">Recommended: square cover image (1:1), at least 900x900. YouTube covers are filled automatically when left empty — for Instagram, TikTok and uploaded files, adding a cover makes the section look its best.</small>
+                            <small class="form-text text-muted">Recommended: portrait cover image (4:5), at least 900x1125 — this matches the large thumbnail on the homepage. YouTube covers are filled automatically when left empty — for Instagram, TikTok and uploaded files, adding a cover makes the section look its best.</small>
                             <span class="text-danger">{{ $errors->first('thumbnail') }}</span>
                         </div>
 
