@@ -188,33 +188,30 @@
 @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_welcome'])
 
 <!-- 3. Services -->
-<section class="relative overflow-hidden w-full py-16 lg:py-24" style="background:#145C39;">
-  <div class="absolute -top-28 -right-28 w-96 h-96 rounded-full pointer-events-none" style="border:1.5px solid rgba(214,197,165,0.16);" aria-hidden="true"></div>
-  <div class="absolute -bottom-36 -left-28 w-80 h-80 rounded-full pointer-events-none" style="border:1.5px solid rgba(214,197,165,0.10);" aria-hidden="true"></div>
+<section class="w-full py-16 lg:py-20 bg-surface-container-low">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 lg:mb-10">
       <div>
-        <span class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.24em] font-semibold mb-4" style="color:#D6C5A5 !important;">
+        <span class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.24em] font-semibold text-[#145C39] mb-4">
           <span class="h-px w-9 bg-[#D6C5A5]"></span>
           What We Do
         </span>
-        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] font-semibold" style="color:#FFFFFF !important;">Explore Our Services</h2>
+        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">Explore Our Services</h2>
       </div>
-      <a href="{{ route('services') }}" class="text-[13px] uppercase tracking-wider font-semibold border-b-2 pb-0.5 self-start sm:self-auto shrink-0" style="color:#E8D9B8 !important;border-color:#D6C5A5 !important;">View All Services</a>
+      <a href="{{ route('services') }}" class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto shrink-0">View All Services</a>
     </div>
 
-    <div id="rb-service-scroller" class="rb-service-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory px-2 -mx-2 pt-4 pb-6 cursor-grab select-none">
+    <div id="rb-service-scroller" class="rb-service-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory px-2 -mx-2 pt-3 pb-5 cursor-grab select-none">
       @forelse($spotlights as $idx => $cat)
         @php
           $catImg = $cat->image ? asset('uploads/ServiceCategory/thumbnail/'.$cat->image) : ($idx % 2 == 0 ? asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') : asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg'));
           $catImgFallback = $cat->image ? asset('uploads/ServiceCategory/'.$cat->image) : $catImg;
         @endphp
-        <article class="rb-service-card group relative shrink-0 snap-start w-[254px] sm:w-[276px] lg:w-[296px] rounded-[20px] overflow-hidden">
-          <a href="{{ route('category', $cat->slug) }}" class="relative block aspect-[4/5] overflow-hidden bg-[#EEF3EE]" aria-label="{{ $cat->title }}">
+        <article class="rb-service-card group relative shrink-0 snap-start w-[216px] sm:w-[238px] lg:w-[256px] rounded-[20px] overflow-hidden">
+          <a href="{{ route('category', $cat->slug) }}" class="relative block aspect-[4/3] overflow-hidden bg-[#EEF3EE]" aria-label="{{ $cat->title }}">
             <img src="{{ $catImg }}" alt="{{ $cat->title }}" loading="lazy" draggable="false" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" onerror="this.onerror=null;this.src='{{ $catImgFallback }}';">
           </a>
-          <div class="flex flex-col items-center justify-center text-center px-5 py-6 min-h-[112px]">
-            <span class="block w-8 h-px bg-[#D6C5A5] mb-2.5" aria-hidden="true"></span>
+          <div class="flex items-center justify-center text-center px-5 py-6 min-h-[104px]">
             <h3 class="line-clamp-2" style="font-family:'El Messiri',sans-serif;">
               <a href="{{ route('category', $cat->slug) }}" class="text-[21px] lg:text-[22px] leading-snug font-semibold">{{ $cat->title }}</a>
             </h3>
@@ -227,8 +224,8 @@
 
     @if($spotlights->count() > 1)
       <div class="flex items-center mt-1">
-        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.16);">
-          <div id="rb-service-progress" class="h-full rounded-full transition-all duration-200" style="width:18%;background:#E8D9B8;"></div>
+        <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:rgba(20,92,57,0.12);">
+          <div id="rb-service-progress" class="h-full rounded-full bg-[#0F9948] transition-all duration-200" style="width:18%;"></div>
         </div>
       </div>
     @endif
@@ -239,8 +236,8 @@
   .rb-service-scroller{ scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; }
   .rb-service-scroller::-webkit-scrollbar{ display:none; width:0; height:0; }
   .rb-service-scroller.rb-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; }
-  .rb-service-card{ background:#FFFFFF; border:1px solid #E7DFCE; box-shadow:0 10px 28px rgba(6,32,20,0.28); transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
-  .rb-service-card:hover{ transform:translateY(-4px); border-color:#D6C5A5; box-shadow:0 20px 42px rgba(6,32,20,0.38); }
+  .rb-service-card{ background:#FFFFFF; border:1px solid #EAE2D2; box-shadow:0 2px 10px rgba(41,45,41,0.05); transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .rb-service-card:hover{ transform:translateY(-2px); border-color:#D8CDB4; box-shadow:0 14px 30px rgba(20,92,57,0.12); }
   .rb-service-card h3 a{ color:#145C39; transition:color .3s ease; }
   .rb-service-card:hover h3 a{ color:#0F9948; }
   .rb-service-card:focus-within{ outline:2px solid #0F9948; outline-offset:3px; }
