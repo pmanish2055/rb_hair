@@ -30,8 +30,28 @@
                             <div class="page-wrapper">
                                 <!-- [ Main Content ] start -->
                                 <div class="row">
-                                    <div class="col-sm-8">
-                                        <!-- [ form-element ] start -->
+                                    <div class="col-sm-12">
+                                        <ul class="nav nav-tabs mb-3" id="siteSettingTabs" role="tablist">
+                                            <li class="nav-item">
+                                                <a class="nav-link active text-uppercase" id="tab-company-tab" data-toggle="tab" href="#tab-company" role="tab" aria-controls="tab-company" aria-selected="true">Company Details</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link text-uppercase" id="tab-payment-tab" data-toggle="tab" href="#tab-payment" role="tab" aria-controls="tab-payment" aria-selected="false">Payment (Stripe)</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link text-uppercase" id="tab-social-tab" data-toggle="tab" href="#tab-social" role="tab" aria-controls="tab-social" aria-selected="false">Social &amp; Content</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link text-uppercase" id="tab-seo-tab" data-toggle="tab" href="#tab-seo" role="tab" aria-controls="tab-seo" aria-selected="false">SEO</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link text-uppercase" id="tab-media-tab" data-toggle="tab" href="#tab-media" role="tab" aria-controls="tab-media" aria-selected="false">Media</a>
+                                            </li>
+                                        </ul>
+
+                                        <div class="tab-content" id="siteSettingTabsContent">
+                                            <div class="tab-pane fade show active" id="tab-company" role="tabpanel" aria-labelledby="tab-company-tab">
+                                                <div class="row">
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
@@ -94,6 +114,11 @@
                                             </div>
                                         </div>
                                         </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane fade" id="tab-payment" role="tabpanel" aria-labelledby="tab-payment-tab">
+                                                <div class="row">
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
@@ -214,6 +239,11 @@
                                                 </div>
                                             </div>
                                         </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane fade" id="tab-social" role="tabpanel" aria-labelledby="tab-social-tab">
+                                                <div class="row">
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
@@ -315,6 +345,11 @@
                                     </div>
                                     <div class="col-sm-4">
                                         <!-- [ form-element ] start -->
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane fade" id="tab-seo" role="tabpanel" aria-labelledby="tab-seo-tab">
+                                                <div class="row">
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
@@ -341,6 +376,11 @@
                                             </div>
                                         </div>
 
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane fade" id="tab-media" role="tabpanel" aria-labelledby="tab-media-tab">
+                                                <div class="row">
                                         <div class="col-sm-12">
                                             <div class="card">
                                                 <div class="card-header">
@@ -457,34 +497,66 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-sm-12">
-                                            <div class="card">
-                                                <div class="card-header">
-                                                    <h5>Action</h5>
                                                 </div>
-                                                <div class="card-body">
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane"></i> Update</button>
-                                                        </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h5>Action</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                                                        <a href="{{ route('superadmin.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                                <!-- [ Main Content ] end -->
                             </div>
-                        </div >
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-@endsection
+@stop
 @section('page-specific-scripts')
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $('form').parsley();
+<script>
+(function () {
+    var tabMap = {
+        'tab-payment': ['stripe_enabled', 'stripe_mode', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'stripe_currency', 'stripe_deposit_amount', 'stripe_description'],
+        'tab-social': ['facebook', 'instagram', 'twitter', 'skype', 'youtube', 'footer_title', 'footer_content', 'subscribe_title', 'subscribe_content', 'contact_title', 'contact_content'],
+        'tab-seo': ['seo_title', 'seo_keywords', 'seo_description'],
+        'tab-media': ['image', 'header_logo', 'fav_icon', 'brochure']
+    };
+
+    var errorFields = @json($errors->keys());
+    if (!errorFields || !errorFields.length) {
+        return;
+    }
+
+    var target = null;
+    Object.keys(tabMap).some(function (tabId) {
+        var matched = tabMap[tabId].some(function (field) {
+            return errorFields.indexOf(field) !== -1;
         });
-    </script>
-@endsection
+        if (matched) {
+            target = tabId;
+            return true;
+        }
+        return false;
+    });
+
+    if (target && window.jQuery) {
+        jQuery('#siteSettingTabs a[href="#' + target + '"]').tab('show');
+    }
+})();
+</script>
+@stop
