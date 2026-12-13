@@ -39,6 +39,9 @@
                                                 <a class="nav-link text-uppercase" id="tab-payment-tab" data-toggle="tab" href="#tab-payment" role="tab" aria-controls="tab-payment" aria-selected="false">Payment (Stripe)</a>
                                             </li>
                                             <li class="nav-item">
+                                                <a class="nav-link text-uppercase" id="tab-email-tab" data-toggle="tab" href="#tab-email" role="tab" aria-controls="tab-email" aria-selected="false">Email Settings</a>
+                                            </li>
+                                            <li class="nav-item">
                                                 <a class="nav-link text-uppercase" id="tab-social-tab" data-toggle="tab" href="#tab-social" role="tab" aria-controls="tab-social" aria-selected="false">Social &amp; Content</a>
                                             </li>
                                             <li class="nav-item">
@@ -239,6 +242,84 @@
                                                 </div>
                                             </div>
                                         </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="tab-pane fade" id="tab-email" role="tabpanel" aria-labelledby="tab-email-tab">
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <div class="card">
+                                                            <div class="card-header">
+                                                                <h5>Email Settings</h5>
+                                                                <small class="text-muted d-block mt-1">Manage email accounts, routing, templates and delivery logs — no .env editing needed.</small>
+                                                            </div>
+                                                            <div class="card-body">
+                                                                @php
+                                                                    $emailAccountCount = 0;
+                                                                    $emailDefaultAccount = null;
+                                                                    $emailTemplateCount = 0;
+                                                                    $emailFailedCount = 0;
+                                                                    try {
+                                                                        if (\Illuminate\Support\Facades\Schema::hasTable('email_accounts')) {
+                                                                            $emailAccountCount = \App\Models\Model\SuperAdmin\Email\EmailAccount::count();
+                                                                            $emailDefaultAccount = \App\Models\Model\SuperAdmin\Email\EmailAccount::where('is_default', 1)->where('status', 'active')->first();
+                                                                        }
+                                                                        if (\Illuminate\Support\Facades\Schema::hasTable('email_templates')) {
+                                                                            $emailTemplateCount = \App\Models\Model\SuperAdmin\Email\EmailTemplate::count();
+                                                                        }
+                                                                        if (\Illuminate\Support\Facades\Schema::hasTable('email_logs')) {
+                                                                            $emailFailedCount = \App\Models\Model\SuperAdmin\Email\EmailLog::where('status', 'failed')->count();
+                                                                        }
+                                                                    } catch (\Throwable $e) {
+                                                                    }
+                                                                @endphp
+                                                                <div class="alert alert-info" style="border-radius:8px;">
+                                                                    SMTP passwords are stored <strong>encrypted</strong> in the database and are never shown again.
+                                                                    Until an account is configured here, emails keep using the existing <code>.env</code> mail settings as a fallback.
+                                                                </div>
+                                                                <div class="row mb-3">
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <a href="{{ route('email-account.index') }}" class="btn btn-outline-primary btn-block text-left" style="white-space:normal;">
+                                                                            <i class="fas fa-envelope mr-2"></i> Email Accounts
+                                                                            <span class="badge badge-primary float-right">{{ $emailAccountCount }}</span>
+                                                                            <div><small class="text-muted">
+                                                                                @if($emailDefaultAccount)
+                                                                                    Default sender: {{ $emailDefaultAccount->email_address }}
+                                                                                @elseif($emailAccountCount === 0)
+                                                                                    No account yet — emails use .env settings.
+                                                                                @else
+                                                                                    No active default account set.
+                                                                                @endif
+                                                                            </small></div>
+                                                                        </a>
+                                                                    </div>
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <a href="{{ route('email-routing.index') }}" class="btn btn-outline-primary btn-block text-left" style="white-space:normal;">
+                                                                            <i class="fas fa-share-alt mr-2"></i> Service Routing
+                                                                            <div><small class="text-muted">Choose which account sends bookings, contact, marketing, payments and more.</small></div>
+                                                                        </a>
+                                                                    </div>
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <a href="{{ route('email-template.index') }}" class="btn btn-outline-primary btn-block text-left" style="white-space:normal;">
+                                                                            <i class="fas fa-file-alt mr-2"></i> Email Templates
+                                                                            <span class="badge badge-primary float-right">{{ $emailTemplateCount }}</span>
+                                                                            <div><small class="text-muted">Subjects and bodies with dynamic variables like &#123;&#123;name&#125;&#125;.</small></div>
+                                                                        </a>
+                                                                    </div>
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <a href="{{ route('email-log.index') }}" class="btn btn-outline-primary btn-block text-left" style="white-space:normal;">
+                                                                            <i class="fas fa-history mr-2"></i> Email Logs
+                                                                            @if($emailFailedCount > 0)
+                                                                                <span class="badge badge-danger float-right">{{ $emailFailedCount }} failed</span>
+                                                                            @endif
+                                                                            <div><small class="text-muted">Delivery history, failure reasons and one-click retry.</small></div>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                                <small class="text-muted">This tab is part of Site Settings; account passwords are managed on the Email Accounts pages linked above.</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
 

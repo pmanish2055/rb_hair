@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Model\SuperAdmin\Staff\Staff;
 use Illuminate\Support\Facades\Redirect;
+use App\Services\Email\EmailService;
 use Illuminate\Support\Facades\Mail;
 use Kamaln7\Toastr\Facades\Toastr;
 use Illuminate\Support\Facades\Input;
@@ -94,11 +95,7 @@ class ReservationController extends Controller
                 'is_read'=>"yes",
             );
             // dd($data);
-                    Mail::send('emails.booking-from-system-mail', $data, function ($message) use ($data){
-                        $message->from('rbhairlounge@gmail.com');
-                        $message->to($data['email']);
-                        $message->subject('Booking Confirmation');
-                    }); 
+                    app(EmailService::class)->send('booking_confirmation', $data['email'], $data, ['subject' => 'Booking Confirmation']); 
                     Reservation::createModel($data);
                     Toastr::success('Confirmation Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
                     // return redirect()->route('reservation.index');
@@ -171,12 +168,7 @@ class ReservationController extends Controller
                 'content'=>$request->body_message,
                 
             );
-            Mail::send('emails.update-booking-from-system-mail', $data, function ($message) use ($data){
-                        $message->from('rbhairlounge@gmail.com');
-                        $message->to($data['email']);
-                        $message->subject('Update Booking Information');
-                
-            }); 
+            app(EmailService::class)->send('booking_update', $data['email'], $data, ['subject' => 'Update Booking Information']); 
             Toastr::success('Reservation of the client has been updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('staff-reservation');
     }
@@ -231,11 +223,7 @@ class ReservationController extends Controller
             else
                 {
                     Reservation::createModel($data);
-                    Mail::send('emails.booking-from-system-mail',$data,function ($message) use ($data){
-                        $message->from(SITE_MAIL_EMAIL);
-                        $message->to($data['email']);
-                        $message->subject('Booking Confirmation');
-                    });
+                    app(EmailService::class)->send('booking_confirmation', $data['email'], $data, ['subject' => 'Booking Confirmation']);
                     Toastr::success('Confirmation Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
                     return redirect()->route('staff-reservation');
                 }
@@ -302,11 +290,7 @@ class ReservationController extends Controller
 
         // Clients::confirmBooking($data);
 
-        Mail::send('emails.confirm-booking-mail',$data,function ($message) use ($data){
-            $message->from(SITE_MAIL_EMAIL);
-            $message->to($data['email']);
-            $message->subject('Booking Confirmation');
-        });
+        app(EmailService::class)->send('booking_confirmation', $data['email'], $data, ['subject' => 'Booking Confirmation', 'legacy_view' => 'emails.confirm-booking-mail']);
         Toastr::success('Confirmation Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         return redirect()->route('staff-reservation');
     }
@@ -327,11 +311,7 @@ class ReservationController extends Controller
             'sub_categories' => $model->sub_categories,
             'booking_time' => $model->booking_time,
         );
-        Mail::send('emails.cancel-booking-mail',$data,function ($message) use ($data){
-            $message->from(SITE_MAIL_EMAIL);
-            $message->to($data['email']);
-            $message->subject('Booking Cancellation');
-        }); 
+        app(EmailService::class)->send('booking_cancellation', $data['email'], $data, ['subject' => 'Booking Cancellation']); 
         $this->reservation->delete($id);
         Toastr::info('Cancellation Mail Sent successfully & Booking has been removed', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         // return redirect()->route('reservation.index');

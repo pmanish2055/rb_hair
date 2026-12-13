@@ -70,11 +70,10 @@ class SubscriberController extends Controller
             'subject'=>$request->subject,
             'content'=>$request->message,
         );
-        Mail::send('emails.subscriber-mail',$data,function ($message) use ($data){
-            $message->from($data['from']);
-            $message->bcc($data['email']);
-            $message->subject($data['subject']);
-        });
+        app(\App\Services\Email\EmailService::class)->send('marketing', $data['from'], $data, [
+            'subject' => $data['subject'],
+            'bcc' => $data['email'],
+        ]);
         Toastr::success('Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         return redirect()->route('subscriber.index');
     }

@@ -92,6 +92,27 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->post('section-banner/{id}/update', ['uses' => 'SuperAdmin\Banner\SectionBannerController@update'])->name('section-banner.update')->middleware('permission:banners.manage');
     $router->get('section-banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\SectionBannerController@destroy'])->name('section-banner.destroy')->middleware('permission:banners.manage');
     $router->get('section-banner/search', ['uses' => 'SuperAdmin\Banner\SectionBannerController@search'])->name('section-banner.search')->middleware('permission:banners.manage');
+
+    /*Email Settings Routes*/
+    $router->get('email-accounts', ['uses' => 'SuperAdmin\Email\EmailAccountController@index'])->name('email-account.index')->middleware('permission:email.manage');
+    $router->get('email-accounts/create', ['uses' => 'SuperAdmin\Email\EmailAccountController@create'])->name('email-account.create')->middleware('permission:email.manage');
+    $router->post('email-accounts/store', ['uses' => 'SuperAdmin\Email\EmailAccountController@store'])->name('email-account.store')->middleware('permission:email.manage');
+    $router->get('email-accounts/{id}/edit', ['uses' => 'SuperAdmin\Email\EmailAccountController@edit'])->name('email-account.edit')->middleware('permission:email.manage');
+    $router->post('email-accounts/{id}/update', ['uses' => 'SuperAdmin\Email\EmailAccountController@update'])->name('email-account.update')->middleware('permission:email.manage');
+    $router->get('email-accounts/{id}/destroy', ['uses' => 'SuperAdmin\Email\EmailAccountController@destroy'])->name('email-account.destroy')->middleware('permission:email.manage');
+    $router->post('email-accounts/{id}/test', ['uses' => 'SuperAdmin\Email\EmailAccountController@test'])->name('email-account.test')->middleware('permission:email.manage');
+    $router->get('email-accounts/search', ['uses' => 'SuperAdmin\Email\EmailAccountController@search'])->name('email-account.search')->middleware('permission:email.manage');
+    $router->get('email-routing', ['uses' => 'SuperAdmin\Email\EmailRoutingController@index'])->name('email-routing.index')->middleware('permission:email.manage');
+    $router->post('email-routing/update', ['uses' => 'SuperAdmin\Email\EmailRoutingController@update'])->name('email-routing.update')->middleware('permission:email.manage');
+    $router->get('email-templates', ['uses' => 'SuperAdmin\Email\EmailTemplateController@index'])->name('email-template.index')->middleware('permission:email.manage');
+    $router->get('email-templates/create', ['uses' => 'SuperAdmin\Email\EmailTemplateController@create'])->name('email-template.create')->middleware('permission:email.manage');
+    $router->post('email-templates/store', ['uses' => 'SuperAdmin\Email\EmailTemplateController@store'])->name('email-template.store')->middleware('permission:email.manage');
+    $router->get('email-templates/{id}/edit', ['uses' => 'SuperAdmin\Email\EmailTemplateController@edit'])->name('email-template.edit')->middleware('permission:email.manage');
+    $router->post('email-templates/{id}/update', ['uses' => 'SuperAdmin\Email\EmailTemplateController@update'])->name('email-template.update')->middleware('permission:email.manage');
+    $router->get('email-templates/{id}/destroy', ['uses' => 'SuperAdmin\Email\EmailTemplateController@destroy'])->name('email-template.destroy')->middleware('permission:email.manage');
+    $router->get('email-templates/search', ['uses' => 'SuperAdmin\Email\EmailTemplateController@search'])->name('email-template.search')->middleware('permission:email.manage');
+    $router->get('email-logs', ['uses' => 'SuperAdmin\Email\EmailLogController@index'])->name('email-log.index')->middleware('permission:email.manage');
+    $router->post('email-logs/{id}/retry', ['uses' => 'SuperAdmin\Email\EmailLogController@retry'])->name('email-log.retry')->middleware('permission:email.manage');
     
     /*Map*/
     // $router->get('map', ['uses' => 'SuperAdmin\MapController@showMap'])->name('map.show'); // disabled: MapController missing

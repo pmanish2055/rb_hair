@@ -124,6 +124,11 @@
                                     <a href="{{route('phorest-setting.edit')}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-plug"></i></span><span class="pcoded-mtext">Phorest API</span></a>
                                 </li>
                                 @endif
+                                @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('email.manage'))
+                                <li data-username="Email Settings" class="nav-item">
+                                    <a href="{{route('email-account.index')}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-envelope"></i></span><span class="pcoded-mtext">Email Settings</span></a>
+                                </li>
+                                @endif
                             </ul>
                     </li>
                 

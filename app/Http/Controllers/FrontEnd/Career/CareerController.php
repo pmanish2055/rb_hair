@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Input;
 use Carbon\Carbon;
 use App\Http\Requests\FrontEnd\Career\CareerRequest;
+use App\Services\Email\EmailService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
 
@@ -70,20 +71,15 @@ public function sendDetail(CareerRequest $request)
     ];
 
     try {
-        Mail::send('emails.career-mail', $data, function ($message) use ($data) {
-            $message->from(config('mail.from.address', 'info@rbhairlounge.com.au'), config('mail.from.name', 'RB Hair & Beauty Lounge'));
-            $message->replyTo($data['from'], $data['name']);
-            $message->to($data['email']);
-            $message->cc(['tpasu07@gmail.com']);
-            $message->subject('New Career Application - ' . $data['name']);
-
-            if (!empty($data['cvFile'])) {
-                $message->attach($data['cvFile']->getRealPath(), [
-                    'as'   => $data['cvFile']->getClientOriginalName(),
-                    'mime' => $data['cvFile']->getMimeType(),
-                ]);
-            }
-        });
+        $mailOptions = [
+            'subject' => 'New Career Application - ' . $data['name'],
+            'cc' => ['tpasu07@gmail.com'],
+            'reply_to' => [$data['from'], $data['name']],
+        ];
+        if (!empty($data['cvFile'])) {
+            $mailOptions['attachments'] = [$data['cvFile']];
+        }
+        app(EmailService::class)->send('career_application', $data['email'], $data, $mailOptions);
     } catch (\Throwable $e) {
         \Log::error('Career form mail failed: ' . $e->getMessage(), [
             'name' => $request->name,

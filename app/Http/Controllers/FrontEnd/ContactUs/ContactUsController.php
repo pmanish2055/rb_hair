@@ -51,12 +51,11 @@ class ContactUsController extends Controller
             'phone'=>$request->phone,
             'content'=>$request->message,
         );
-        Mail::send('emails.contact-mail',$data,function ($message) use ($data){
-            $message->from($data['from']);
-            $message->to($data['email']);
-            $message->cc(['rbhairlounge@gmail.com']);
-            $message->subject('Contact Message');
-        });
+        app(\App\Services\Email\EmailService::class)->send('contact_form', $data['email'], $data, [
+            'subject' => 'Contact Message',
+            'cc' => ['rbhairlounge@gmail.com'],
+            'reply_to' => [$data['from'], $data['name']],
+        ]);
         return Redirect::back()->with('message', 'Your Messages submitted successfully. Thank you !');
     }
 }

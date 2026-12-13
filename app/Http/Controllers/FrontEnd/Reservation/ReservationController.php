@@ -18,6 +18,7 @@ use App\Models\Model\SuperAdmin\Service\ServiceCategory;
 use App\Models\Model\SuperAdmin\Staff\Staff;
 use App\Models\Service\SuperAdmin\Reservation\ReservationService;
 use App\Services\Stripe\StripeService;
+use App\Services\Email\EmailService;
 use Illuminate\Support\Str;
 
 class ReservationController extends Controller
@@ -190,22 +191,17 @@ class ReservationController extends Controller
         // Send notification emails (non-fatal: booking is already saved)
         $mailWarning = false;
         try {
-            $fromAddress = config('mail.from.address', 'info@rbhairlounge.com.au');
-            $fromName = config('mail.from.name', env('SITE_TITLE', 'RB Hair & Beauty Lounge'));
+            $emailService = app(EmailService::class);
 
-            Mail::send('emails.reservation-mail', $data, function ($message) use ($data, $fromAddress, $fromName) {
-                $message->from($fromAddress, $fromName)
-                        ->replyTo($data['email'], $data['name'])
-                        ->to('info1@rbhairlounge.com.au')
-                        ->cc(['rbhairlounge@gmail.com'])
-                        ->subject('New Booking Info');
-            });
+            $emailService->send('booking_admin', 'info1@rbhairlounge.com.au', $data, [
+                'subject' => 'New Booking Info',
+                'cc' => ['rbhairlounge@gmail.com'],
+                'reply_to' => [$data['email'], $data['name']],
+            ]);
 
-            Mail::send('emails.booking-mail', $data, function ($message) use ($data, $fromAddress, $fromName) {
-                $message->from($fromAddress, $fromName)
-                        ->to($data['email'])
-                        ->subject('Appointment Request Sent for ' . env('SITE_TITLE', 'RB Hair & Beauty Lounge'));
-            });
+            $emailService->send('booking_customer', $data['email'], $data, [
+                'subject' => 'Appointment Request Sent for ' . env('SITE_TITLE', 'RB Hair & Beauty Lounge'),
+            ]);
         } catch (\Exception $mailException) {
             $mailWarning = true;
             \Log::warning('Appointment saved but email notification failed: ' . $mailException->getMessage(), [
