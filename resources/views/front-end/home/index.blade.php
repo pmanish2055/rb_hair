@@ -334,7 +334,7 @@
           </div>
           <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity"></div>
           <div class="absolute left-3 bottom-3 right-3">
-            <span class="inline-flex items-center gap-1.5 text-white text-[11px] uppercase tracking-[0.1em] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">View <span class="material-symbols-outlined text-[15px]">arrow_forward</span></span>
+            <span class="inline-flex items-center gap-1.5 text-white text-[11px] uppercase tracking-[0.1em] font-semibold transition-opacity">View <span class="material-symbols-outlined text-[15px]">arrow_forward</span></span>
           </div>
         </a>
       @empty

@@ -176,6 +176,14 @@ class Video extends Model
     public function thumbnailUrl()
     {
         if (!empty($this->thumbnail)) {
+            // Prefer the generated thumbnail; fall back to the original upload
+            // when thumbnail generation failed (e.g. very large image).
+            if (file_exists(public_path('uploads/Video/thumbnail/' . $this->thumbnail))) {
+                return asset('uploads/Video/thumbnail/' . $this->thumbnail);
+            }
+            if (file_exists(public_path('uploads/Video/' . $this->thumbnail))) {
+                return asset('uploads/Video/' . $this->thumbnail);
+            }
             return asset('uploads/Video/thumbnail/' . $this->thumbnail);
         }
 

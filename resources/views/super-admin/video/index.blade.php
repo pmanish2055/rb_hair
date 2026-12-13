@@ -55,9 +55,9 @@
                                                         <td>
                                                             @php $videoThumb = $video->thumbnailUrl(); @endphp
                                                             @if($videoThumb)
-                                                                <img src="{{ $videoThumb }}" alt="{{ $video->title }}" style="width:52px;height:64px;object-fit:cover;border-radius:8px;">
+                                                                <img src="{{ $videoThumb }}" alt="{{ $video->title }}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;" onerror="this.onerror=null;this.src='{{ !empty($video->thumbnail) ? asset('uploads/Video/'.$video->thumbnail) : $videoThumb }}';">
                                                             @else
-                                                                <span style="display:inline-flex;width:52px;height:64px;border-radius:8px;background:#145C39;color:#fff;align-items:center;justify-content:center;font-size:18px;"><i class="fas fa-play"></i></span>
+                                                                <span style="display:inline-flex;width:56px;height:56px;border-radius:8px;background:#145C39;color:#fff;align-items:center;justify-content:center;font-size:18px;"><i class="fas fa-play"></i></span>
                                                             @endif
                                                         </td>
                                                         <td>

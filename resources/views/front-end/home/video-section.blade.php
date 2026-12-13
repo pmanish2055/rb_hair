@@ -65,7 +65,7 @@
           @endphp
           <button
             type="button"
-            class="rb-video-card group relative shrink-0 snap-start w-[238px] sm:w-[264px] lg:w-[284px] text-left rounded-[20px] bg-white border border-[#EAE2D2] shadow-[0_10px_30px_rgba(20,92,57,0.08)] transition-all duration-300 hover:shadow-[0_22px_45px_rgba(20,92,57,0.16)] hover:-translate-y-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
+            class="rb-video-card group relative shrink-0 snap-start w-[212px] sm:w-[228px] lg:w-[242px] text-left rounded-[18px] bg-white border border-[#EAE2D2] shadow-[0_10px_30px_rgba(20,92,57,0.08)] transition-all duration-300 hover:shadow-[0_20px_42px_rgba(20,92,57,0.16)] hover:-translate-y-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
             data-rb-video-card
             data-title="{{ $videoItem->title }}"
             data-platform="{{ $videoItem->platform_label }}"
@@ -76,10 +76,10 @@
             data-vertical="{{ $vVertical }}"
             aria-label="Play video: {{ $videoItem->title }}"
           >
-            <span class="relative block aspect-[4/5] overflow-hidden rounded-t-[20px] bg-[#EEF3EE]">
-              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-6 text-center" style="background:linear-gradient(160deg,#EAF2EA 0%,#F7F4EC 100%);">
-                <span class="material-symbols-outlined text-[#145C39]/25" style="font-size:58px;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
-                <span class="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#145C39]/45">{{ $videoItem->platform_label }}</span>
+            <span class="relative block aspect-[1/1] overflow-hidden rounded-t-[18px] bg-[#EEF3EE]">
+              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center" style="background:linear-gradient(160deg,#EAF2EA 0%,#F7F4EC 100%);">
+                <span class="material-symbols-outlined" style="font-size:52px;color:rgba(20,92,57,0.25);font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                <span class="text-[10px] uppercase tracking-[0.18em] font-semibold" style="color:rgba(20,92,57,0.5);">{{ $videoItem->platform_label }}</span>
               </span>
 
               @if($vThumb)
@@ -95,30 +95,30 @@
 
               <span class="absolute inset-0 bg-[#145C39]/0 transition-colors duration-300 group-hover:bg-[#145C39]/10"></span>
 
-              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold text-[#145C39] shadow-sm">
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold shadow-sm" style="color:#145C39 !important;">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#0F9948]"></span>
                 {{ $videoItem->platform_label }}
               </span>
 
-              <span class="absolute bottom-3.5 right-3.5 w-12 h-12 rounded-full bg-white text-[#145C39] flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#145C39] group-hover:text-white">
-                <span class="material-symbols-outlined text-[24px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
+              <span class="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#145C39]" style="color:#145C39 !important;">
+                <span class="material-symbols-outlined text-[22px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
               </span>
             </span>
 
-            <span class="block px-5 pt-4 pb-5">
-              <span class="block text-[10px] uppercase tracking-[0.16em] font-bold text-[#0F9948] mb-1.5">{{ $videoItem->platform_label }}</span>
-              <span class="block text-[15.5px] font-semibold leading-snug text-[#292D29] line-clamp-2 min-h-[44px]">{{ $videoItem->title }}</span>
+            <span class="block px-4 pt-3.5 pb-4">
+              <span class="block text-[10px] uppercase tracking-[0.16em] font-bold mb-1" style="color:#0F9948 !important;">{{ $videoItem->platform_label }}</span>
+              <span class="block text-[15px] font-semibold leading-snug line-clamp-2 min-h-[42px]" style="color:#292D29 !important;">{{ $videoItem->title }}</span>
               @if($videoItem->description)
-                <span class="block text-[13px] leading-relaxed text-[#655D53] line-clamp-2 min-h-[40px] mt-1.5">{{ $videoItem->description }}</span>
+                <span class="block text-[12.5px] leading-relaxed line-clamp-2 min-h-[38px] mt-1" style="color:#655D53 !important;">{{ $videoItem->description }}</span>
               @else
-                <span class="block min-h-[40px] mt-1.5" aria-hidden="true"></span>
+                <span class="block min-h-[38px] mt-1" aria-hidden="true"></span>
               @endif
-              <span class="flex items-center justify-between mt-3 pt-3.5" style="border-top:1px solid #F1EBDF;">
-                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold text-[#145C39]">
+              <span class="flex items-center justify-between mt-2.5 pt-3" style="border-top:1px solid #F1EBDF;">
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold" style="color:#145C39 !important;">
                   {{ $vWatchLabel }}
                   <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </span>
-                <span class="material-symbols-outlined text-[#D6C5A5] text-[20px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                <span class="material-symbols-outlined text-[20px]" style="color:#D6C5A5 !important;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
               </span>
             </span>
           </button>

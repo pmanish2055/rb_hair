@@ -194,10 +194,19 @@ class VideoController extends Controller
             if (!file_exists($thumbnailDirectory)) {
                 mkdir($thumbnailDirectory, 0777, true);
             }
-            Image::make($directory . '/' . $filename)
-                ->fit(900, 1125)
-                ->save($thumbnailDirectory . '/' . $filename);
+            if (function_exists('ini_set')) {
+                @ini_set('memory_limit', '256M');
+            }
+            $image = Image::make($directory . '/' . $filename);
+            if ($image->width() > 1600 || $image->height() > 1600) {
+                $image->resize(1600, 1600, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+            }
+            $image->fit(900, 900)->save($thumbnailDirectory . '/' . $filename);
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Video thumbnail generation failed for ' . $filename . ': ' . $e->getMessage());
             // Keep the original upload; frontend falls back to it if the thumbnail is missing.
         }
 
