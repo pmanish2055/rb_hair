@@ -39,17 +39,13 @@
             if (file_exists(public_path('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg'))) {
                 $teamImgSrc = asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg');
                 $teamImgFallback = asset('uploads/Gallery/IMG_5036_1691726369.jpeg');
-            } else {
-                foreach (['thumbnail', ''] as $teamSubDir) {
-                    $teamDir = public_path('uploads/Gallery' . ($teamSubDir ? '/' . $teamSubDir : ''));
-                    if (!is_dir($teamDir)) continue;
-                    foreach (scandir($teamDir) as $teamFile) {
-                        if (preg_match('/\.(jpe?g|png|webp)$/i', $teamFile) && is_file($teamDir . '/' . $teamFile)) {
-                            $teamImgSrc = asset('uploads/Gallery' . ($teamSubDir ? '/' . $teamSubDir : '') . '/' . $teamFile);
-                            break 2;
-                        }
-                    }
-                }
+            } elseif (!empty($career_bg->bgimage) && file_exists(public_path('uploads/Page/bg/' . $career_bg->bgimage))) {
+                $teamImgSrc = asset('uploads/Page/bg/' . $career_bg->bgimage);
+            } elseif (!empty($career_bg->image) && file_exists(public_path('uploads/Page/thumbnail/' . $career_bg->image))) {
+                $teamImgSrc = asset('uploads/Page/thumbnail/' . $career_bg->image);
+                $teamImgFallback = asset('uploads/Page/' . $career_bg->image);
+            } elseif (!empty($career_bg->image) && file_exists(public_path('uploads/Page/' . $career_bg->image))) {
+                $teamImgSrc = asset('uploads/Page/' . $career_bg->image);
             }
           @endphp
           @if($teamImgSrc)

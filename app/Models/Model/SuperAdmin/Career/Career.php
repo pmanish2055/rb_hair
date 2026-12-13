@@ -26,19 +26,7 @@ class Career extends Model implements Searchable
             }
         }
 
-        // Fall back to the first real gallery image so cards never show a broken image.
-        foreach (['thumbnail', ''] as $subDir) {
-            $dir = public_path('uploads/Gallery' . ($subDir ? '/' . $subDir : ''));
-            if (!is_dir($dir)) {
-                continue;
-            }
-            foreach (scandir($dir) as $file) {
-                if (preg_match('/\.(jpe?g|png|webp)$/i', $file) && is_file($dir . '/' . $file)) {
-                    return asset('uploads/Gallery' . ($subDir ? '/' . $subDir : '') . '/' . $file);
-                }
-            }
-        }
-
+        // No fallback image: unrelated photos must not stand in for a job.
         return null;
     }
 
