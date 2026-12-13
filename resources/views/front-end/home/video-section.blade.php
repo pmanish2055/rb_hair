@@ -1,0 +1,351 @@
+@if(($videos ?? collect())->count())
+@php
+  $socialIcons = [
+    'facebook' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>',
+    'instagram' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none"/></svg>',
+    'youtube' => '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136C19.505 20.495 12 20.495 12 20.495s7.505 0 9.377-.505A3.017 3.017 0 0023.498 12c0-1.782-.145-3.53-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+  ];
+@endphp
+
+<!-- 4a. Videos -->
+<section class="w-full py-16 lg:py-24 relative overflow-hidden" style="background:linear-gradient(180deg,#F7F4EC 0%,#FBF8F1 100%);">
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(214,197,165,0.35) 0%, rgba(214,197,165,0) 70%);"></div>
+  <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(20,92,57,0.10) 0%, rgba(20,92,57,0) 70%);"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 md:px-10">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8 lg:mb-10">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.24em] font-semibold text-[#145C39] mb-4">
+          <span class="h-px w-9 bg-[#D6C5A5]"></span>
+          Watch · Learn · Be Inspired
+        </span>
+        <h2 class="font-headline-lg text-[36px] lg:text-[44px] leading-[1.15] text-primary font-semibold mb-3">Inside the Lounge, In Motion</h2>
+        <p class="text-[15.5px] sm:text-[16.5px] leading-[1.8] text-on-surface-variant">Transformations, tips and behind-the-scenes moments from our Mortdale salon. Tap any video to play it right here.</p>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        @if(!empty($site_data->instagram))
+          <a href="{{ $site_data->instagram }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+            {!! $socialIcons['instagram'] !!} <span class="hidden sm:inline">Instagram</span>
+          </a>
+        @endif
+        @if(!empty($site_data->facebook))
+          <a href="{{ $site_data->facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+            {!! $socialIcons['facebook'] !!} <span class="hidden sm:inline">Facebook</span>
+          </a>
+        @endif
+        @if(!empty($site_data->youtube))
+          <a href="{{ $site_data->youtube }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-[#145C39]/25 bg-white/80 px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#145C39] hover:text-white transition-colors">
+            {!! $socialIcons['youtube'] !!} <span class="hidden sm:inline">YouTube</span>
+          </a>
+        @endif
+
+        <div class="hidden md:flex items-center gap-2 ml-1">
+          <button type="button" id="rb-video-prev" aria-label="Scroll videos left" class="w-12 h-12 rounded-full border border-[#145C39]/30 bg-white text-[#145C39] flex items-center justify-center shadow-sm transition-all hover:bg-[#145C39] hover:text-white disabled:opacity-40">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <button type="button" id="rb-video-next" aria-label="Scroll videos right" class="w-12 h-12 rounded-full border border-[#145C39]/30 bg-white text-[#145C39] flex items-center justify-center shadow-sm transition-all hover:bg-[#145C39] hover:text-white disabled:opacity-40">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative">
+      <div id="rb-video-scroller" class="rb-video-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory pb-5 pt-3 px-1 -mx-1 cursor-grab select-none">
+        @foreach($videos as $videoItem)
+          @php
+            $vThumb = $videoItem->thumbnailUrl();
+            $vThumbFallback = !empty($videoItem->thumbnail) ? asset('uploads/Video/'.$videoItem->thumbnail) : null;
+            $vEmbed = $videoItem->embedUrl();
+            $vPlayable = $videoItem->playable_url;
+            $vExternal = $videoItem->externalUrl();
+            $vVertical = $videoItem->is_vertical ? '1' : '0';
+            $vWatchLabel = ($vEmbed || $vPlayable) ? 'Watch Video' : 'Watch on ' . $videoItem->platform_label;
+          @endphp
+          <button
+            type="button"
+            class="rb-video-card group relative shrink-0 snap-start w-[252px] sm:w-[284px] lg:w-[304px] text-left rounded-[22px] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
+            data-rb-video-card
+            data-title="{{ $videoItem->title }}"
+            data-platform="{{ $videoItem->platform_label }}"
+            data-source-type="{{ $videoItem->source_type }}"
+            data-embed-url="{{ $vEmbed ?: '' }}"
+            data-playable-url="{{ $vPlayable ?: '' }}"
+            data-external-url="{{ $vExternal ?: '' }}"
+            data-vertical="{{ $vVertical }}"
+            aria-label="Play video: {{ $videoItem->title }}"
+          >
+            <span class="relative block aspect-[4/5] overflow-hidden rounded-[22px] bg-[#145C39] shadow-[0_18px_40px_rgba(20,92,57,0.18)] transition-all duration-500 group-hover:shadow-[0_26px_55px_rgba(20,92,57,0.28)] group-hover:-translate-y-1.5">
+              <span class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center" style="background:linear-gradient(160deg,#1B6B47 0%,#145C39 55%,#0E3B26 100%);">
+                <span class="material-symbols-outlined text-white/25" style="font-size:64px;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                <span class="text-[11px] uppercase tracking-[0.18em] font-semibold text-white/60">{{ $videoItem->platform_label }}</span>
+              </span>
+
+              @if($vThumb)
+                <img
+                  src="{{ $vThumb }}"
+                  alt="{{ $videoItem->title }}"
+                  loading="lazy"
+                  draggable="false"
+                  class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                  onerror="this.onerror=null;{{ $vThumbFallback ? "this.src='" . $vThumbFallback . "';" : "this.remove();" }}"
+                >
+              @endif
+
+              <span class="absolute inset-0" style="background:linear-gradient(180deg, rgba(9,28,18,0.08) 0%, rgba(9,28,18,0) 35%, rgba(9,28,18,0.42) 68%, rgba(9,28,18,0.88) 100%);"></span>
+
+              <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur-sm px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-semibold text-white">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#EDE80B]"></span>
+                {{ $videoItem->platform_label }}
+              </span>
+
+              <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                <span class="absolute w-16 h-16 rounded-full bg-white/35 animate-ping" style="animation-duration:2.2s;"></span>
+                <span class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-white/95 text-[#145C39] flex items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.30)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#0F9948] group-hover:text-white">
+                  <span class="material-symbols-outlined text-[32px] translate-x-[2px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </span>
+
+              <span class="absolute inset-x-0 bottom-0 p-5">
+                <span class="block text-white font-semibold text-[16.5px] leading-snug line-clamp-2 mb-1.5">{{ $videoItem->title }}</span>
+                @if($videoItem->description)
+                  <span class="block text-white/75 text-[13px] leading-relaxed line-clamp-2 mb-3">{{ $videoItem->description }}</span>
+                @endif
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-[#D6C5A5]">
+                  {{ $vWatchLabel }}
+                  <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </span>
+              </span>
+            </span>
+          </button>
+        @endforeach
+      </div>
+
+      <div class="hidden md:block absolute inset-y-0 left-0 w-10 pointer-events-none" style="background:linear-gradient(90deg,#F7F4EC 0%,rgba(247,244,236,0) 100%);"></div>
+      <div class="hidden md:block absolute inset-y-0 right-0 w-10 pointer-events-none" style="background:linear-gradient(-90deg,#FBF8F1 0%,rgba(251,248,241,0) 100%);"></div>
+    </div>
+
+    <div class="flex items-center gap-4 mt-1">
+      <div class="flex-1 h-1.5 rounded-full bg-[#145C39]/10 overflow-hidden">
+        <div id="rb-video-progress" class="h-full rounded-full bg-[#0F9948] transition-all duration-200" style="width:18%;"></div>
+      </div>
+      <span class="text-[11px] uppercase tracking-[0.14em] font-semibold text-on-surface-variant hidden sm:inline">Swipe or use arrows</span>
+    </div>
+  </div>
+</section>
+
+<!-- Video player modal -->
+<div id="rb-video-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="absolute inset-0 bg-[#0B2418]/92 backdrop-blur-sm" data-rb-video-close style="background:rgba(11,36,24,0.92);"></div>
+  <div id="rb-video-panel" class="relative w-full max-w-4xl">
+    <div class="flex items-center justify-between gap-4 mb-3 px-1">
+      <div class="min-w-0">
+        <p id="rb-video-modal-title" class="text-white font-semibold text-[16px] sm:text-[18px] truncate"></p>
+        <p class="text-white/60 text-[11px] uppercase tracking-[0.16em] font-semibold mt-0.5"><span id="rb-video-modal-platform"></span> · RB Hair &amp; Beauty Lounge</p>
+      </div>
+      <button type="button" id="rb-video-close" aria-label="Close video" class="shrink-0 w-11 h-11 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#145C39] border border-white/30 flex items-center justify-center transition-colors">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-black shadow-[0_30px_80px_rgba(0,0,0,0.45)] border border-white/10">
+      <div id="rb-video-frame-wrap" class="relative w-full aspect-video bg-black">
+        <div id="rb-video-frame" class="absolute inset-0 flex items-center justify-center text-white/70 text-sm px-6 text-center"></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-3 px-1">
+      <a id="rb-video-external" href="#" target="_blank" rel="noopener" class="hidden items-center gap-2 rounded-full bg-white px-5 py-2.5 min-h-[42px] text-[11px] uppercase tracking-[0.12em] font-semibold text-[#145C39] hover:bg-[#EDE80B] transition-colors">
+        <span id="rb-video-external-label">Watch on platform</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+      </a>
+      <p class="text-white/55 text-[12px]">Tap outside or press Esc to close</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rb-video-scroller{ scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; }
+  .rb-video-scroller::-webkit-scrollbar{ display:none; width:0; height:0; }
+  .rb-video-scroller.rb-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; }
+</style>
+
+<script>
+(function () {
+  var scroller = document.getElementById('rb-video-scroller');
+  var modal = document.getElementById('rb-video-modal');
+  var panel = document.getElementById('rb-video-panel');
+  var frameWrap = document.getElementById('rb-video-frame-wrap');
+  var frame = document.getElementById('rb-video-frame');
+  var titleEl = document.getElementById('rb-video-modal-title');
+  var platformEl = document.getElementById('rb-video-modal-platform');
+  var externalLink = document.getElementById('rb-video-external');
+  var externalLabel = document.getElementById('rb-video-external-label');
+  var closeBtn = document.getElementById('rb-video-close');
+  var prevBtn = document.getElementById('rb-video-prev');
+  var nextBtn = document.getElementById('rb-video-next');
+  var progress = document.getElementById('rb-video-progress');
+  var lastOpener = null;
+  var suppressClickUntil = 0;
+
+  if (!scroller || !modal || !frame) return;
+
+  function stepSize() {
+    var card = scroller.querySelector('[data-rb-video-card]');
+    return card ? (card.offsetWidth + 20) : 320;
+  }
+
+  function updateChrome() {
+    var max = scroller.scrollWidth - scroller.clientWidth;
+    var pct = max > 0 ? (scroller.scrollLeft / max) : 0;
+    if (progress) progress.style.width = (18 + pct * 82) + '%';
+    if (prevBtn) prevBtn.disabled = scroller.scrollLeft <= 4;
+    if (nextBtn) nextBtn.disabled = scroller.scrollLeft >= max - 4;
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    scroller.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    scroller.scrollBy({ left: stepSize(), behavior: 'smooth' });
+  });
+
+  scroller.addEventListener('scroll', function () { window.requestAnimationFrame(updateChrome); }, { passive: true });
+  window.addEventListener('resize', updateChrome);
+  updateChrome();
+  window.setTimeout(updateChrome, 300);
+
+  // Desktop drag-to-scroll (mouse only); a real drag suppresses the card click.
+  var dragging = false, startX = 0, startScroll = 0, moved = false;
+  scroller.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragging = true; moved = false;
+    startX = event.clientX; startScroll = scroller.scrollLeft;
+  });
+  scroller.addEventListener('pointermove', function (event) {
+    if (!dragging) return;
+    var dx = event.clientX - startX;
+    if (Math.abs(dx) > 6) {
+      moved = true;
+      scroller.classList.add('rb-dragging');
+      scroller.scrollLeft = startScroll - dx;
+    }
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    scroller.classList.remove('rb-dragging');
+    if (moved) suppressClickUntil = Date.now() + 250;
+  }
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('pointerleave', endDrag);
+
+  function mediaTypeFor(url) {
+    var clean = (url || '').split('?')[0].toLowerCase();
+    if (clean.indexOf('.webm') !== -1) return 'video/webm';
+    if (clean.indexOf('.ogg') !== -1 || clean.indexOf('.ogv') !== -1) return 'video/ogg';
+    return 'video/mp4';
+  }
+
+  function openVideo(card) {
+    var embedUrl = card.getAttribute('data-embed-url') || '';
+    var playableUrl = card.getAttribute('data-playable-url') || '';
+    var externalUrl = card.getAttribute('data-external-url') || '';
+    var platform = card.getAttribute('data-platform') || 'Video';
+    var vertical = card.getAttribute('data-vertical') === '1';
+
+    if (!embedUrl && !playableUrl) {
+      if (externalUrl) window.open(externalUrl, '_blank', 'noopener');
+      return;
+    }
+
+    lastOpener = card;
+    if (titleEl) titleEl.textContent = card.getAttribute('data-title') || '';
+    if (platformEl) platformEl.textContent = platform;
+
+    frame.innerHTML = '';
+    frameWrap.style.aspectRatio = '';
+    frameWrap.style.height = '';
+    panel.style.maxWidth = '';
+
+    if (embedUrl) {
+      var iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.title = card.getAttribute('data-title') || 'Video';
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
+      frame.appendChild(iframe);
+
+      if (vertical) {
+        panel.style.maxWidth = '400px';
+        frameWrap.style.aspectRatio = '9 / 16';
+        frameWrap.style.height = 'min(74vh, 640px)';
+      }
+    } else {
+      var video = document.createElement('video');
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;';
+      var source = document.createElement('source');
+      source.src = playableUrl;
+      source.type = mediaTypeFor(playableUrl);
+      video.appendChild(source);
+      video.innerHTML += 'Your browser does not support video playback.';
+      frame.appendChild(video);
+
+      if (vertical) {
+        panel.style.maxWidth = '400px';
+        frameWrap.style.aspectRatio = '9 / 16';
+        frameWrap.style.height = 'min(74vh, 640px)';
+      }
+    }
+
+    if (externalUrl) {
+      externalLink.href = externalUrl;
+      externalLabel.textContent = 'Watch on ' + platform;
+      externalLink.classList.remove('hidden');
+      externalLink.classList.add('inline-flex');
+    } else {
+      externalLink.classList.add('hidden');
+      externalLink.classList.remove('inline-flex');
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeVideo() {
+    var video = frame.querySelector('video');
+    if (video) { try { video.pause(); } catch (e) {} }
+    frame.innerHTML = '';
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+    if (lastOpener && lastOpener.focus) lastOpener.focus({ preventScroll: true });
+  }
+
+  scroller.addEventListener('click', function (event) {
+    if (Date.now() < suppressClickUntil) return;
+    var card = event.target.closest ? event.target.closest('[data-rb-video-card]') : null;
+    if (!card) return;
+    event.preventDefault();
+    openVideo(card);
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeVideo);
+  var backdrop = modal.querySelector('[data-rb-video-close]');
+  if (backdrop) backdrop.addEventListener('click', closeVideo);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeVideo();
+  });
+})();
+</script>
+@endif

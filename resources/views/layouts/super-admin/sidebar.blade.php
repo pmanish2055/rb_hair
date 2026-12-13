@@ -50,6 +50,12 @@
 
                                 </li>
                                 @endif
+                                @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('videos.manage'))
+                                <li data-username="widget Statistic Data Table User card Chart" class="nav-item ">
+                                    <a href="{{route('video.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-play-circle"></i></span><span class="pcoded-mtext">Videos</span></a>
+
+                                </li>
+                                @endif
                                 @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('albums.manage'))
                                 <li data-username="icons Feather Fontawsome flag material simple line themify" class="nav-item ">
                                     <a href="{{route('albums.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-images"></i></span><span class="pcoded-mtext">Albums</span></a>

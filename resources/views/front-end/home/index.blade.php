@@ -232,65 +232,185 @@
 
 @include('front-end.banner.section', ['placement' => 'home_after_services'])
 
-<!-- 4. Featured Products -->
-<section class="w-full py-20 lg:py-24 bg-white">
+<!-- 4. Products Banner -->
+<section class="w-full py-16 lg:py-24 bg-white">
   <div class="max-w-7xl mx-auto px-6 md:px-10">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-      <div>
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Home Hair Care</span>
-        <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">Featured Products</h2>
-      </div>
-      <a class="text-[13px] uppercase tracking-wider font-semibold text-primary border-b-2 border-primary pb-0.5 self-start sm:self-auto" href="{{ route('productList') }}">Shop All Products</a>
-    </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 lg:gap-x-8 gap-y-10 md:gap-y-12">
-      @forelse(($featuredProducts ?? collect())->take(4) as $product)
-        @php
-          $pImg = $product->image ? asset('uploads/Product/thumbnail/'.$product->image) : asset('resources/front-end/images/no-image.jpg');
-          $pPrice = (float) $product->price;
-          $pSale = (float) $product->sale_price;
-          $pHasSale = $pSale > 0 && ($pPrice <= 0 || $pSale < $pPrice);
-          $pCurrent = $pHasSale ? $pSale : $pPrice;
-          $pDiscount = ($pHasSale && $pPrice > 0) ? (int) round((1 - ($pSale / $pPrice)) * 100) : 0;
-          $pPopular = (($product->popular_product ?? 'no') === 'yes');
-        @endphp
-        <article class="product-item group relative flex flex-col">
-          <a href="{{ route('product', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-[#FBF8F1] rounded-xl border border-surface-container-highest/70 p-4 sm:p-5">
-            @if($pDiscount > 0 || $pPopular)
-              <div class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
-                @if($pDiscount > 0)
-                  <span class="bg-[#EDE80B] text-[#292D29] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">{{ $pDiscount }}% Off</span>
-                @endif
-                @if($pPopular)
-                  <span class="bg-[#292D29] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1.5 leading-none rounded-sm">Bestseller</span>
-                @endif
-              </div>
-            @endif
-            <div class="w-full h-full flex items-center justify-center overflow-hidden rounded-lg">
-              <img alt="{{ $product->title }}" loading="lazy" class="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" src="{{ $pImg }}">
+    @php
+      $bannerProducts = ($featuredProducts ?? collect())->values();
+      $bannerMain = $bannerProducts->get(0);
+      $bannerSecond = $bannerProducts->get(1);
+      $bannerThird = $bannerProducts->get(2);
+      $bannerMainImg = $bannerMain && $bannerMain->image ? asset('uploads/Product/thumbnail/'.$bannerMain->image) : null;
+      $bannerMainFull = $bannerMain && $bannerMain->image ? asset('uploads/Product/'.$bannerMain->image) : null;
+      $bannerSecondImg = $bannerSecond && $bannerSecond->image ? asset('uploads/Product/thumbnail/'.$bannerSecond->image) : null;
+      $bannerThirdImg = $bannerThird && $bannerThird->image ? asset('uploads/Product/thumbnail/'.$bannerThird->image) : null;
+      $fallbackImg = asset('uploads/Gallery/thumbnail/IMG_5036_1691726369.jpeg');
+      $mainPrice = $bannerMain ? (float) $bannerMain->price : 0;
+      $mainSale = $bannerMain ? (float) $bannerMain->sale_price : 0;
+      $mainHasSale = $mainSale > 0 && ($mainPrice <= 0 || $mainSale < $mainPrice);
+      $mainCurrent = $mainHasSale ? $mainSale : $mainPrice;
+      $mainDiscount = ($mainHasSale && $mainPrice > 0) ? (int) round((1 - ($mainSale / $mainPrice)) * 100) : 0;
+      $mainPopular = $bannerMain && (($bannerMain->popular_product ?? 'no') === 'yes');
+    @endphp
+
+    <div class="rb-products-banner reveal-scale relative overflow-hidden rounded-[28px] shadow-[0_30px_80px_rgba(20,92,57,0.22)]" style="background:linear-gradient(120deg,#0E3B26 0%,#145C39 48%,#1E7A50 100%);border:1px solid rgba(214,197,165,0.35);">
+      <div class="absolute -top-28 -right-20 w-[420px] h-[420px] rounded-full pointer-events-none" style="border:1.5px solid rgba(214,197,165,0.28);"></div>
+      <div class="absolute -top-10 -right-4 w-[300px] h-[300px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(214,197,165,0.20) 0%, rgba(214,197,165,0) 70%);"></div>
+      <div class="absolute -bottom-36 -left-24 w-[380px] h-[380px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 70%);"></div>
+      <span aria-hidden="true" class="absolute -bottom-8 right-4 font-headline-lg font-semibold text-white/[0.05] select-none pointer-events-none leading-none" style="font-size:clamp(110px,18vw,220px);">RB</span>
+
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-5 px-8 pt-12 pb-10 sm:px-12 lg:px-14 lg:py-16 relative z-10">
+          <span class="inline-flex items-center gap-2.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm px-4 py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold text-[#F3E9D2] mb-7">
+            <span class="material-symbols-outlined text-[16px] text-[#EDE80B]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">auto_awesome</span>
+            Salon Favourites · In-Store Edit
+          </span>
+
+          <h2 class="font-headline-lg text-[38px] sm:text-[48px] lg:text-[56px] leading-[1.08] text-white font-semibold mb-5">
+            Take the <em class="text-[#E8D9B8]">salon</em><br>
+            home with you
+          </h2>
+
+          <p class="text-[15.5px] sm:text-[17px] leading-[1.8] text-[#E4F0E9] max-w-md mb-9">
+            The same professional products we use in our chairs — hand-picked care to keep your colour, shine and style looking fresh between visits.
+          </p>
+
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 mb-10">
+            <a href="{{ route('productList') }}" class="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#FBF8F1] px-8 py-4 min-h-[52px] text-[12px] uppercase tracking-[0.16em] font-semibold shadow-[0_14px_30px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-px hover:bg-white" style="color:#145C39 !important;font-family:'Poppins',sans-serif;">
+              Shop All Products
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="{{ route('appointment') }}" class="inline-flex items-center justify-center gap-2.5 rounded-full border border-white/45 bg-white/5 px-8 py-4 min-h-[52px] text-[12px] uppercase tracking-[0.16em] font-semibold transition-all duration-300 hover:bg-white/15 hover:-translate-y-px" style="color:#ffffff !important;font-family:'Poppins',sans-serif;">
+              Book Appointment
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-8" style="border-top:1px solid rgba(255,255,255,0.16);">
+            <div>
+              <span class="material-symbols-outlined text-[#E8D9B8] text-[22px] mb-1.5 block" aria-hidden="true">workspace_premium</span>
+              <p class="text-[11px] sm:text-[12px] uppercase tracking-[0.12em] font-semibold text-white leading-relaxed">Professional<br>Brands</p>
             </div>
-          </a>
-          <div class="pt-4 sm:pt-5 text-center flex flex-col flex-1">
-            <h3 class="text-[11px] sm:text-[12.5px] font-semibold uppercase tracking-[0.06em] leading-[1.55] text-[#292D29] mb-2 px-1">
-              <a href="{{ route('product', $product->slug) }}" class="hover:text-primary transition-colors">{{ $product->title }}</a>
-            </h3>
-            <div class="mt-auto flex items-center justify-center gap-2 flex-wrap">
-              @if($pCurrent > 0)
-                <span class="text-[14px] sm:text-[15px] font-semibold text-[#292D29]">${{ number_format($pCurrent, 2) }}</span>
-                @if($pHasSale && $pPrice > $pSale)
-                  <span class="text-[12px] sm:text-[13px] text-on-surface-variant line-through">${{ number_format($pPrice, 2) }}</span>
-                @endif
-              @else
-                <span class="text-[12px] uppercase tracking-wider font-semibold text-on-surface-variant">Enquire in salon</span>
-              @endif
+            <div>
+              <span class="material-symbols-outlined text-[#E8D9B8] text-[22px] mb-1.5 block" aria-hidden="true">chat_bubble</span>
+              <p class="text-[11px] sm:text-[12px] uppercase tracking-[0.12em] font-semibold text-white leading-relaxed">Expert Advice<br>In Salon</p>
+            </div>
+            <div>
+              <span class="material-symbols-outlined text-[#E8D9B8] text-[22px] mb-1.5 block" aria-hidden="true">spa</span>
+              <p class="text-[11px] sm:text-[12px] uppercase tracking-[0.12em] font-semibold text-white leading-relaxed">For Healthy,<br>Shiny Hair</p>
             </div>
           </div>
-        </article>
-      @empty
-        <div class="col-span-2 lg:col-span-4 text-on-surface-variant">Featured products will appear here once added.</div>
-      @endforelse
+        </div>
+
+        <div class="lg:col-span-7 relative px-6 pb-12 pt-2 sm:px-10 lg:px-12 lg:py-14 lg:pl-4">
+          <div class="relative mx-auto max-w-[560px] min-h-[380px] sm:min-h-[440px] flex items-center justify-center">
+            @if($bannerSecondImg)
+              <div class="hidden sm:block absolute right-0 top-2 w-44 lg:w-52 rotate-[7deg] rounded-2xl bg-[#FBF8F1] p-3 shadow-[0_24px_45px_rgba(0,0,0,0.28)]">
+                <div class="aspect-square rounded-xl bg-white overflow-hidden flex items-center justify-center p-3">
+                  <img src="{{ $bannerSecondImg }}" alt="{{ $bannerSecond->title }}" loading="lazy" class="max-w-full max-h-full object-contain" onerror="this.onerror=null;this.closest('div').parentElement.style.display='none';">
+                </div>
+                <p class="text-[10px] uppercase tracking-[0.1em] font-semibold text-[#655D53] text-center mt-2.5 px-1 truncate">{{ $bannerSecond->title }}</p>
+              </div>
+            @endif
+
+            <div class="relative z-10 w-full max-w-[340px] sm:max-w-[360px] -rotate-2 rounded-[24px] bg-[#FBF8F1] p-4 sm:p-5 shadow-[0_35px_70px_rgba(0,0,0,0.35)]">
+              <div class="flex items-center justify-between gap-2 mb-3 px-0.5">
+                <span class="text-[10px] uppercase tracking-[0.16em] font-bold text-[#145C39]">Featured</span>
+                <span class="flex flex-wrap justify-end gap-1.5">
+                  @if($mainDiscount > 0)
+                    <span class="bg-[#EDE80B] text-[#292D29] text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-1 leading-none rounded-sm">{{ $mainDiscount }}% Off</span>
+                  @endif
+                  @if($mainPopular)
+                    <span class="bg-[#292D29] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-1 leading-none rounded-sm">Bestseller</span>
+                  @endif
+                </span>
+              </div>
+
+              <a href="{{ $bannerMain ? route('product', $bannerMain->slug) : route('productList') }}" class="block aspect-square rounded-2xl bg-white overflow-hidden flex items-center justify-center p-5 border border-[#EAE2D2]">
+                <img
+                  src="{{ $bannerMainImg ?: $fallbackImg }}"
+                  alt="{{ $bannerMain ? $bannerMain->title : 'RB Hair & Beauty Lounge products' }}"
+                  loading="lazy"
+                  class="max-w-full max-h-full w-auto h-auto object-contain"
+                  onerror="this.onerror=null;this.src='{{ $bannerMainFull ?: $fallbackImg }}';"
+                >
+              </a>
+
+              <div class="pt-4 px-1 pb-1 text-center">
+                @if($bannerMain)
+                  <h3 class="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.06em] text-[#292D29] leading-relaxed mb-2">
+                    <a href="{{ route('product', $bannerMain->slug) }}" class="hover:text-[#145C39] transition-colors">{{ $bannerMain->title }}</a>
+                  </h3>
+                @endif
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                  @if($mainCurrent > 0)
+                    <span class="text-[16px] font-semibold text-[#145C39]">${{ number_format($mainCurrent, 2) }}</span>
+                    @if($mainHasSale && $mainPrice > $mainSale)
+                      <span class="text-[13px] text-on-surface-variant line-through">${{ number_format($mainPrice, 2) }}</span>
+                    @endif
+                  @else
+                    <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-on-surface-variant">Enquire in salon</span>
+                  @endif
+                </div>
+              </div>
+            </div>
+
+            @if($bannerThirdImg)
+              <a href="{{ route('product', $bannerThird->slug) }}" class="absolute left-0 bottom-0 sm:left-2 flex items-center gap-3 rounded-2xl bg-white/95 backdrop-blur p-2.5 pr-4 shadow-[0_18px_40px_rgba(0,0,0,0.28)] max-w-[240px] transition-transform duration-300 hover:-translate-y-1">
+                <span class="w-12 h-12 shrink-0 rounded-xl bg-[#F7F4EC] overflow-hidden flex items-center justify-center p-1.5">
+                  <img src="{{ $bannerThirdImg }}" alt="{{ $bannerThird->title }}" loading="lazy" class="max-w-full max-h-full object-contain" onerror="this.parentElement.style.display='none';">
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-[10px] uppercase tracking-[0.1em] font-semibold text-[#0F9948]">Also Loved</span>
+                  <span class="block text-[12px] font-semibold text-[#292D29] truncate">{{ $bannerThird->title }}</span>
+                </span>
+              </a>
+            @endif
+
+            <div class="absolute -top-2 right-2 sm:top-0 sm:right-6 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none z-20">
+              <svg viewBox="0 0 100 100" class="rb-spin-slow w-full h-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.25)]" aria-hidden="true">
+                <defs><path id="rb-seal-circle" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"/></defs>
+                <circle cx="50" cy="50" r="49" fill="#E8D9B8"/>
+                <circle cx="50" cy="50" r="27" fill="#145C39"/>
+                <text fill="#145C39" style="font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:2.5px;"><textPath href="#rb-seal-circle">SALON APPROVED · RB HAIR ·</textPath></text>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-[#E8D9B8] pointer-events-none" style="transform:translateY(1px);">
+                <span class="material-symbols-outlined text-[26px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">spa</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if($bannerProducts->isNotEmpty())
+        <div class="relative z-10 overflow-hidden py-4" style="border-top:1px solid rgba(255,255,255,0.14);background:rgba(9,28,18,0.22);">
+          <div class="rb-marquee-track flex whitespace-nowrap w-max">
+            @for($repeat = 0; $repeat < 2; $repeat++)
+              <span class="flex items-center">
+                @foreach($bannerProducts as $marqueeProduct)
+                  <span class="text-[11px] sm:text-[12px] uppercase tracking-[0.18em] font-semibold text-white/75 px-5">{{ $marqueeProduct->title }}</span>
+                  <span class="text-[#D6C5A5] text-[10px]" aria-hidden="true">◆</span>
+                @endforeach
+              </span>
+            @endfor
+          </div>
+        </div>
+      @endif
     </div>
   </div>
 </section>
+
+<style>
+  .rb-products-banner .rb-spin-slow{ animation: rbSealSpin 18s linear infinite; }
+  @keyframes rbSealSpin{ to{ transform: rotate(360deg); } }
+  .rb-products-banner .rb-marquee-track{ animation: rbMarquee 30s linear infinite; }
+  .rb-products-banner:hover .rb-marquee-track{ animation-play-state: paused; }
+  @keyframes rbMarquee{ from{ transform: translateX(0); } to{ transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce){
+    .rb-products-banner .rb-spin-slow, .rb-products-banner .rb-marquee-track{ animation: none !important; }
+  }
+</style>
+
+@include('front-end.home.video-section')
 
 <!-- 4b. Gallery Preview -->
 <section class="w-full py-14 lg:py-16 bg-surface-container-lowest border-y border-surface-container-high/40">

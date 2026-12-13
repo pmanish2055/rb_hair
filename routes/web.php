@@ -67,6 +67,15 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->get('banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\BannerController@destroy'])->name('banner.destroy')->middleware('permission:hero.manage');
     $router->get('banner/search', ['uses' => 'SuperAdmin\Banner\BannerController@search'])->name('banner.search')->middleware('permission:hero.manage');
 
+    /*Video Routes*/
+    $router->get('video', ['uses' => 'SuperAdmin\Video\VideoController@index'])->name('video.index')->middleware('permission:videos.manage');
+    $router->get('video/create', ['uses' => 'SuperAdmin\Video\VideoController@create'])->name('video.create')->middleware('permission:videos.manage');
+    $router->post('video/store', ['uses' => 'SuperAdmin\Video\VideoController@store'])->name('video.store')->middleware('permission:videos.manage');
+    $router->get('video/{id}/edit', ['uses' => 'SuperAdmin\Video\VideoController@edit'])->name('video.edit')->middleware('permission:videos.manage');
+    $router->post('video/{id}/update', ['uses' => 'SuperAdmin\Video\VideoController@update'])->name('video.update')->middleware('permission:videos.manage');
+    $router->get('video/{id}/destroy', ['uses' => 'SuperAdmin\Video\VideoController@destroy'])->name('video.destroy')->middleware('permission:videos.manage');
+    $router->get('video/search', ['uses' => 'SuperAdmin\Video\VideoController@search'])->name('video.search')->middleware('permission:videos.manage');
+
     /*Notice Routes*/
     $router->get('notice', ['uses' => 'SuperAdmin\Notice\NoticeController@index'])->name('notice.index')->middleware('permission:banners.manage');
     $router->get('notice/create', ['uses' => 'SuperAdmin\Notice\NoticeController@create'])->name('notice.create')->middleware('permission:banners.manage');

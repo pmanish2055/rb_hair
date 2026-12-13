@@ -54,6 +54,18 @@ class HomeController extends Controller
             ->get();
         $data['featuredProducts'] = Product::where('status','active')->orderBy('order','asc')->take(4)->get();
         $data['galleryImages'] = \App\Models\Model\SuperAdmin\Gallery\Gallery::where('status','active')->orderBy('order','asc')->orderBy('id','desc')->take(6)->get();
+        $data['videos'] = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('videos')) {
+                $data['videos'] = \App\Models\Model\SuperAdmin\Video\Video::where('status', 'active')
+                    ->orderBy('order', 'asc')
+                    ->orderByDesc('id')
+                    ->take(20)
+                    ->get();
+            }
+        } catch (\Exception $e) {
+            $data['videos'] = collect();
+        }
         if ($data['galleryImages']->isEmpty()) {
             $dir = public_path('uploads/Gallery');
             $files = [];
