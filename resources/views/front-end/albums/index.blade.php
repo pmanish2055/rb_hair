@@ -7,13 +7,18 @@
 
 <div class="flex flex-col w-full">
   <!-- Gallery -->
-  <section class="w-full py-14 lg:py-20 bg-surface">
+  <section class="w-full pt-14 lg:pt-20 bg-surface">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
-      <div class="max-w-3xl mb-10 lg:mb-12">
+      <div class="max-w-3xl mb-8">
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
         <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">Gallery</h1>
         <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'Poppins',sans-serif;">Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.</p>
       </div>
+    </div>
+  </section>
+  @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
+  <section class="w-full pb-14 lg:pb-20 bg-surface">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
 
       @if($albumList->count() > 0)
         <div class="flex flex-wrap gap-2 mb-8" id="gallery-filters">
@@ -95,6 +100,7 @@
   #gallery-lightbox.lb-open { opacity: 1; }
   #gallery-lightbox-backdrop { background: rgba(20,20,20,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 </style>
+@include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_bottom'])
 <div id="gallery-lightbox" class="fixed inset-0 z-[100] hidden" aria-hidden="true">
   <div class="absolute inset-0" id="gallery-lightbox-backdrop"></div>
   <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 sm:p-6">

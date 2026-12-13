@@ -56,6 +56,7 @@
 </section>
 
 @if($serviceItems->count() > 0)
+@include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'page_top'])
 <section class="w-full py-space-xl bg-surface-container-low">
   <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
@@ -93,6 +94,7 @@
 </section>
 @endif
 
+@include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'after_listings'])
 <section class="w-full py-space-xl bg-surface">
   <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
@@ -138,5 +140,6 @@
     </div>
   </div>
 </section>
+@include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'page_bottom'])
 </div>
 @endsection

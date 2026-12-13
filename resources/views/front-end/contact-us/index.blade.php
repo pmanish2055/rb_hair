@@ -15,7 +15,7 @@
     </div>
   </section>
 
-  @include('front-end.banner.section', ['placement' => 'contact_page'])
+  @include('front-end.banner.section', ['page' => 'contact', 'anchor' => 'page_top'])
 
   <section class="max-w-7xl mx-auto px-6 md:px-10 py-14 lg:py-20">
     @if(session()->has('message'))
@@ -113,6 +113,7 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'contact', 'anchor' => 'page_bottom'])
 </div>
 @endsection
 

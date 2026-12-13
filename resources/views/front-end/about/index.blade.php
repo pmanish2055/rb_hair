@@ -49,6 +49,7 @@
   </section>
 
   <!-- 2. The Founders -->
+  @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_top'])
   <section class="w-full py-20 lg:py-24 bg-surface-container-low">
     <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-5">
@@ -72,6 +73,7 @@
   </section>
 
   <!-- 3. Core Pillars -->
+  @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'after_story'])
   <section class="w-full py-20 lg:py-24 bg-surface">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="max-w-2xl mb-12">
@@ -126,5 +128,6 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_bottom'])
 </div>
 @endsection

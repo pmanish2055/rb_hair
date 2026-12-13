@@ -47,7 +47,7 @@
     </div>
   </section>
 
-  @include('front-end.banner.section', ['placement' => 'services_page'])
+  @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'page_top'])
 
   <!-- Chapter 01: Hair Services -->
   <section class="service-category-block max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20" id="hair-section">
@@ -86,6 +86,7 @@
   </section>
 
   <!-- Chapter 02: Beauty & Skin -->
+  @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'after_hair'])
   <section class="service-category-block w-full bg-surface-container-low py-16 lg:py-20" id="beauty-section">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-10">
@@ -136,6 +137,7 @@
   </section>
 </div>
 
+@include('front-end.banner.section', ['page' => 'services', 'anchor' => 'page_bottom'])
 <script>
   function filterCategory(category) {
     var hair = document.getElementById('hair-section');

@@ -26,7 +26,7 @@
     </div>
   </section>
 
-  @include('front-end.banner.section', ['placement' => 'products_page'])
+  @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_top'])
 
   <!-- Borderless Product Grid (editorial / storefront style) -->
   <section class="max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20">
@@ -88,6 +88,7 @@
   </section>
 
   <!-- In-Salon Pickup Banner -->
+  @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'after_grid'])
   <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
@@ -98,5 +99,6 @@
       <a class="bg-white text-primary hover:bg-secondary-fixed px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md shrink-0 transition-colors" href="{{ route('appointment') }}">Book Free Chat</a>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_bottom'])
 </div>
 @endsection

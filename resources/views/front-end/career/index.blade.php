@@ -40,6 +40,7 @@
   </section>
 
   <!-- Open Positions -->
+  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_top'])
   <section class="w-full py-16 lg:py-20 bg-surface" id="open-roles">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-12">
@@ -84,6 +85,7 @@
   </section>
 
   <!-- Application Form -->
+  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'after_listings'])
   <section class="w-full py-16 lg:py-20 bg-surface-container-low border-t border-surface-container-highest" id="apply-section">
     <div class="max-w-3xl mx-auto px-6 md:px-10">
       <div class="bg-surface-container-lowest p-8 lg:p-12 rounded-2xl border border-surface-container-highest shadow-sm">
@@ -146,5 +148,6 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_bottom'])
 </div>
 @endsection

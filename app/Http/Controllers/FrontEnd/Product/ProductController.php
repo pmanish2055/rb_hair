@@ -34,6 +34,7 @@ class ProductController extends Controller
 
         // Optional: Path for view logic (if needed in product-list.blade.php)
         $data['path'] = 'ProductList';
+        $data['bannerPage'] = 'products';
         $data['categories'] = \App\Models\Model\SuperAdmin\Product\ProductCategory::where('status','active')->orderBy('order','asc')->get();
 
         return view('front-end.product.product-list', $data);
@@ -72,6 +73,7 @@ class ProductController extends Controller
         $data['meta_keywords'] = $data['model']->seo_keywords;
         $data['meta_description'] = $data['model']->seo_description;
         $data['path'] = 'ProductCategory';
+        $data['bannerPage'] = 'product_categories';
         $data['products'] = Product::whereRaw('FIND_IN_SET(?, category)', [$category->id])
             ->orderBy('created_at', 'desc')
             ->paginate(6);
@@ -92,6 +94,7 @@ class ProductController extends Controller
             ->where('title', 'LIKE', '%' . $key . '%')
             ->paginate(6);
         $data['bredcrumb'] = "Search Product";
+        $data['bannerPage'] = 'products';
         $data['popular_products'] = Product::where('popular_product', 'yes')
             ->orderBy('order', 'asc')
             ->get();

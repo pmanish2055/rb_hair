@@ -46,6 +46,8 @@
                                                             <th>Image</th>
                                                             <th>Title</th>
                                                             <th>Placement</th>
+                                                            <th>Layout</th>
+                                                            <th>Schedule</th>
                                                             <th>Button</th>
                                                             <th>Status</th>
                                                             <th>Action</th>
@@ -61,7 +63,7 @@
                                                             @if($banner->image)
                                                             <div class="image-trap">
                                                                 <a href="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class=" img-responsive">
-                                                                    <img class="" style="width:96px;border-radius:8px;" src="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" alt="{{ $banner->title }}">
+                                                                    <img class="" style="width:96px;border-radius:8px;" src="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" alt="{{ $banner->title }}" onerror="this.onerror=null;this.src='{{asset('uploads/SectionBanner/'.$banner->image)}}';">
                                                                     <div class="g-title">
                                                                         <i class="fa fa-search"></i>
                                                                     </div>
@@ -77,7 +79,28 @@
                                                                 <small class="text-muted">{{ $banner->subtitle }}</small>
                                                             @endif
                                                         </td>
-                                                        <td><span class="label theme-bg2 text-white f-12">{{ $banner->placement_text }}</span></td>
+                                                        <td>
+                                                            <span class="label theme-bg2 text-white f-12">{{ $banner->placement_text }}</span>
+                                                            @if($banner->zone)<div><small class="text-muted">{{ ucwords($banner->zone) }} of page</small></div>@endif
+                                                        </td>
+                                                        <td>
+                                                            <span class="text-muted">{{ $banner->layout_text }}</span>
+                                                            @if($banner->banner_width)<div><small class="text-muted">{{ ucwords(str_replace('_', ' ', $banner->banner_width)) }} width</small></div>@endif
+                                                        </td>
+                                                        <td>
+                                                            @if($banner->start_date || $banner->end_date)
+                                                                <small class="text-muted">
+                                                                    {{ $banner->start_date ? \Illuminate\Support\Carbon::parse($banner->start_date)->format('d M Y') : 'Any time' }}
+                                                                    &rarr;
+                                                                    {{ $banner->end_date ? \Illuminate\Support\Carbon::parse($banner->end_date)->format('d M Y') : 'No end' }}
+                                                                </small>
+                                                                @if(!$banner->isCurrentlyLive())
+                                                                    <div><span class="badge badge-warning">Scheduled</span></div>
+                                                                @endif
+                                                            @else
+                                                                <span class="text-muted">Always</span>
+                                                            @endif
+                                                        </td>
                                                         <td>
                                                             @if($banner->button_text)
                                                                 <span class="text-muted">{{ $banner->button_text }}</span>

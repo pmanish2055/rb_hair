@@ -40,7 +40,7 @@
 
                                 </li>
                                 <li data-username="widget Statistic Data Table User card Chart" class="nav-item ">
-                                    <a href="{{route('section-banner.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-image"></i></span><span class="pcoded-mtext">Banners</span></a>
+                                    <a href="{{route('section-banner.index')}}" class="nav-link"><span class="pcoded-micon"><i class="fas fa-image"></i></span><span class="pcoded-mtext">Page Banners</span></a>
 
                                 </li>
                                 @endif

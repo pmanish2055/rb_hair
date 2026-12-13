@@ -5,9 +5,13 @@ namespace App\Http\Controllers\SuperAdmin\Banner;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ImageController;
 use App\Http\Requests\SuperAdmin\Banner\SectionBannerRequest;
+use App\Models\Model\SuperAdmin\Banner\SectionBanner;
 use App\Models\Service\SuperAdmin\Banner\SectionBannerService;
 use App\Helpers\DbHelper as DbHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Intervention\Image\Facades\Image;
 use Kamaln7\Toastr\Facades\Toastr;
 
 class SectionBannerController extends Controller
@@ -36,11 +40,17 @@ class SectionBannerController extends Controller
 
     public function store(SectionBannerRequest $request)
     {
-        $bannerInfo = $request->only([
-            'title', 'subtitle', 'content', 'button_text', 'button_link', 'placement', 'status',
-        ]);
+        $bannerInfo = $this->bannerData($request);
         $bannerInfo['order'] = DbHelper::nextSortOrder('section_banners');
-        $bannerInfo['image'] = $this->imageController->saveImg($request, 'SectionBanner', 1600, 560);
+        $bannerInfo['image'] = null;
+        $bannerInfo['mobile_image'] = null;
+
+        if ($request->hasFile('image')) {
+            $bannerInfo['image'] = $this->imageController->saveImg($request, 'SectionBanner', 1600, 560);
+        }
+        if ($request->hasFile('mobile_image')) {
+            $bannerInfo['mobile_image'] = $this->saveMobileImage($request);
+        }
 
         if ($this->sectionBanner->create($bannerInfo)) {
             Toastr::success('Banner created successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
@@ -76,13 +86,30 @@ class SectionBannerController extends Controller
             return redirect()->route('section-banner.index');
         }
 
-        $bannerInfo = $request->only([
-            'title', 'subtitle', 'content', 'button_text', 'button_link', 'placement', 'status',
-        ]);
+        $bannerInfo = $this->bannerData($request);
+        $bannerInfo['image'] = $banner->image;
+        $bannerInfo['mobile_image'] = $banner->mobile_image;
 
-        if ($request->hasFile('image')) {
+        if ($request->boolean('remove_image') && !empty($banner->image)) {
             $this->imageController->deleteImg('SectionBanner', $banner->image);
+            $bannerInfo['image'] = null;
+        }
+        if ($request->hasFile('image')) {
+            if (!empty($banner->image)) {
+                $this->imageController->deleteImg('SectionBanner', $banner->image);
+            }
             $bannerInfo['image'] = $this->imageController->saveImg($request, 'SectionBanner', 1600, 560);
+        }
+
+        if ($request->boolean('remove_mobile_image') && !empty($banner->mobile_image)) {
+            $this->deleteMobileImage($banner->mobile_image);
+            $bannerInfo['mobile_image'] = null;
+        }
+        if ($request->hasFile('mobile_image')) {
+            if (!empty($banner->mobile_image)) {
+                $this->deleteMobileImage($banner->mobile_image);
+            }
+            $bannerInfo['mobile_image'] = $this->saveMobileImage($request);
         }
 
         if ($this->sectionBanner->update($id, $bannerInfo)) {
@@ -100,6 +127,9 @@ class SectionBannerController extends Controller
 
         if ($banner && $this->sectionBanner->delete($id)) {
             $this->imageController->deleteImg('SectionBanner', $banner->image);
+            if (!empty($banner->mobile_image)) {
+                $this->deleteMobileImage($banner->mobile_image);
+            }
             Toastr::success('Banner deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         } else {
             Toastr::error('Problem in deleting Banner', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
@@ -115,5 +145,74 @@ class SectionBannerController extends Controller
         $show_search = 'yes';
 
         return view('super-admin.section-banner.index', compact('banners', 'show_search'));
+    }
+
+    protected function bannerData(SectionBannerRequest $request)
+    {
+        $data = $request->only([
+            'title', 'subtitle', 'content', 'button_text', 'button_link', 'image_link',
+            'page', 'anchor', 'layout', 'banner_width', 'text_align', 'vertical_align',
+            'image_position', 'bg_color', 'desktop_height', 'mobile_height',
+            'start_date', 'end_date', 'status',
+        ]);
+
+        $data['zone'] = SectionBanner::zoneForAnchor($data['page'] ?? 'home', $data['anchor'] ?? 'page_top');
+
+        // Keep the legacy placement column in sync for backward compatibility.
+        $legacyMap = config('banner_placements.legacy', []);
+        $legacyKey = null;
+        foreach ($legacyMap as $key => $target) {
+            if (($target['page'] ?? null) === ($data['page'] ?? null) && ($target['anchor'] ?? null) === ($data['anchor'] ?? null)) {
+                $legacyKey = $key;
+                break;
+            }
+        }
+        $data['placement'] = $legacyKey ?: (($data['page'] ?? 'home') . '_' . ($data['anchor'] ?? 'page_top'));
+
+        $data['start_date'] = !empty($request->input('start_date')) ? $request->input('start_date') : null;
+        $data['end_date'] = !empty($request->input('end_date')) ? $request->input('end_date') : null;
+
+        return $data;
+    }
+
+    protected function saveMobileImage(Request $request)
+    {
+        $file = $request->file('mobile_image');
+        $baseName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'mobile';
+        $extension = strtolower($file->getClientOriginalExtension());
+        $filename = 'mobile_' . $baseName . '_' . time() . '.' . $extension;
+        $directory = public_path('uploads/SectionBanner');
+
+        if (!file_exists($directory)) {
+            mkdir($directory, 0777, true);
+        }
+
+        $file->move($directory, $filename);
+
+        try {
+            if (function_exists('ini_set')) {
+                @ini_set('memory_limit', '256M');
+            }
+            $image = Image::make($directory . '/' . $filename);
+            if ($image->width() > 1200) {
+                $image->resize(1200, null, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })->save($directory . '/' . $filename);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Mobile banner image resize failed for ' . $filename . ': ' . $e->getMessage());
+        }
+
+        return $filename;
+    }
+
+    protected function deleteMobileImage($fileName)
+    {
+        if (empty($fileName)) {
+            return;
+        }
+
+        File::delete(public_path('uploads/SectionBanner/' . $fileName));
     }
 }

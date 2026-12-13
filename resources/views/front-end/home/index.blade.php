@@ -19,6 +19,8 @@
   $address = $site_data->address ?? "Shop 3/46 Morts Road, Mortdale NSW 2223";
 @endphp
 
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'page_top'])
+
 <!-- 1. Full Hero (media background + overlay content) -->
 <section class="w-full bg-white no-reveal" id="home-hero-slider">
   <div class="relative overflow-hidden">
@@ -150,6 +152,8 @@
   </div>
 </section>
 
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_hero'])
+
 <!-- 2. Welcome Split (Image Right, Copy Left) -->
 <section class="w-full py-20 lg:py-24 bg-surface">
   <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -176,6 +180,8 @@
     </div>
   </div>
 </section>
+
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_welcome'])
 
 <!-- 3. Alternating Editorial Service Spotlights -->
 <section class="w-full py-20 lg:py-24 bg-surface-container-low">
@@ -230,7 +236,7 @@
   </div>
 </section>
 
-@include('front-end.banner.section', ['placement' => 'home_after_services'])
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_services'])
 
 <!-- 4. Products Banner -->
 <section class="w-full py-10 lg:py-14 bg-white">
@@ -313,7 +319,11 @@
   </div>
 </section>
 
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_products'])
+
 @include('front-end.home.video-section')
+
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'before_gallery'])
 
 <!-- 4b. Gallery Preview -->
 <section class="w-full py-14 lg:py-16 bg-surface-container-lowest border-y border-surface-container-high/40">
@@ -372,7 +382,8 @@
   </div>
 </section>
 
-@include('front-end.banner.section', ['placement' => 'home_before_cta'])
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_testimonials'])
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'before_cta'])
 
 <!-- 6. Visit & Book Banner -->
 <section class="w-full py-20 bg-surface">
@@ -413,6 +424,8 @@
     </div>
   </div>
 </section>
+
+@include('front-end.banner.section', ['page' => 'home', 'anchor' => 'page_bottom'])
 
 <script>
 (function(){
