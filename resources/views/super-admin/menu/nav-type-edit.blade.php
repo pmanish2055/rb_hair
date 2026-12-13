@@ -1,6 +1,6 @@
 <?php
 if (!Request::ajax()) {
-    $type = Illuminate\Support\Facades\Input::old('type')? Illuminate\Support\Facades\Input::old('type'): $nav->type;;
+    $type = old('type') ? old('type') : $nav->type;
 }
 ?>
 @if ($type=='pages')
