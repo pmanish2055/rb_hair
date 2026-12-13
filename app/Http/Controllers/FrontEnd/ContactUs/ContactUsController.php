@@ -49,13 +49,43 @@ class ContactUsController extends Controller
             'from'=>$request->email,
             'email'=>SITE_MAIL_EMAIL,
             'phone'=>$request->phone,
+            'subject'=>$request->subject,
             'content'=>$request->message,
         );
-        app(\App\Services\Email\EmailService::class)->send('contact_form', $data['email'], $data, [
-            'subject' => 'Contact Message',
-            'cc' => ['rbhairlounge@gmail.com'],
-            'reply_to' => [$data['from'], $data['name']],
-        ]);
-        return Redirect::back()->with('message', 'Your Messages submitted successfully. Thank you !');
+
+        // Preserve every submission in the database first, so the message
+        // is never lost even if email delivery fails.
+        try {
+            \App\Models\Model\SuperAdmin\Contact\ContactMessage::create([
+                'name' => $data['name'],
+                'email' => $data['from'],
+                'phone' => $data['phone'],
+                'subject' => $data['subject'],
+                'message' => $data['content'],
+                'ip_address' => $request->ip(),
+                'user_agent' => \Illuminate\Support\Str::limit((string) $request->userAgent(), 500, ''),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Contact message could not be saved to database: ' . $e->getMessage(), [
+                'email' => $data['from'] ?? null,
+            ]);
+        }
+
+        // Notify the salon via the routed email account (Email Settings).
+        // Failures are recorded in Email Logs and must not block the user:
+        // their message is already safely stored above.
+        try {
+            app(\App\Services\Email\EmailService::class)->send('contact_form', $data['email'], $data, [
+                'subject' => 'Contact Message',
+                'cc' => ['rbhairlounge@gmail.com'],
+                'reply_to' => [$data['from'], $data['name']],
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Contact form saved but email notification failed: ' . $e->getMessage(), [
+                'email' => $data['from'] ?? null,
+            ]);
+        }
+
+        return Redirect::back()->with('message', 'Thank you! Your message has been sent successfully. We will get back to you shortly.');
     }
 }

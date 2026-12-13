@@ -404,6 +404,11 @@ Route::post('career/mail', array('as', 'uses' => 'FrontEnd\Career\CareerControll
 /*Contact US Route*/
 Route::get('contact-us', 'FrontEnd\ContactUs\ContactUsController@index')->name('contact-us.index');
 Route::post('contact-us/mail', 'FrontEnd\ContactUs\ContactUsController@mail')->name('contact-us.mail');
+Route::get('csrf-token', function () {
+    return response()->json(['token' => csrf_token()])
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache');
+})->name('csrf.token');
 
 /*Search*/
 Route::get('site', 'FrontEnd\Home\HomeController@search')->name('search');

@@ -28,7 +28,7 @@
       <div class="lg:col-span-7 bg-surface-container-lowest p-8 lg:p-10 rounded-2xl border border-surface-container-highest shadow-sm">
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Get in Touch</span>
         <h2 class="font-headline-md text-[30px] text-primary font-semibold mb-6">Send Us a Message</h2>
-        <form class="space-y-5" method="post" action="{{ route('contact-us.mail') }}">
+        <form id="contact-form" class="space-y-5" method="post" action="{{ route('contact-us.mail') }}">
           {!! csrf_field() !!}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
@@ -64,8 +64,39 @@
             <textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-[15px] text-on-surface focus:border-primary focus:outline-none" id="message" name="message" placeholder="How can we help you?" rows="5" required>{{ old('message') }}</textarea>
             <span class="text-red-600 text-sm">{{ $errors->first('message') }}</span>
           </div>
-          <button class="bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm" type="submit">Send Message</button>
+          <button id="contact-submit-btn" class="bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded-lg shadow-sm disabled:opacity-70" type="submit"><span data-btn-label>Send Message</span></button>
         </form>
+        <script>
+        (function () {
+          var form = document.getElementById('contact-form');
+          if (!form) return;
+          var btn = document.getElementById('contact-submit-btn');
+          var label = btn ? btn.querySelector('[data-btn-label]') : null;
+
+          form.addEventListener('submit', function (event) {
+            if (form.dataset.submitting === '1') {
+              event.preventDefault();
+              return;
+            }
+            event.preventDefault();
+            form.dataset.submitting = '1';
+            if (btn) {
+              btn.disabled = true;
+              btn.style.pointerEvents = 'none';
+            }
+            if (label) label.textContent = 'Sending...';
+
+            var tokenInput = form.querySelector('input[name="_token"]');
+            fetch('/csrf-token', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+              .then(function (response) { return response.json().catch(function () { return {}; }); })
+              .then(function (data) {
+                if (tokenInput && data && data.token) tokenInput.value = data.token;
+              })
+              .catch(function () { /* fall back to the token rendered in the page */ })
+              .then(function () { form.submit(); });
+          });
+        })();
+        </script>
       </div>
 
       <div class="lg:col-span-5 space-y-6">
