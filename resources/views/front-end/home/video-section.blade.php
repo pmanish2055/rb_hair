@@ -8,7 +8,7 @@
 @endphp
 
 <!-- 4a. Videos -->
-<section class="w-full py-16 lg:py-24 relative overflow-hidden" style="background:linear-gradient(180deg,#F7F4EC 0%,#FBF8F1 100%);">
+<section class="w-full py-12 lg:py-16 relative overflow-hidden" style="background:linear-gradient(180deg,#F7F4EC 0%,#FBF8F1 100%);">
   <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(214,197,165,0.35) 0%, rgba(214,197,165,0) 70%);"></div>
   <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(20,92,57,0.10) 0%, rgba(20,92,57,0) 70%);"></div>
 
@@ -52,7 +52,7 @@
     </div>
 
     <div class="relative">
-      <div id="rb-video-scroller" class="rb-video-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory pb-5 pt-3 px-1 -mx-1 cursor-grab select-none">
+      <div id="rb-video-scroller" class="rb-video-scroller flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-4 px-1 -mx-1 cursor-grab select-none">
         @foreach($videos as $videoItem)
           @php
             $vThumb = $videoItem->thumbnailUrl();
@@ -65,7 +65,7 @@
           @endphp
           <button
             type="button"
-            class="rb-video-card group relative shrink-0 snap-start w-[252px] sm:w-[284px] lg:w-[304px] text-left rounded-[22px] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
+            class="rb-video-card group relative shrink-0 snap-start w-[238px] sm:w-[264px] lg:w-[284px] text-left rounded-[20px] bg-white border border-[#EAE2D2] shadow-[0_10px_30px_rgba(20,92,57,0.08)] transition-all duration-300 hover:shadow-[0_22px_45px_rgba(20,92,57,0.16)] hover:-translate-y-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9948]/40"
             data-rb-video-card
             data-title="{{ $videoItem->title }}"
             data-platform="{{ $videoItem->platform_label }}"
@@ -76,10 +76,10 @@
             data-vertical="{{ $vVertical }}"
             aria-label="Play video: {{ $videoItem->title }}"
           >
-            <span class="relative block aspect-[4/5] overflow-hidden rounded-[22px] bg-[#145C39] shadow-[0_18px_40px_rgba(20,92,57,0.18)] transition-all duration-500 group-hover:shadow-[0_26px_55px_rgba(20,92,57,0.28)] group-hover:-translate-y-1.5">
-              <span class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center" style="background:linear-gradient(160deg,#1B6B47 0%,#145C39 55%,#0E3B26 100%);">
-                <span class="material-symbols-outlined text-white/25" style="font-size:64px;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
-                <span class="text-[11px] uppercase tracking-[0.18em] font-semibold text-white/60">{{ $videoItem->platform_label }}</span>
+            <span class="relative block aspect-[4/5] overflow-hidden rounded-t-[20px] bg-[#EEF3EE]">
+              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-6 text-center" style="background:linear-gradient(160deg,#EAF2EA 0%,#F7F4EC 100%);">
+                <span class="material-symbols-outlined text-[#145C39]/25" style="font-size:58px;font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
+                <span class="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#145C39]/45">{{ $videoItem->platform_label }}</span>
               </span>
 
               @if($vThumb)
@@ -88,34 +88,37 @@
                   alt="{{ $videoItem->title }}"
                   loading="lazy"
                   draggable="false"
-                  class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                  class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                   onerror="this.onerror=null;{{ $vThumbFallback ? "this.src='" . $vThumbFallback . "';" : "this.remove();" }}"
                 >
               @endif
 
-              <span class="absolute inset-0" style="background:linear-gradient(180deg, rgba(9,28,18,0.08) 0%, rgba(9,28,18,0) 35%, rgba(9,28,18,0.42) 68%, rgba(9,28,18,0.88) 100%);"></span>
+              <span class="absolute inset-0 bg-[#145C39]/0 transition-colors duration-300 group-hover:bg-[#145C39]/10"></span>
 
-              <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur-sm px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-semibold text-white">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#EDE80B]"></span>
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] font-bold text-[#145C39] shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0F9948]"></span>
                 {{ $videoItem->platform_label }}
               </span>
 
-              <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                <span class="absolute w-16 h-16 rounded-full bg-white/35 animate-ping" style="animation-duration:2.2s;"></span>
-                <span class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-white/95 text-[#145C39] flex items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.30)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#0F9948] group-hover:text-white">
-                  <span class="material-symbols-outlined text-[32px] translate-x-[2px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
-                </span>
+              <span class="absolute bottom-3.5 right-3.5 w-12 h-12 rounded-full bg-white text-[#145C39] flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#145C39] group-hover:text-white">
+                <span class="material-symbols-outlined text-[24px] translate-x-[1px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_arrow</span>
               </span>
+            </span>
 
-              <span class="absolute inset-x-0 bottom-0 p-5">
-                <span class="block text-white font-semibold text-[16.5px] leading-snug line-clamp-2 mb-1.5">{{ $videoItem->title }}</span>
-                @if($videoItem->description)
-                  <span class="block text-white/75 text-[13px] leading-relaxed line-clamp-2 mb-3">{{ $videoItem->description }}</span>
-                @endif
-                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-[#D6C5A5]">
+            <span class="block px-5 pt-4 pb-5">
+              <span class="block text-[10px] uppercase tracking-[0.16em] font-bold text-[#0F9948] mb-1.5">{{ $videoItem->platform_label }}</span>
+              <span class="block text-[15.5px] font-semibold leading-snug text-[#292D29] line-clamp-2 min-h-[44px]">{{ $videoItem->title }}</span>
+              @if($videoItem->description)
+                <span class="block text-[13px] leading-relaxed text-[#655D53] line-clamp-2 min-h-[40px] mt-1.5">{{ $videoItem->description }}</span>
+              @else
+                <span class="block min-h-[40px] mt-1.5" aria-hidden="true"></span>
+              @endif
+              <span class="flex items-center justify-between mt-3 pt-3.5" style="border-top:1px solid #F1EBDF;">
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-bold text-[#145C39]">
                   {{ $vWatchLabel }}
                   <span class="material-symbols-outlined text-[16px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </span>
+                <span class="material-symbols-outlined text-[#D6C5A5] text-[20px]" style="font-variation-settings:'FILL' 1;" aria-hidden="true">play_circle</span>
               </span>
             </span>
           </button>
