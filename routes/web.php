@@ -152,6 +152,8 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->post('career/{id}/update', ['uses' => 'SuperAdmin\Career\CareerController@update'])->name('career.update')->middleware('permission:careers.manage');
     $router->get('career/{id}/destroy', ['uses' => 'SuperAdmin\Career\CareerController@destroy'])->name('career.destroy')->middleware('permission:careers.manage');
     $router->get('career/search', ['uses' => 'SuperAdmin\Career\CareerController@search'])->name('career.search')->middleware('permission:careers.manage');
+    $router->get('career-applications', ['uses' => 'SuperAdmin\Career\CareerApplicationController@index'])->name('career-applications.index')->middleware('permission:careers.manage');
+    $router->post('career-applications/{id}/retry', ['uses' => 'SuperAdmin\Career\CareerApplicationController@retry'])->name('career-applications.retry')->middleware('permission:careers.manage');
     /*Testimonial Routes*/
     $router->get('testimonial', ['uses' => 'SuperAdmin\Testimonial\TestimonialController@index'])->name('testimonial.index')->middleware('permission:testimonials.manage');
     $router->get('testimonial/create', ['uses' => 'SuperAdmin\Testimonial\TestimonialController@create'])->name('testimonial.create')->middleware('permission:testimonials.manage');

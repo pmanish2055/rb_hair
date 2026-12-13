@@ -34,6 +34,7 @@
                                         </div>
                                         <div class="button-card text-right ">
                                             <a href="{{route('career-cat.index')}}"><button type="button" class="btn btn-success">Career Category</button></a>
+                                            <a href="{{route('career-applications.index')}}"><button type="button" class="btn btn-outline-primary"><i class="fas fa-user-check"></i> Applications</button></a>
                                             <a href="{{route('career.create')}}"><button type="button" class="btn btn-success"><i class="fas fa-plus"></i> Add Career</button></a>
                                         </div>
                                         <div class="card-block">

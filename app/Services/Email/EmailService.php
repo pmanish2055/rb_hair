@@ -106,7 +106,7 @@ class EmailService
                 });
 
                 $this->updateLog($log, 'sent', $subject, $html);
-                return true;
+                return $log;
             }
 
             $legacyView = $options['legacy_view']
@@ -114,7 +114,7 @@ class EmailService
 
             if (!$legacyView) {
                 $this->updateLog($log, 'skipped', $options['subject'] ?? $this->defaultSubject($serviceKey), null, 'No enabled template or legacy view configured for this service.');
-                return false;
+                return $log;
             }
 
             $subject = $options['subject'] ?? $this->defaultSubject($serviceKey);
@@ -131,7 +131,7 @@ class EmailService
             }
 
             $this->updateLog($log, 'sent', $subject, $renderedBody);
-            return true;
+            return $log;
         } catch (\Throwable $e) {
             $this->updateLog($log, 'failed', $options['subject'] ?? $this->defaultSubject($serviceKey), null, $e->getMessage());
             throw $e;
@@ -160,7 +160,7 @@ class EmailService
             });
 
             $this->updateLog($log, 'sent', $subject, $body);
-            return true;
+            return $log;
         } catch (\Throwable $e) {
             $this->updateLog($log, 'failed', $subject, $body, $e->getMessage());
             throw $e;

@@ -124,7 +124,7 @@
             <span>{{ session()->get('error') }}</span>
           </div>
         @endif
-        <form class="space-y-6" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
+        <form data-csrf-refresh="1" class="space-y-6" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
           {!! csrf_field() !!}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>

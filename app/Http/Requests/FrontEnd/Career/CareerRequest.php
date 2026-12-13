@@ -24,10 +24,11 @@ class CareerRequest extends FormRequest
     public function rules()
     {
         return [
-            'name'=>'required',
-            'email'=>'required',
-            'phone'=>'required',
-            'address'=>'required',
+            'name'=>'required|string|max:255',
+            'email'=>'required|email|max:255',
+            'phone'=>'required|string|max:30',
+            'address'=>'required|string|max:255',
+            'cv'=>'nullable|file|mimes:pdf,doc,docx|max:5120',
 
         ];
     }

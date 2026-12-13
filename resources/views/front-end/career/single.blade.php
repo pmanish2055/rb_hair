@@ -58,7 +58,7 @@
         <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm sticky top-28">
           <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Apply Now</span>
           <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Submit Your Application</h2>
-          <form class="space-y-5" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
+          <form data-csrf-refresh="1" class="space-y-5" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
             {!! csrf_field() !!}
             <div>
               <label class="block text-[13px] font-semibold text-on-surface mb-2" for="name">Full Name *</label>

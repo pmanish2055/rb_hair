@@ -546,5 +546,29 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 @yield('page-specific-scripts')
+<script>
+document.querySelectorAll('form[data-csrf-refresh]').forEach(function (form) {
+  form.addEventListener('submit', function (event) {
+    if (form.dataset.submitting === '1') {
+      event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    form.dataset.submitting = '1';
+    var btn = form.querySelector('button[type="submit"]');
+    var originalText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      if (originalText.trim()) btn.textContent = 'Sending...';
+    }
+    var tokenInput = form.querySelector('input[name="_token"]');
+    fetch('/csrf-token', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (response) { return response.json().catch(function () { return {}; }); })
+      .then(function (data) { if (tokenInput && data && data.token) tokenInput.value = data.token; })
+      .catch(function () { /* fall back to the token rendered in the page */ })
+      .then(function () { form.submit(); });
+  });
+});
+</script>
 </body>
 </html>
