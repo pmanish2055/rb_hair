@@ -57,31 +57,46 @@ class CareerController extends Controller
     
 public function sendDetail(CareerRequest $request)
 {
+    $cvFile = $request->file('cv');
+
     $data = [
-        'name'    => $request->name,
-        'from'    => $request->email,
-        'address' => $request->address,
-        'email'   => 'info@rbhairlounge.com.au', // Must match MAIL_FROM_ADDRESS
-        'phone'   => $request->phone,
-        'cv'      => $request->file('cv'),
+        'name'       => $request->name,
+        'from'       => $request->email,
+        'address'    => $request->address,
+        'email'      => config('mail.from.address', 'info@rbhairlounge.com.au'),
+        'phone'      => $request->phone,
+        'cv'         => $cvFile ? $cvFile->getClientOriginalName() : null,
+        'cvFile'     => $cvFile,
     ];
 
-    Mail::send('emails.career-mail', $data, function ($message) use ($data) {
-        $message->from('info@rbhairlounge.com.au', 'RB Hair Lounge'); // Must match your SMTP email
-        $message->to($data['email']);
-        $message->cc(['tpasu07@gmail.com']);
-        $message->subject('Message From Career Form');
+    try {
+        Mail::send('emails.career-mail', $data, function ($message) use ($data) {
+            $message->from(config('mail.from.address', 'info@rbhairlounge.com.au'), config('mail.from.name', 'RB Hair & Beauty Lounge'));
+            $message->replyTo($data['from'], $data['name']);
+            $message->to($data['email']);
+            $message->cc(['tpasu07@gmail.com']);
+            $message->subject('New Career Application - ' . $data['name']);
 
-        // Attach CV if uploaded
-        if (!empty($data['cv'])) {
-            $message->attach($data['cv']->getRealPath(), [
-                'as'   => $data['cv']->getClientOriginalName(),
-                'mime' => $data['cv']->getMimeType(),
-            ]);
-        }
-    });
+            if (!empty($data['cvFile'])) {
+                $message->attach($data['cvFile']->getRealPath(), [
+                    'as'   => $data['cvFile']->getClientOriginalName(),
+                    'mime' => $data['cvFile']->getMimeType(),
+                ]);
+            }
+        });
+    } catch (\Throwable $e) {
+        \Log::error('Career form mail failed: ' . $e->getMessage(), [
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+        ]);
 
-    return Redirect::back()->with('message', 'Your message has been sent successfully. Thank you!');
+        return Redirect::back()
+            ->withInput()
+            ->with('error', 'Your application could not be sent right now. Please email your CV to info@rbhairlounge.com.au or call us directly.');
+    }
+
+    return Redirect::back()->with('message', 'Your application has been sent successfully. Thank you!');
 }
     
     public function search()

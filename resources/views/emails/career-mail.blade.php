@@ -1,14 +1,14 @@
 
 
 @section('content')
-    <h1>New Message From {{$name}}</h1>
+    <h1>New Career Application</h1>
     <div>
-        Name: {{$name}} <br/>
-        Phone: {{$phone}} <br/>
-        Address:  {{$address}}<br/>
-        File:  {{$cv}}<br/>
+        <strong>Name:</strong> {{$name}} <br/>
+        <strong>Phone:</strong> {{$phone}} <br/>
+        <strong>Email:</strong> {{$from}} <br/>
+        <strong>Address:</strong>  {{$address}}<br/>
+        <strong>CV:</strong>  {{$cv ?? 'Not attached'}}<br/>
     </div>
-    <h3>E-mail: {{$from}}</h3>
 <br>
 <pre>
 Regards,

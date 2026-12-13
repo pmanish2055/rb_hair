@@ -98,6 +98,12 @@
             <span>{{ session()->get('message') }}</span>
           </div>
         @endif
+        @if(session()->has('error'))
+          <div class="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 font-medium flex items-center gap-2">
+            <span class="material-symbols-outlined text-red-500">error</span>
+            <span>{{ session()->get('error') }}</span>
+          </div>
+        @endif
         <form class="space-y-6" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
           {!! csrf_field() !!}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
