@@ -53,7 +53,9 @@ class BannerController extends Controller
      */
 public function store(BannerRequest $request)
     {
-        $bannerInfo = $request->except(['_token', 'image', 'video', 'remove_image', 'remove_video']);
+    $bannerInfo = $request->validated();
+    unset($bannerInfo['image'], $bannerInfo['video'], $bannerInfo['remove_image'], $bannerInfo['remove_video'], $bannerInfo['hero_facts_present']);
+    $bannerInfo['hero_facts'] = $this->cleanHeroFacts($request->input('hero_facts', []));
         $titleSlug = Str::slug($bannerInfo['title'] ?? '');
         $bannerInfo['slug'] = $titleSlug !== '' ? $titleSlug : 'hero-slide-' . time();
         $bannerInfo['order'] = DbHelper::nextSortOrder('banners');
@@ -141,8 +143,18 @@ public function store(BannerRequest $request)
     public function update(BannerRequest $request, $id)
     {
         $banner = $this->banner->find($id);
-        $bannerInfo = $request->except(['_token', 'image', 'video', 'remove_image', 'remove_video']);
+        if (!$banner) {
+            abort(404);
+        }
+
+        $bannerInfo = $request->validated();
+        unset($bannerInfo['image'], $bannerInfo['video'], $bannerInfo['remove_image'], $bannerInfo['remove_video'], $bannerInfo['hero_facts_present']);
+        $bannerInfo['hero_facts'] = $this->cleanHeroFacts($request->input('hero_facts', []));
         $bannerInfo['media_type'] = $request->input('media_type', 'image');
+        $imagesToDelete = [];
+        $videosToDelete = [];
+        $newImage = null;
+        $newVideo = null;
 
         // Keep existing media by default
         $bannerInfo['image'] = $banner->image;
@@ -150,26 +162,28 @@ public function store(BannerRequest $request)
 
         // Handle image upload / removal
         if ($request->boolean('remove_image') && !empty($banner->image)) {
-            $this->imageController->deleteImg('Banner', $banner->image);
+            $imagesToDelete[] = $banner->image;
             $bannerInfo['image'] = null;
         }
         if ($request->hasFile('image')) {
             if (!empty($banner->image)) {
-                $this->imageController->deleteImg('Banner', $banner->image);
+                $imagesToDelete[] = $banner->image;
             }
-            $bannerInfo['image'] = $this->imageController->saveImg($request, 'Banner', 1400, 790);
+            $newImage = $this->imageController->saveImg($request, 'Banner', 1400, 790);
+            $bannerInfo['image'] = $newImage;
         }
 
         // Handle video upload / removal
         if ($request->boolean('remove_video') && !empty($banner->video)) {
-            $this->deleteVideo($banner->video);
+            $videosToDelete[] = $banner->video;
             $bannerInfo['video'] = null;
         }
         if ($request->hasFile('video')) {
             if (!empty($banner->video)) {
-                $this->deleteVideo($banner->video);
+                $videosToDelete[] = $banner->video;
             }
-            $bannerInfo['video'] = $this->saveVideo($request);
+            $newVideo = $this->saveVideo($request);
+            $bannerInfo['video'] = $newVideo;
         }
 
         // Enforce consistency based on selected media type
@@ -183,7 +197,7 @@ public function store(BannerRequest $request)
         } else {
             // image mode: clear video file if switching away
             if (!empty($banner->video)) {
-                $this->deleteVideo($banner->video);
+                $videosToDelete[] = $banner->video;
             }
             $bannerInfo['video'] = null;
             if (empty($bannerInfo['image'])) {
@@ -193,12 +207,24 @@ public function store(BannerRequest $request)
         }
 
         if ($this->banner->update($id, $bannerInfo)) {
+            foreach (array_unique($imagesToDelete) as $image) {
+                $this->deleteImageIfUnused($image, $banner->id);
+            }
+            foreach (array_unique($videosToDelete) as $video) {
+                $this->deleteVideoIfUnused($video, $banner->id);
+            }
             Toastr::success('Hero slide updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('banner.index');
         }
 
         Toastr::error('Problem in updating hero slide', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
-        return redirect()->route('banner.index');
+        if ($newImage) {
+            $this->deleteImageIfUnused($newImage);
+        }
+        if ($newVideo) {
+            $this->deleteVideoIfUnused($newVideo);
+        }
+        return redirect()->back()->withInput();
     }
 
     /**
@@ -211,8 +237,8 @@ public function store(BannerRequest $request)
     {
         $banner=$this->banner->find($id);
         if($this->banner->delete($id)){
-            $this->imageController->deleteImg('Banner',$banner->image);
-            $this->deleteVideo($banner->video);
+            $this->deleteImageIfUnused($banner->image);
+            $this->deleteVideoIfUnused($banner->video);
             Toastr::success('Hero slide deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
             return redirect()->route('banner.index');
         }else{
@@ -225,5 +251,78 @@ public function store(BannerRequest $request)
         $banners=$this->banner->search(\Illuminate\Support\Str::slug(request('key','')));
         $show_search='yes';
         return view('super-admin.banner.index',compact('banners','show_search'));
+    }
+
+    public function duplicate($id)
+    {
+        $banner = $this->banner->find($id);
+        if (!$banner) {
+            abort(404);
+        }
+
+        $copy = $banner->replicate();
+        $copy->title = trim(($banner->title ?: 'Hero slide') . ' (Copy)');
+        $copy->slug = Str::slug($copy->title) . '-' . time();
+        $copy->order = DbHelper::nextSortOrder('banners');
+        $copy->status = 'in_active';
+
+        if ($copy->save()) {
+            Toastr::success('Hero slide duplicated as inactive', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('banner.edit', $copy->id);
+        }
+
+        Toastr::error('Problem in duplicating hero slide', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->route('banner.index');
+    }
+
+    public function toggleStatus($id)
+    {
+        $banner = $this->banner->find($id);
+        if (!$banner) {
+            abort(404);
+        }
+
+        $banner->status = $banner->status === 'active' ? 'in_active' : 'active';
+        $banner->save();
+        Toastr::success('Hero slide status updated', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->route('banner.index');
+    }
+
+    protected function deleteImageIfUnused($fileName, $exceptId = null)
+    {
+        if (empty($fileName)) {
+            return;
+        }
+
+        $query = \App\Models\Model\SuperAdmin\Banner\Banner::where('image', $fileName);
+        if ($exceptId) {
+            $query->where('id', '!=', $exceptId);
+        }
+        if (!$query->exists()) {
+            $this->imageController->deleteImg('Banner', $fileName);
+        }
+    }
+
+    protected function cleanHeroFacts($facts)
+    {
+        return array_values(array_filter(array_map(function ($fact) {
+            return trim(strip_tags((string) $fact));
+        }, is_array($facts) ? $facts : []), function ($fact) {
+            return $fact !== '';
+        }));
+    }
+
+    protected function deleteVideoIfUnused($fileName, $exceptId = null)
+    {
+        if (empty($fileName)) {
+            return;
+        }
+        $query = \App\Models\Model\SuperAdmin\Banner\Banner::where('video', $fileName);
+        if ($exceptId) {
+            $query->where('id', '!=', $exceptId);
+        }
+        if (!$query->exists()) {
+            $this->deleteVideo($fileName);
+        }
     }
 }

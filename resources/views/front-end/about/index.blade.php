@@ -30,17 +30,17 @@
         <div class="lg:col-span-4 flex flex-col justify-between gap-5">
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Open 7 Days</span>
-            <span class="font-headline-lg text-[32px] text-primary font-semibold block">{{ $hours }}</span>
+            <span class="font-headline-lg text-[22px] text-primary font-semibold block">{{ $hours }}</span>
             <p class="text-left text-[15px] text-on-surface-variant mt-1">Open Monday to Sunday for your convenience.</p>
           </div>
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Australian Certified</span>
-            <span class="font-headline-lg text-[32px] text-primary font-semibold block">100% Qualified</span>
+            <span class="font-headline-lg text-[22px] text-primary font-semibold block">100% Qualified</span>
             <p class="text-left text-[15px] text-on-surface-variant mt-1">{{ $cert }}</p>
           </div>
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Local Reviews</span>
-            <span class="font-headline-lg text-[32px] text-primary font-semibold block">3,500+ Clients</span>
+            <span class="font-headline-lg text-[22px] text-primary font-semibold block">3,500+ Clients</span>
             <p class="text-left text-[15px] text-on-surface-variant mt-1">5-star local Mortdale &amp; Sydney reviews.</p>
           </div>
         </div>
@@ -58,7 +58,8 @@
         </div>
       </div>
       <div class="lg:col-span-7">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">01 / Our Founders</span>
+         <p class="rb-eyebrow">Our Founders</p>
+
         <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold mb-6">
           Meet Mausami &amp; Sandesh
         </h2>
@@ -77,7 +78,7 @@
   <section class="w-full py-20 lg:py-24 bg-surface">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="max-w-2xl mb-12">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">02 / Why Choose Us</span>
+        <p class="rb-eyebrow">Why choose Us</p>
         <h2 class="font-headline-lg text-[36px] lg:text-[42px] leading-[1.18] text-primary font-semibold">Our Promise to Every Guest</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -106,28 +107,7 @@
     </div>
   </section>
 
-  <!-- 4. Inside the Lounge -->
-  <section class="w-full py-20 bg-surface-container-low">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-        <div class="relative rounded-xl overflow-hidden shadow-md aspect-[4/3]">
-          <img alt="Styling Suites" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg') }}">
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-inverse-surface/80 to-transparent p-6">
-            <span class="text-[14px] uppercase tracking-wider text-white font-semibold">Styling Chairs &amp; Mirrors</span>
-          </div>
-        </div>
-        <div class="relative rounded-xl overflow-hidden shadow-md aspect-[4/3]">
-          <img alt="Scalp Ritual Basins" class="w-full h-full object-cover" src="{{ asset('uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg') }}">
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-inverse-surface/80 to-transparent p-6">
-            <span class="text-[14px] uppercase tracking-wider text-white font-semibold">Relaxing Wash Lounge</span>
-          </div>
-        </div>
-      </div>
-      <div class="text-center">
-        <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md transition-colors" href="{{ route('appointment') }}">Book Your Visit</a>
-      </div>
-    </div>
-  </section>
+  
   @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_bottom'])
 </div>
 @endsection

@@ -1,4 +1,276 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? 'Services'])
+@section('page-specific-css')
+<style>
+  .services-page {
+    --services-green: #164b36;
+    --services-gold: #b99a66;
+    --services-ink: #242b25;
+    --services-muted: #6c726b;
+    color: var(--services-ink);
+  }
+
+  .services-page *,
+  .services-page *::before,
+  .services-page *::after {
+    box-sizing: border-box;
+  }
+
+  .services-category-block {
+    padding: clamp(64px, 8vw, 104px) 0;
+    background: #fff;
+  }
+
+  .services-category-block--soft {
+    background: #f6f4ee;
+  }
+
+  .services-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: clamp(20px, 2.5vw, 32px);
+    width: min(calc(100% - 44px), 1220px);
+    margin-inline: auto;
+  }
+
+  .services-category-intro {
+    align-self: center;
+  }
+
+  .services-category-intro .rb-eyebrow {
+    margin: 0 0 14px;
+    color: var(--services-green);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .services-category-intro h2 {
+    margin: 0 0 20px;
+    color: var(--services-ink) !important;
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: clamp(32px, 3vw, 42px) !important;
+    font-weight: 500 !important;
+    letter-spacing: -.025em;
+    line-height: 1.14 !important;
+  }
+
+  .services-category-intro h2 span,
+  .services-category-intro h2 em {
+    display: block;
+  }
+
+  .services-category-intro h2 em {
+    color: #087a3c;
+    font-style: normal;
+  }
+
+  .services-category-intro > p:last-child {
+    max-width: 380px;
+    margin: 0;
+    color: var(--services-muted) !important;
+    font-size: 15px;
+    line-height: 1.75;
+    text-align: left !important;
+  }
+
+  .service-list-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e8e5dd;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 45, 30, .06);
+  }
+
+  .services-page .rb-service-card {
+    position: relative;
+    display: block;
+    min-width: 0;
+    aspect-ratio: 1.25;
+    overflow: hidden;
+    isolation: isolate;
+    background: #d9dfd6;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .services-page .rb-service-card::before,
+  .services-page .rb-service-card::after,
+  .services-page .rb-service-card > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .services-page .rb-service-card::before {
+    z-index: 2;
+    inset: 14px;
+    width: auto;
+    height: auto;
+    border: 1px solid transparent;
+    content: "";
+    pointer-events: none;
+    transform: scale(.97);
+    transition: opacity .3s ease, transform .4s ease, border-color .3s ease;
+  }
+
+  .services-page .rb-service-card::after {
+    z-index: -1;
+    background: rgba(31, 26, 22, .36);
+    content: "";
+    transition: background .25s ease;
+  }
+
+  .services-page .rb-service-card > img {
+    z-index: -2;
+    object-fit: cover;
+    transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .services-page .rb-service-card:hover > img,
+  .services-page .rb-service-card:focus-visible > img {
+    transform: scale(1.08);
+  }
+
+  .services-page .rb-service-card:hover::after,
+  .services-page .rb-service-card:focus-visible::after {
+    background: rgba(31, 26, 22, .48);
+  }
+
+  .services-page .rb-service-card:hover::before,
+  .services-page .rb-service-card:focus-visible::before {
+    border-color: #e6d49e;
+    transform: scale(1);
+  }
+
+  .services-page .rb-service-card-content {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    text-align: center;
+    transition: transform .35s ease;
+  }
+
+  .services-page .rb-service-card-content > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .services-page .rb-service-card:hover .rb-service-card-content,
+  .services-page .rb-service-card:focus-visible .rb-service-card-content {
+    transform: translateY(-3px);
+  }
+
+  .services-page .rb-service-number {
+    margin-bottom: 12px;
+    color: #e6d49e;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .services-page .rb-service-title {
+    color: #fff !important;
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: clamp(18px, 1.8vw, 23px);
+    font-weight: 500;
+    letter-spacing: .025em;
+    line-height: 1.12;
+    text-transform: uppercase;
+    transition: color .25s ease, letter-spacing .35s ease;
+  }
+
+  .services-page .rb-service-card:hover .rb-service-title,
+  .services-page .rb-service-card:focus-visible .rb-service-title {
+    color: #e6d49e !important;
+    letter-spacing: .07em;
+  }
+
+  .services-page .rb-service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    color: rgba(255, 255, 255, .9) !important;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .service-list-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .service-list-card-body p {
+    margin: 0;
+    color: var(--services-muted) !important;
+    font-size: 14px;
+    line-height: 1.75;
+    text-align: left !important;
+  }
+
+  .service-list-card-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--services-green) !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .service-list-card-book:hover {
+    color: #087a3c !important;
+  }
+
+  @media (max-width: 900px) {
+    .services-category-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .services-category-intro {
+      grid-column: 1 / -1;
+      max-width: 560px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .services-category-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      width: min(calc(100% - 36px), 480px);
+    }
+
+    .services-category-block {
+      padding: 58px 0;
+    }
+
+    .services-page .rb-service-card {
+      aspect-ratio: 1.2;
+    }
+  }
+</style>
+@endsection
+
 @section('content')
 @php
   $allCategories = collect($services ?? []);
@@ -32,7 +304,7 @@
     'waxing' => asset('uploads/Gallery/thumbnail/Screenshot from 2025-03-24 09-46-20_1742825165.png'),
   ];
 @endphp
-<div class="flex flex-col w-full">
+<div class="flex flex-col w-full services-page">
   <!-- Page Header -->
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
@@ -50,12 +322,13 @@
   @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'page_top'])
 
   <!-- Chapter 01: Hair Services -->
-  <section class="service-category-block max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20" id="hair-section">
-    <div class="mb-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Chapter 01</span>
-      <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Hair Artistry &amp; Care</h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+  <section class="services-category-block" id="hair-section">
+    <div class="services-category-grid">
+      <div class="services-category-intro">
+        <p class="rb-eyebrow">Chapter 01</p>
+        <h2><span>Hair Artistry</span><em>&amp; Care</em></h2>
+        <p>Thoughtful cuts, colour and treatments tailored to your style and hair goals.</p>
+      </div>
       @foreach($hair as $s)
         @php
           $d = $defaults[$s->slug] ?? [];
@@ -63,22 +336,20 @@
           $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($s->content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 160);
           $image = $img($s, $fallbackImgs[$s->slug] ?? null);
         @endphp
-        <article class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
-          <div class="h-72 overflow-hidden bg-surface-container">
-            <img alt="{{ $s->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ $image }}">
-          </div>
-          <div class="p-8 flex-1 flex flex-col justify-between">
-            <div>
-              <div class="flex items-baseline justify-between mb-3 gap-4">
-                <h3 class="font-headline-md text-[26px] text-primary font-semibold">{{ $s->title }}</h3>
-                @if($time)<span class="text-[13px] uppercase tracking-wider text-secondary font-semibold shrink-0">{{ $time }}</span>@endif
-              </div>
-              <p class="text-left text-[16px] leading-[1.65] text-on-surface-variant mb-6">{{ $desc }}</p>
-            </div>
-            <div class="flex items-center gap-4">
-              <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-6 py-3 text-[13px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('appointment') }}">Book Appointment</a>
-              <a class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors" href="{{ route('category', $s->slug) }}">View Details</a>
-            </div>
+        <article class="service-list-card">
+          <a class="rb-service-card" href="{{ route('category', $s->slug) }}" aria-label="View {{ $s->title }} details">
+            <img alt="{{ $s->title }}" loading="lazy" src="{{ $image }}">
+            <span class="rb-service-card-content">
+              <span>
+                @if($time)<span class="rb-service-number">{{ $time }}</span>@endif
+                <span class="rb-service-title">{{ $s->title }}</span>
+                <span class="rb-service-link">View Details <span aria-hidden="true">→</span></span>
+              </span>
+            </span>
+          </a>
+          <div class="service-list-card-body">
+            <p>{{ $desc }}</p>
+            <a class="service-list-card-book" href="{{ route('appointment') }}">Book Appointment <span aria-hidden="true">→</span></a>
           </div>
         </article>
       @endforeach
@@ -87,40 +358,37 @@
 
   <!-- Chapter 02: Beauty & Skin -->
   @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'after_hair'])
-  <section class="service-category-block w-full bg-surface-container-low py-16 lg:py-20" id="beauty-section">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <div class="mb-10">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Chapter 02</span>
-        <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Beauty &amp; Dermal Care</h2>
+  <section class="services-category-block services-category-block--soft" id="beauty-section">
+    <div class="services-category-grid">
+      <div class="services-category-intro">
+        <p class="rb-eyebrow">Chapter 02</p>
+        <h2><span>Beauty &amp;</span><em>Dermal Care</em></h2>
+        <p>Restore your glow with considered skin, eye and beauty treatments in a calming space.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        @foreach($beauty as $s)
-          @php
-            $d = $defaults[$s->slug] ?? [];
-            $time = $d['time'] ?? '';
-            $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($s->content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140);
-            $image = $img($s, $fallbackImgs[$s->slug] ?? null);
-          @endphp
-          <article class="group bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest shadow-sm hover:shadow-lg transition-shadow flex flex-col">
-            <div class="h-60 overflow-hidden bg-surface-container">
-              <img alt="{{ $s->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="{{ $image }}">
-            </div>
-            <div class="p-7 flex-1 flex flex-col justify-between">
-              <div>
-                <div class="flex items-baseline justify-between mb-2 gap-3">
-                  <h3 class="font-headline-sm text-[22px] text-primary font-semibold">{{ $s->title }}</h3>
-                  @if($time)<span class="text-[12px] uppercase text-secondary font-semibold shrink-0">{{ $time }}</span>@endif
-                </div>
-                <p class="text-left text-[15px] leading-[1.6] text-on-surface-variant mb-5">{{ $desc }}</p>
-              </div>
-              <div class="flex items-center gap-4">
-                <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-5 py-2.5 text-[12px] uppercase tracking-wider font-semibold rounded transition-colors" href="{{ route('appointment') }}">Book</a>
-                <a class="text-[12px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors" href="{{ route('category', $s->slug) }}">Details</a>
-              </div>
-            </div>
-          </article>
-        @endforeach
-      </div>
+      @foreach($beauty as $s)
+        @php
+          $d = $defaults[$s->slug] ?? [];
+          $time = $d['time'] ?? '';
+          $desc = $d['desc'] ?? \Illuminate\Support\Str::limit(html_entity_decode(strip_tags($s->content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 140);
+          $image = $img($s, $fallbackImgs[$s->slug] ?? null);
+        @endphp
+        <article class="service-list-card">
+          <a class="rb-service-card" href="{{ route('category', $s->slug) }}" aria-label="View {{ $s->title }} details">
+            <img alt="{{ $s->title }}" loading="lazy" src="{{ $image }}">
+            <span class="rb-service-card-content">
+              <span>
+                @if($time)<span class="rb-service-number">{{ $time }}</span>@endif
+                <span class="rb-service-title">{{ $s->title }}</span>
+                <span class="rb-service-link">View Details <span aria-hidden="true">→</span></span>
+              </span>
+            </span>
+          </a>
+          <div class="service-list-card-body">
+            <p>{{ $desc }}</p>
+            <a class="service-list-card-book" href="{{ route('appointment') }}">Book Appointment <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      @endforeach
     </div>
   </section>
 

@@ -6,12 +6,15 @@ use App\Helpers\TreeHelper;
 use App\Models\Model\SuperAdmin\Albums\Albums;
 use App\Models\Model\SuperAdmin\Gallery\Gallery;
 use App\Models\Model\SuperAdmin\Seo\Seo;
+use App\Models\Model\SuperAdmin\Video\Video;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 
 class AlbumsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $data['albums'] = Albums::with(['gallery' => function ($query) {
                 $query->where('status', 'active')->orderBy('order', 'asc')->orderBy('id', 'desc');
@@ -19,6 +22,12 @@ class AlbumsController extends Controller
             ->where('status', 'active')
             ->orderBy('order', 'asc')
             ->get();
+
+        $data['albums']->each(function ($album) {
+            $album->setRelation('gallery', $album->gallery->filter(function ($item) {
+                return preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($item->image ?? ''));
+            })->values());
+        });
 
         $data['model'] = Seo::where('slug', 'albums')->first();
         if ($data['model']) {
@@ -35,6 +44,10 @@ class AlbumsController extends Controller
             ->orderBy('order', 'asc')
             ->orderBy('id', 'desc')
             ->get();
+
+        $images = $images->filter(function ($item) {
+            return preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($item->image ?? ''));
+        })->values();
 
         // Fallback: if DB gallery is empty, use existing public gallery files so images still show.
         if ($images->isEmpty()) {
@@ -73,7 +86,60 @@ class AlbumsController extends Controller
             })->values();
         }
 
-        $data['images'] = $images;
+        $galleryItems = collect();
+        foreach ($data['albums'] as $album) {
+            foreach ($album->gallery as $image) {
+                $galleryItems->push((object) [
+                    'image' => $image->image,
+                    'title' => $image->title ?: $album->title,
+                    'album_id' => $album->id,
+                    'album_title' => $album->title,
+                ]);
+            }
+        }
+
+        if ($galleryItems->isEmpty()) {
+            foreach ($images as $image) {
+                $galleryItems->push((object) [
+                    'image' => $image->image,
+                    'title' => $image->title ?: 'RB Hair & Beauty',
+                    'album_id' => $image->album_id ?? 0,
+                    'album_title' => 'Gallery',
+                ]);
+            }
+        }
+
+        $selectedAlbumId = $request->query('album_id');
+        if ($selectedAlbumId !== null && $selectedAlbumId !== 'all') {
+            $galleryItems = $galleryItems->filter(function ($image) use ($selectedAlbumId) {
+                return (string) $image->album_id === (string) $selectedAlbumId;
+            })->values();
+        }
+
+        $imagesPerPage = 12;
+        $imagePage = LengthAwarePaginator::resolveCurrentPage('images_page');
+        $data['images'] = new LengthAwarePaginator(
+            $galleryItems->forPage($imagePage, $imagesPerPage)->values(),
+            $galleryItems->count(),
+            $imagesPerPage,
+            $imagePage,
+            [
+                'path' => $request->url(),
+                'pageName' => 'images_page',
+                'query' => $request->except('images_page'),
+                'fragment' => 'gallery',
+            ]
+        );
+
+        $data['videos'] = collect();
+        if (Schema::hasTable('videos')) {
+            $data['videos'] = Video::where('status', 'active')
+                ->orderBy('order', 'asc')
+                ->orderByDesc('id')
+                ->paginate(8, ['*'], 'videos_page')
+                ->appends($request->except('videos_page'))
+                ->fragment('videos');
+        }
 
         return view('front-end.albums.index', $data);
     }

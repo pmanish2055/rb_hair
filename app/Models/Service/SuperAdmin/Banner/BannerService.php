@@ -25,13 +25,7 @@ class BannerService
 
   public function create(array $data)
   {
-      try{
-         return  $banner = $this->banner->create($data);
-      }
-      catch (\Exception $e)
-      {
-          return false;
-      }
+      return $this->banner->create($data);
   }
 
     public function find($id)
@@ -47,14 +41,7 @@ class BannerService
 
     public function update($id,array $data)
     {
-        try{
-            $banner = $this->banner->find($id);
-            return  $banner = $banner->update($data);
-        }
-        catch (\Exception $e)
-        {
-            return false;
-        }
+        return $this->banner->findOrFail($id)->update($data);
     }
 
     public function delete($id)

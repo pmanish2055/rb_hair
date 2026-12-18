@@ -1,8 +1,24 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? 'Gallery'])
 @section('content')
 @php
-  $allImages = isset($images) ? $images : collect();
   $albumList = isset($albums) ? $albums : collect();
+  $videoList = isset($videos) ? $videos : collect();
+  $imagePaginator = ($images ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator ? $images : null;
+  $galleryItems = $imagePaginator ? $imagePaginator->getCollection() : collect($images ?? []);
+  $imageTotal = $imagePaginator ? $imagePaginator->total() : $galleryItems->count();
+  $videoPaginator = $videoList instanceof \Illuminate\Pagination\LengthAwarePaginator ? $videoList : null;
+  $videoCollection = $videoPaginator ? $videoPaginator->getCollection() : collect($videoList);
+  $videoTotal = $videoPaginator ? $videoPaginator->total() : $videoCollection->count();
+  $selectedAlbumId = (string) request()->query('album_id', 'all');
+  $galleryFilterQuery = request()->except(['album_id', 'images_page']);
+  $galleryFilterUrl = function ($albumId) use ($galleryFilterQuery) {
+    $query = $galleryFilterQuery;
+    if ($albumId !== 'all') {
+      $query['album_id'] = $albumId;
+    }
+
+    return url('albums') . ($query ? '?' . http_build_query($query) : '') . '#gallery';
+  };
 @endphp
 
 <div class="flex flex-col w-full">
@@ -17,31 +33,22 @@
     </div>
   </section>
   @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
-  <section class="w-full pb-14 lg:pb-20 bg-surface">
+  <section id="gallery" class="w-full pb-14 lg:pb-20 bg-surface">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
 
-      @if($albumList->count() > 0)
+      @if($albumList->count() > 0 || $imageTotal > 0 || $videoTotal > 0)
         <div class="flex flex-wrap gap-2 mb-8" id="gallery-filters">
-          <button type="button" class="gallery-filter-btn is-active px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors" data-filter="all">All</button>
+          @if($albumList->count() > 0 || $imageTotal > 0)
+            <a href="{{ $galleryFilterUrl('all') }}" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors {{ $selectedAlbumId === 'all' ? 'bg-primary text-on-primary border-primary' : 'bg-white text-on-surface-variant border-surface-container-highest hover:text-primary' }}" @if($selectedAlbumId === 'all') aria-current="page" @endif>All</a>
+          @endif
           @foreach($albumList as $album)
-            <button type="button" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors" data-filter="album-{{ $album->id }}">{{ $album->title }}</button>
+            <a href="{{ $galleryFilterUrl($album->id) }}" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors {{ $selectedAlbumId === (string) $album->id ? 'bg-primary text-on-primary border-primary' : 'bg-white text-on-surface-variant border-surface-container-highest hover:text-primary' }}" @if($selectedAlbumId === (string) $album->id) aria-current="page" @endif>{{ $album->title }}</a>
           @endforeach
+          @if($videoTotal > 0)
+            <a href="#videos" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors bg-white text-on-surface-variant border-surface-container-highest hover:text-primary">Videos</a>
+          @endif
         </div>
       @endif
-
-      @php
-        $galleryItems = collect();
-        foreach($albumList as $album){
-          foreach(($album->gallery ?? collect()) as $img){
-            $galleryItems->push((object)['image'=>$img->image,'title'=>$img->title ?: $album->title,'album_id'=>$album->id,'album_title'=>$album->title]);
-          }
-        }
-        if($galleryItems->isEmpty() && $allImages->count() > 0){
-          foreach($allImages as $img){
-            $galleryItems->push((object)['image'=>$img->image,'title'=>$img->title ?: 'RB Hair & Beauty','album_id'=>$img->album_id ?? 0,'album_title'=>'Gallery']);
-          }
-        }
-      @endphp
 
       @if($galleryItems->count() > 0)
         <div class="columns-2 md:columns-3 lg:columns-4 gap-4 md:gap-5 [column-fill:_balance]" id="gallery-grid">
@@ -75,6 +82,11 @@
             </button>
           @endforeach
         </div>
+        @if($imagePaginator && $imagePaginator->hasPages())
+          <div class="mt-8 flex justify-center" id="gallery-pagination">
+            {{ $imagePaginator->links() }}
+          </div>
+        @endif
       @else
         <div class="bg-surface-container-low border border-surface-container-highest rounded-xl p-10 text-center">
           <span class="material-symbols-outlined text-[40px] text-primary/40 mb-3">photo_library</span>
@@ -82,7 +94,19 @@
         </div>
       @endif
 
-      <div class="mt-14 bg-[#145C39] rounded-2xl px-6 sm:px-8 py-10 md:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      
+    </div>
+  </section>
+</div>
+
+@include('front-end.home.video-section', [
+  'videos' => $videoList,
+  'videoSectionMoreUrl' => url('albums') . '#videos',
+  'videoSectionInitialLimit' => max(1, $videoCollection->count()),
+  'videoSectionShowAction' => false,
+])
+<section class="w-full pb-8 lg:pb-10 bg-surface bg-[#F6F4EE]">
+<div class="max-w-7xl mx-auto p-5 sm:px-6 md:px-10 bg-[#145C39] rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <span class="text-[12px] uppercase tracking-widest text-white/60 font-semibold block mb-2">Love what you see?</span>
           <h3 class="font-headline-lg text-[30px] md:text-[36px] text-white font-semibold leading-[1.2]">Let’s create your next look.</h3>
@@ -90,9 +114,7 @@
         </div>
         <a href="{{ route('appointment') }}" class="inline-flex items-center justify-center bg-white text-primary hover:bg-surface-container-low px-7 py-3.5 min-h-[48px] text-[12px] uppercase tracking-[0.14em] font-semibold rounded-md shadow-sm transition-all duration-300 shrink-0">Book Appointment</a>
       </div>
-    </div>
-  </section>
-</div>
+</section>
 
 <!-- Lightbox -->
 <style>
@@ -130,29 +152,7 @@
 
 <script>
 (function(){
-  var filterBtns = [].slice.call(document.querySelectorAll('.gallery-filter-btn'));
   var items = [].slice.call(document.querySelectorAll('.gallery-item'));
-  function setActive(btn){
-    filterBtns.forEach(function(b){
-      b.classList.remove('is-active');
-      b.style.background=''; b.style.color=''; b.style.borderColor='';
-    });
-    btn.classList.add('is-active');
-    btn.style.background='#145C39'; btn.style.color='#fff'; btn.style.borderColor='#145C39';
-  }
-  function applyFilter(filter){
-    items.forEach(function(item){
-      var show = filter === 'all' || item.getAttribute('data-album') === filter;
-      item.style.display = show ? '' : 'none';
-    });
-  }
-  if(filterBtns.length){
-    setActive(filterBtns[0]);
-    filterBtns.forEach(function(btn){
-      if(!btn.classList.contains('is-active')){ btn.style.borderColor='#D6C5A5'; btn.style.color='#292D29'; }
-      btn.addEventListener('click', function(){ setActive(btn); applyFilter(btn.getAttribute('data-filter') || 'all'); });
-    });
-  }
 
   // Lightbox
   var lb = document.getElementById('gallery-lightbox');

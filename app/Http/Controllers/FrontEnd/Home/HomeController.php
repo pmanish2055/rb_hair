@@ -60,8 +60,8 @@ class HomeController extends Controller
                 $data['videos'] = \App\Models\Model\SuperAdmin\Video\Video::where('status', 'active')
                     ->orderBy('order', 'asc')
                     ->orderByDesc('id')
-                    ->take(20)
-                    ->get();
+                    ->paginate(8, ['*'], 'videos_page')
+                    ->fragment('videos');
             }
         } catch (\Exception $e) {
             $data['videos'] = collect();
