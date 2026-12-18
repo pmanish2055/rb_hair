@@ -301,6 +301,14 @@
                                 <span class="text-danger">{{ $errors->first('status') }}</span>
 
                                 <div class="form-group form-group--full">
+                                    <label for="display_order">Display Order</label>
+                                    <input type="number" min="0" step="1" class="form-control" name="order" id="display_order"
+                                        value="{{ old('order', isset($banner->order) ? $banner->order : '') }}" placeholder="Leave blank for last position">
+                                    <small class="form-text text-muted">Banners sharing the same placement appear from lowest to highest order. You can also drag rows in the Banners list to reorder.</small>
+                                    <span class="text-danger d-block">{{ $errors->first('order') }}</span>
+                                </div>
+
+                                <div class="form-group form-group--full">
                                     <label for="start_date">Start Date <span class="text-muted">(optional)</span></label>
                                     <input type="date" class="form-control" name="start_date" id="start_date"
                                         value="{{ old('start_date', isset($banner->start_date) && $banner->start_date ? \Illuminate\Support\Carbon::parse($banner->start_date)->format('Y-m-d') : '') }}">

@@ -41,7 +41,9 @@ class SectionBannerController extends Controller
     public function store(SectionBannerRequest $request)
     {
         $bannerInfo = $this->bannerData($request);
-        $bannerInfo['order'] = DbHelper::nextSortOrder('section_banners');
+        $bannerInfo['order'] = (isset($bannerInfo['order']) && $bannerInfo['order'] !== '' && $bannerInfo['order'] !== null)
+            ? (int) $bannerInfo['order']
+            : DbHelper::nextSortOrder('section_banners');
         $bannerInfo['image'] = null;
         $bannerInfo['mobile_image'] = null;
 
@@ -87,6 +89,9 @@ class SectionBannerController extends Controller
         }
 
         $bannerInfo = $this->bannerData($request);
+        $bannerInfo['order'] = (isset($bannerInfo['order']) && $bannerInfo['order'] !== '' && $bannerInfo['order'] !== null)
+            ? (int) $bannerInfo['order']
+            : (int) $banner->order;
         $bannerInfo['image'] = $banner->image;
         $bannerInfo['mobile_image'] = $banner->mobile_image;
 
@@ -153,7 +158,7 @@ class SectionBannerController extends Controller
             'title', 'subtitle', 'content', 'button_text', 'button_link', 'image_link',
             'page', 'anchor', 'layout', 'banner_width', 'text_align', 'vertical_align',
             'image_position', 'bg_color', 'desktop_height', 'mobile_height',
-            'start_date', 'end_date', 'status',
+            'start_date', 'end_date', 'status', 'order',
         ]);
 
         $data['zone'] = SectionBanner::zoneForAnchor($data['page'] ?? 'home', $data['anchor'] ?? 'page_top');

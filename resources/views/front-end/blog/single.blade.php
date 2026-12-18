@@ -5,6 +5,7 @@
   try { $category = \App\Helpers\TreeHelper::getBlogCategory($blog->category_id); } catch (\Throwable $e) { $category = null; }
 @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'blog', 'anchor' => 'page_top'])
   <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant mb-5 flex-wrap">
@@ -77,5 +78,6 @@
       </aside>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'blog', 'anchor' => 'page_bottom'])
 </div>
 @endsection

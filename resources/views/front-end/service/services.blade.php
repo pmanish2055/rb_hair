@@ -391,6 +391,7 @@
     </div>
   </section>
 
+  @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'after_beauty'])
   <!-- Consultation CTA -->
   <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

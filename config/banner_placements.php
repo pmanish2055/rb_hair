@@ -41,6 +41,8 @@ return [
             'label' => 'Product Description Page',
             'anchors' => [
                 'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'after_details' => ['label' => 'After Product Details (before related products)', 'zone' => 'middle'],
+                'after_related' => ['label' => 'After Related Products (before consultation banner)', 'zone' => 'middle'],
                 'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
             ],
         ],
@@ -57,6 +59,7 @@ return [
             'anchors' => [
                 'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
                 'after_hair' => ['label' => 'After Hair Services', 'zone' => 'middle'],
+                'after_beauty' => ['label' => 'After Beauty & Skin Services', 'zone' => 'middle'],
                 'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
             ],
         ],
@@ -72,6 +75,7 @@ return [
             'label' => 'Gallery Page',
             'anchors' => [
                 'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'after_grid' => ['label' => 'After Gallery Photos (before videos)', 'zone' => 'middle'],
                 'page_bottom' => ['label' => 'Bottom of Page (after gallery)', 'zone' => 'bottom'],
             ],
         ],
@@ -87,12 +91,49 @@ return [
             'label' => 'Careers Page',
             'anchors' => [
                 'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
-                'after_listings' => ['label' => 'After Open Roles', 'zone' => 'middle'],
+                'after_intro' => ['label' => 'Between Introduction and Open Positions', 'zone' => 'middle'],
+                'after_listings' => ['label' => 'After Open Roles (before application form)', 'zone' => 'middle'],
                 'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
             ],
         ],
         'contact' => [
             'label' => 'Contact Page',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'after_content' => ['label' => 'Middle of Page (after form and contact details)', 'zone' => 'middle'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
+        'team' => [
+            'label' => 'Team Page',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
+        'blog' => [
+            'label' => 'Blog Pages',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
+        'career_single' => [
+            'label' => 'Career Detail Page',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
+        'appointment' => [
+            'label' => 'Appointment Page',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
+        'page' => [
+            'label' => 'Generic Content Pages',
             'anchors' => [
                 'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
                 'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],

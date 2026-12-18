@@ -32,6 +32,7 @@
 @endphp
 
 <div class="booking-page">
+    @include('front-end.banner.section', ['page' => 'appointment', 'anchor' => 'page_top'])
 
     <!-- =====================================================
          PAGE HEADER
@@ -3427,5 +3428,6 @@ syncServiceCollapses();
 syncServiceHint();
 
 </script>
+    @include('front-end.banner.section', ['page' => 'appointment', 'anchor' => 'page_bottom'])
 
 @endsection

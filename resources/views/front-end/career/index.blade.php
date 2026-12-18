@@ -59,6 +59,7 @@
     </div>
   </section>
 
+  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'after_intro'])
   <!-- Open Positions -->
   <section class="w-full py-16 lg:py-20 bg-surface" id="open-roles">
     <div class="max-w-7xl mx-auto px-6 md:px-10">

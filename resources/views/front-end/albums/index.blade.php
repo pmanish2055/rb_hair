@@ -97,6 +97,7 @@
       
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'after_grid'])
 </div>
 
 @include('front-end.home.video-section', [

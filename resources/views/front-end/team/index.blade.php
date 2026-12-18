@@ -2,6 +2,7 @@
 @section('content')
 @php $teamItems = $teams ?? collect(); @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'team', 'anchor' => 'page_top'])
   <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Our Team</span>
@@ -38,5 +39,6 @@
       </div>
     @endif
   </section>
+  @include('front-end.banner.section', ['page' => 'team', 'anchor' => 'page_bottom'])
 </div>
 @endsection

@@ -1,6 +1,7 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? ($career->title ?? 'Career')])
 @section('content')
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'career_single', 'anchor' => 'page_top'])
   <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant mb-5">
@@ -98,5 +99,6 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'career_single', 'anchor' => 'page_bottom'])
 </div>
 @endsection

@@ -114,6 +114,7 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'after_details'])
 
   @if(isset($related_products) && $related_products->count() > 0)
   <section class="w-full bg-surface-container-low py-16 lg:py-20 border-t border-surface-container-highest">
@@ -174,6 +175,7 @@
   </section>
   @endif
 
+  @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'after_related'])
   <!-- CTA -->
   <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

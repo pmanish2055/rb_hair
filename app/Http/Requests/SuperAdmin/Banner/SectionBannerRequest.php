@@ -51,6 +51,7 @@ class SectionBannerRequest extends FormRequest
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'status' => 'required|in:active,in_active',
+            'order' => 'nullable|integer|min:0',
         ];
     }
 

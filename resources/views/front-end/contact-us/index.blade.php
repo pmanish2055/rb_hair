@@ -143,6 +143,7 @@
       </div>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'contact', 'anchor' => 'after_content'])
   @include('front-end.banner.section', ['page' => 'contact', 'anchor' => 'page_bottom'])
 </div>
 @endsection
