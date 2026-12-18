@@ -1,11 +1,14 @@
 
 @php
-    $videoList = ($videos ?? collect())->values();
+    $videoPaginator = ($videos ?? null) instanceof \Illuminate\Pagination\LengthAwarePaginator ? $videos : null;
+    $videoList = $videoPaginator
+        ? $videoPaginator->getCollection()->values()
+        : collect($videos ?? [])->values();
 @endphp
 
 @if($videoList->isNotEmpty())
 @php
-    $initialLimit = max(1, (int) ($videoSectionInitialLimit ?? 4));
+    $initialLimit = max(1, (int) ($videoSectionInitialLimit ?? ($videoPaginator ? $videoList->count() : 4)));
     $hasExtraVideos = $videoList->count() > $initialLimit;
     $gridCountClass = $videoList->count() < 4 ? 'is-count-' . $videoList->count() : '';
     $showVideoSectionAction = $videoSectionShowAction ?? true;
@@ -175,12 +178,15 @@
                         </span>
                     </span>
 
-                    <span class="rb-video-meta">
-                        <span class="rb-video-title">{{ $videoItem->title }}</span>
-                    </span>
                 </button>
             @endforeach
         </div>
+
+        @if($videoPaginator && $videoPaginator->hasPages())
+            <div class="rb-videos-pagination" aria-label="Video pages">
+                {{ $videoPaginator->links() }}
+            </div>
+        @endif
 
         @if($hasSocialLinks)
             <div class="rb-videos-social">
@@ -366,6 +372,17 @@
 
     .rb-video-grid.is-count-1 {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rb-videos-pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 32px;
+    }
+
+    .rb-videos-pagination svg {
+        width: 20px;
+        height: 20px;
     }
 
     /* Card */
