@@ -4,6 +4,7 @@
   $careerItems = collect($careers ?? []);
 @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_top'])
   <!-- Editorial Culture Split -->
   <section class="w-full py-16 lg:py-24 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -59,7 +60,6 @@
   </section>
 
   <!-- Open Positions -->
-  @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_top'])
   <section class="w-full py-16 lg:py-20 bg-surface" id="open-roles">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-12">

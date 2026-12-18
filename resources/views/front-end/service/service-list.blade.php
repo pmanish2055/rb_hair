@@ -5,6 +5,7 @@
   $serviceItems = collect($services instanceof \Illuminate\Pagination\LengthAwarePaginator ? $services->items() : $services);
 @endphp
 <div class="flex flex-col w-full">
+@include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'page_top'])
 <section class="w-full bg-surface-container-low/70 py-space-md">
   <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <nav aria-label="Breadcrumbs" class="flex flex-wrap items-center gap-space-xs text-on-surface-variant font-label-md text-label-md uppercase mb-space-sm">
@@ -56,7 +57,6 @@
 </section>
 
 @if($serviceItems->count() > 0)
-@include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'page_top'])
 <section class="w-full py-space-xl bg-surface-container-low">
   <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">

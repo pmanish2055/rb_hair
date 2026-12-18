@@ -7,6 +7,7 @@
   $cert = $site_data->cert_title ?? 'Australian certified hairdressers and senior dermal aestheticians.';
 @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_top'])
   <!-- 1. Editorial Hero & Quick Credentials -->
   <section class="w-full py-16 lg:py-24 bg-surface">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
@@ -49,7 +50,6 @@
   </section>
 
   <!-- 2. The Founders -->
-  @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_top'])
   <section class="w-full py-20 lg:py-24 bg-surface-container-low">
     <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-5">

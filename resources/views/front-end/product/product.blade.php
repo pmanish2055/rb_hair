@@ -13,6 +13,7 @@
   $img = $product->image ? asset('uploads/Product/thumbnail/'.$product->image) : asset('resources/front-end/images/no-image.jpg');
 @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'page_top'])
   <!-- Breadcrumb / header -->
   <section class="w-full bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10 py-6">
@@ -184,6 +185,7 @@
       <a class="bg-white text-primary hover:bg-secondary-fixed px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md shrink-0 transition-colors" href="{{ route('appointment') }}">Book Consultation</a>
     </div>
   </section>
+  @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'page_bottom'])
 </div>
 @endsection
 

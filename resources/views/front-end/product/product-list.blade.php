@@ -6,6 +6,7 @@
   $total = $products instanceof \Illuminate\Pagination\LengthAwarePaginator ? $products->total() : $productItems->count();
 @endphp
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_top'])
   <!-- Page Header -->
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
@@ -25,8 +26,6 @@
       </div>
     </div>
   </section>
-
-  @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_top'])
 
   <!-- Borderless Product Grid (editorial / storefront style) -->
   

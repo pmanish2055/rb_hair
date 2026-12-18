@@ -22,6 +22,7 @@
 @endphp
 
 <div class="flex flex-col w-full">
+  @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
   <!-- Gallery -->
   <section class="w-full pt-14 lg:pt-20 bg-surface">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
@@ -32,7 +33,6 @@
       </div>
     </div>
   </section>
-  @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
   <section id="gallery" class="w-full pb-14 lg:pb-20 bg-surface">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
 

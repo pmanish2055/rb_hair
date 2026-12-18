@@ -37,6 +37,13 @@ return [
                 'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
             ],
         ],
+        'product' => [
+            'label' => 'Product Description Page',
+            'anchors' => [
+                'page_top' => ['label' => 'Top of Page (below header)', 'zone' => 'top'],
+                'page_bottom' => ['label' => 'Bottom of Page', 'zone' => 'bottom'],
+            ],
+        ],
         'product_categories' => [
             'label' => 'Product Category Pages',
             'anchors' => [

@@ -305,6 +305,7 @@
   ];
 @endphp
 <div class="flex flex-col w-full services-page">
+  @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'page_top'])
   <!-- Page Header -->
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
@@ -318,8 +319,6 @@
       </div>
     </div>
   </section>
-
-  @include('front-end.banner.section', ['page' => 'services', 'anchor' => 'page_top'])
 
   <!-- Chapter 01: Hair Services -->
   <section class="services-category-block" id="hair-section">
