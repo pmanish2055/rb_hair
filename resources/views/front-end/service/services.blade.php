@@ -52,7 +52,7 @@
   <!-- Chapter 01: Hair Services -->
   <section class="service-category-block max-w-7xl mx-auto px-6 md:px-10 py-16 lg:py-20" id="hair-section">
     <div class="mb-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Chapter 01</span>
+      <p class="rb-eyebrow">Chapter 01</p>
       <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Hair Artistry &amp; Care</h2>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -90,7 +90,8 @@
   <section class="service-category-block w-full bg-surface-container-low py-16 lg:py-20" id="beauty-section">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-10">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Chapter 02</span>
+              <p class="rb-eyebrow">Chapter 02</p>
+
         <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Beauty &amp; Dermal Care</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">

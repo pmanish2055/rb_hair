@@ -64,6 +64,8 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->post('banner/store', ['uses' => 'SuperAdmin\Banner\BannerController@store'])->name('banner.store')->middleware('permission:hero.manage');
     $router->get('banner/{id}/edit', ['uses' => 'SuperAdmin\Banner\BannerController@edit'])->name('banner.edit')->middleware('permission:hero.manage');
     $router->post('banner/{id}/update', ['uses' => 'SuperAdmin\Banner\BannerController@update'])->name('banner.update')->middleware('permission:hero.manage');
+    $router->post('banner/{id}/duplicate', ['uses' => 'SuperAdmin\Banner\BannerController@duplicate'])->name('banner.duplicate')->middleware('permission:hero.manage');
+    $router->post('banner/{id}/toggle-status', ['uses' => 'SuperAdmin\Banner\BannerController@toggleStatus'])->name('banner.toggle-status')->middleware('permission:hero.manage');
     $router->get('banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\BannerController@destroy'])->name('banner.destroy')->middleware('permission:hero.manage');
     $router->get('banner/search', ['uses' => 'SuperAdmin\Banner\BannerController@search'])->name('banner.search')->middleware('permission:hero.manage');
 

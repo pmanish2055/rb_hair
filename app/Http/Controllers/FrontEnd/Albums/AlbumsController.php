@@ -6,8 +6,10 @@ use App\Helpers\TreeHelper;
 use App\Models\Model\SuperAdmin\Albums\Albums;
 use App\Models\Model\SuperAdmin\Gallery\Gallery;
 use App\Models\Model\SuperAdmin\Seo\Seo;
+use App\Models\Model\SuperAdmin\Video\Video;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Schema;
 
 class AlbumsController extends Controller
 {
@@ -19,6 +21,12 @@ class AlbumsController extends Controller
             ->where('status', 'active')
             ->orderBy('order', 'asc')
             ->get();
+
+        $data['albums']->each(function ($album) {
+            $album->setRelation('gallery', $album->gallery->filter(function ($item) {
+                return preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($item->image ?? ''));
+            })->values());
+        });
 
         $data['model'] = Seo::where('slug', 'albums')->first();
         if ($data['model']) {
@@ -35,6 +43,10 @@ class AlbumsController extends Controller
             ->orderBy('order', 'asc')
             ->orderBy('id', 'desc')
             ->get();
+
+        $images = $images->filter(function ($item) {
+            return preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($item->image ?? ''));
+        })->values();
 
         // Fallback: if DB gallery is empty, use existing public gallery files so images still show.
         if ($images->isEmpty()) {
@@ -74,6 +86,15 @@ class AlbumsController extends Controller
         }
 
         $data['images'] = $images;
+
+        $data['videos'] = collect();
+        if (Schema::hasTable('videos')) {
+            $data['videos'] = Video::where('status', 'active')
+                ->orderBy('order', 'asc')
+                ->orderByDesc('id')
+                ->take(20)
+                ->get();
+        }
 
         return view('front-end.albums.index', $data);
     }

@@ -26,7 +26,7 @@
     @endif
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div class="lg:col-span-7 bg-surface-container-lowest p-8 lg:p-10 rounded-2xl border border-surface-container-highest shadow-sm">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Get in Touch</span>
+      <p class="rb-eyebrow">Get in Touch</p>  
         <h2 class="font-headline-md text-[30px] text-primary font-semibold mb-6">Send Us a Message</h2>
         <form id="contact-form" class="space-y-5" method="post" action="{{ route('contact-us.mail') }}">
           {!! csrf_field() !!}

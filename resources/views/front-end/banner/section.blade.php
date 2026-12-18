@@ -25,10 +25,10 @@
 
     $sbHeightPresets = \App\Models\Model\SuperAdmin\Banner\SectionBanner::heightPresets();
     $sbTints = [
-        'cream' => ['bg' => '#FBF8F1', 'heading' => '#145C39', 'body' => '#655D53', 'button_bg' => '#145C39', 'button_text' => '#FFFFFF', 'border' => 'border-[#EAE2D2]'],
-        'white' => ['bg' => '#FFFFFF', 'heading' => '#145C39', 'body' => '#655D53', 'button_bg' => '#145C39', 'button_text' => '#FFFFFF', 'border' => 'border-[#EAE2D2]'],
-        'green' => ['bg' => '#145C39', 'heading' => '#FFFFFF', 'body' => 'rgba(255,255,255,0.88)', 'button_bg' => '#FFFFFF', 'button_text' => '#145C39', 'border' => 'border-transparent'],
-        'dark' => ['bg' => '#292D29', 'heading' => '#FFFFFF', 'body' => 'rgba(255,255,255,0.85)', 'button_bg' => '#0F9948', 'button_text' => '#FFFFFF', 'border' => 'border-transparent'],
+        'cream' => ['bg' => '#F8F8F2', 'heading' => '#202522', 'body' => '#66716A', 'button_bg' => '#087A3C', 'button_text' => '#FFFFFF', 'border' => 'border-[#E5E9E4]'],
+        'white' => ['bg' => '#FFFFFF', 'heading' => '#202522', 'body' => '#66716A', 'button_bg' => '#087A3C', 'button_text' => '#FFFFFF', 'border' => 'border-[#E5E9E4]'],
+        'green' => ['bg' => '#064E2E', 'heading' => '#FFFFFF', 'body' => 'rgba(255,255,255,0.88)', 'button_bg' => '#FFFFFF', 'button_text' => '#064E2E', 'border' => 'border-transparent'],
+        'dark' => ['bg' => '#202522', 'heading' => '#FFFFFF', 'body' => 'rgba(255,255,255,0.85)', 'button_bg' => '#087A3C', 'button_text' => '#FFFFFF', 'border' => 'border-transparent'],
     ];
 @endphp
 
@@ -99,14 +99,14 @@
 
     <div class="{{ $sbWidthWrapper }}">
         @if($sbLayout === 'full_width')
-            <article class="{{ $sbHeightClass }} {{ $sbAutoMinHeight }} relative overflow-hidden {{ $sbRounded }} shadow-sm" style="background-color:{{ $sbHasImage ? '#292D29' : $sbTint['bg'] }};">
+            <article class="{{ $sbHeightClass }} {{ $sbAutoMinHeight }} relative overflow-hidden {{ $sbRounded }} shadow-sm" style="background-color:{{ $sbHasImage ? '#202522' : $sbTint['bg'] }};">
                 @if($sbHasImage)
                     {!! $sbPicture('absolute inset-0 w-full h-full object-cover') !!}
                     <div class="absolute inset-0" style="background:{{ $sbOverlay }};"></div>
                 @endif
                 <div class="relative z-10 h-full flex flex-col {{ $sbJustify }} {{ $sbItems }} {{ $sbText }} px-6 py-12 sm:px-10 lg:px-14">
                     @if($banner->title)
-                        <h2 class="font-headline-lg text-[30px] md:text-[40px] leading-[1.15] font-semibold mb-3" style="color:{{ $sbHeadingColor }} !important;font-family:'El Messiri',sans-serif;">{{ $banner->title }}</h2>
+                        <h2 class="font-headline-lg text-[30px] md:text-[40px] leading-[1.15] font-semibold mb-3 {{ $sbHeadingColor === '#FFFFFF' ? 'text-white' : '' }}">{{ $banner->title }}</h2>
                     @endif
                     @if($banner->subtitle)
                         <p class="text-[15px] md:text-[17px] leading-[1.7] mb-3 {{ $sbAlign === 'center' ? 'mx-auto' : '' }}" style="color:{{ $sbBodyColor }} !important;">{{ $banner->subtitle }}</p>
@@ -135,7 +135,7 @@
                 @endif
                 <div class="flex flex-col {{ $sbJustify }} {{ $sbItems }} {{ $sbText }} px-7 py-9 sm:px-10 {{ $sbHasImage ? ($sbImageFirst ? 'order-2' : 'order-2 md:order-1') : 'md:col-span-2' }}">
                     @if($banner->title)
-                        <h2 class="font-headline-lg text-[28px] md:text-[36px] leading-[1.18] font-semibold mb-3" style="color:{{ $sbHeadingColor }} !important;font-family:'El Messiri',sans-serif;">{{ $banner->title }}</h2>
+                        <h2 class="font-headline-lg text-[28px] md:text-[36px] leading-[1.18] font-semibold mb-3 {{ $sbHeadingColor === '#FFFFFF' ? 'text-white' : '' }}">{{ $banner->title }}</h2>
                     @endif
                     @if($banner->subtitle)
                         <p class="text-[15px] md:text-[16px] leading-[1.7] mb-3" style="color:{{ $sbBodyColor }} !important;">{{ $banner->subtitle }}</p>
@@ -161,7 +161,7 @@
                 @endif
                 <div class="flex flex-col {{ $sbItems }} {{ $sbText }} px-6 py-7 sm:px-8">
                     @if($banner->title)
-                        <h2 class="font-headline-lg text-[26px] md:text-[32px] leading-[1.18] font-semibold mb-2.5" style="color:{{ $sbHeadingColor }} !important;font-family:'El Messiri',sans-serif;">{{ $banner->title }}</h2>
+                        <h2 class="font-headline-lg text-[26px] md:text-[32px] leading-[1.18] font-semibold mb-2.5 {{ $sbHeadingColor === '#FFFFFF' ? 'text-white' : '' }}">{{ $banner->title }}</h2>
                     @endif
                     @if($banner->subtitle)
                         <p class="text-[14.5px] md:text-[15px] leading-[1.7] mb-2.5" style="color:{{ $sbBodyColor }} !important;">{{ $banner->subtitle }}</p>
@@ -197,7 +197,7 @@
         @elseif($sbLayout === 'text_only')
             <article class="{{ $sbHeightClass }} flex flex-col {{ $sbJustify }} {{ $sbItems }} {{ $sbText }} {{ $sbRounded }} border {{ $sbTint['border'] }} shadow-sm px-6 py-10 sm:px-10" style="background-color:{{ $sbTint['bg'] }};">
                 @if($banner->title)
-                    <h2 class="font-headline-lg text-[28px] md:text-[36px] leading-[1.18] font-semibold mb-3" style="color:{{ $sbHeadingColor }} !important;font-family:'El Messiri',sans-serif;">{{ $banner->title }}</h2>
+                    <h2 class="font-headline-lg text-[28px] md:text-[36px] leading-[1.18] font-semibold mb-3 {{ $sbHeadingColor === '#FFFFFF' ? 'text-white' : '' }}">{{ $banner->title }}</h2>
                 @endif
                 @if($banner->subtitle)
                     <p class="text-[15px] md:text-[16px] leading-[1.7] mb-3" style="color:{{ $sbBodyColor }} !important;">{{ $banner->subtitle }}</p>

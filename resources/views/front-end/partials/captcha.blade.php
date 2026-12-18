@@ -1,13 +1,30 @@
-@php
-  $captchaSrc = captcha_src();
-@endphp
-<div class="flex flex-wrap items-center gap-3">
-  <img src="{{ $captchaSrc }}" alt="Verification code" width="120" height="36"
-       class="h-11 w-auto rounded-md border border-outline-variant bg-white cursor-pointer"
-       title="Click to refresh the code"
-       onclick="this.src='{{ $captchaSrc }}?t=' + Date.now()">
-  <button type="button" class="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary hover:text-primary transition-colors"
-          onclick="var i=this.previousElementSibling;i.src='{{ $captchaSrc }}?t=' + Date.now()">
-    <span class="material-symbols-outlined text-[16px]">refresh</span> New code
-  </button>
+
+<div class="flex items-center gap-3">
+
+    <img
+        id="captcha-image"
+        src="{{ captcha_src('default') }}"
+        alt="Four digit verification code"
+        width="140"
+        height="44"
+        class="h-11 w-[140px] rounded border border-gray-200 bg-white cursor-pointer"
+        onclick="refreshCaptcha()"
+    >
+
+    <button
+        type="button"
+        onclick="refreshCaptcha()"
+        class="inline-flex items-center gap-1 text-sm font-semibold text-primary"
+    >
+        <span class="material-symbols-outlined text-lg">refresh</span>
+        Refresh
+    </button>
+
 </div>
+
+<script>
+    function refreshCaptcha() {
+        document.getElementById('captcha-image').src =
+            "{{ captcha_src('default') }}" + "?t=" + Date.now();
+    }
+</script>

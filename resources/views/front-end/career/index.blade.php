@@ -63,7 +63,8 @@
   <section class="w-full py-16 lg:py-20 bg-surface" id="open-roles">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-12">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Now Hiring</span>
+              <p class="rb-eyebrow">Now Hiring</p>
+
         <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Open Positions</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -110,7 +111,8 @@
     <div class="max-w-3xl mx-auto px-6 md:px-10">
       <div class="bg-surface-container-lowest p-8 lg:p-12 rounded-2xl border border-surface-container-highest shadow-sm">
         <div class="text-center mb-10">
-          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Confidential Application</span>
+                        <p class="rb-eyebrow">Confidential Application</p>
+
           <h2 class="font-headline-lg text-[36px] text-primary font-semibold mb-3">Start a Conversation</h2>
           <p class="text-[16px] text-on-surface-variant">All enquiries are reviewed personally by Mausami &amp; Sandesh in strict confidence.</p>
         </div>
