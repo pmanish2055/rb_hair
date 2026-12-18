@@ -54,7 +54,7 @@ class BannerRequest extends FormRequest
             'hero_settings' => 'required|array:title,alignment,layout,buttons',
             'hero_settings.title' => 'required|array:font_family,font_size_desktop,font_size_tablet,font_size_mobile,font_weight,line_height,letter_spacing,color,highlight_color,highlight_font_family,highlight_style,highlight_weight,transform,max_width,margin_bottom',
             'hero_settings.alignment' => 'required|array:position,position_tablet,position_mobile,desktop_horizontal,desktop_vertical,desktop_text,tablet_horizontal,tablet_vertical,tablet_text,mobile_horizontal,mobile_vertical,mobile_text',
-            'hero_settings.layout' => 'required|array:mode,section_height_desktop,section_height_tablet,section_height_mobile,min_height,max_content_width,content_width_desktop,content_width_tablet,content_width_mobile,padding_top_desktop,padding_bottom_desktop,padding_left_desktop,padding_right_desktop,padding_top_tablet,padding_bottom_tablet,padding_left_tablet,padding_right_tablet,padding_top_mobile,padding_bottom_mobile,padding_left_mobile,padding_right_mobile,background_position_desktop,background_position_tablet,background_position_mobile,background_size,mobile_button_layout,background_color,overlay_color,overlay_opacity,border_radius',
+            'hero_settings.layout' => 'required|array:mode,section_height_desktop,section_height_tablet,section_height_mobile,min_height,max_content_width,content_width_desktop,content_width_tablet,content_width_mobile,padding_top_desktop,padding_bottom_desktop,padding_left_desktop,padding_right_desktop,padding_top_tablet,padding_bottom_tablet,padding_left_tablet,padding_right_tablet,padding_top_mobile,padding_bottom_mobile,padding_left_mobile,padding_right_mobile,background_position_desktop,background_position_tablet,background_position_mobile,background_size,mobile_button_layout,background_color,overlay_color,overlay_opacity,gradient_enabled,border_radius',
             'hero_settings.buttons' => 'required|array:primary,secondary',
             'hero_settings.buttons.primary' => 'required|array:style,visible,background,text,border,border_width,radius,font_size,font_weight,padding_y,padding_x,hover_background,hover_text',
             'hero_settings.buttons.secondary' => 'required|array:style,visible,background,text,border,border_width,radius,font_size,font_weight,padding_y,padding_x,hover_background,hover_text',
@@ -132,6 +132,7 @@ class BannerRequest extends FormRequest
         $rules['hero_settings.layout.mobile_button_layout'] = 'required|in:horizontal,vertical';
         $rules['hero_settings.layout.background_color'] = $color;
         $rules['hero_settings.layout.overlay_color'] = 'required|regex:/^#[0-9a-fA-F]{6}$/';
+        $rules['hero_settings.layout.gradient_enabled'] = 'required|boolean';
 
         foreach (['primary', 'secondary'] as $button) {
             $prefix = 'hero_settings.buttons.' . $button . '.';

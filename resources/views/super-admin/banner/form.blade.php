@@ -285,6 +285,16 @@
                                 <div class="row">
                                     <div class="col-md-4">
                                         <div class="form-group">
+                                            <label for="hero-gradient-enabled">Dark Shade Over Photo</label>
+                                            <select class="form-control" id="hero-gradient-enabled" name="hero_settings[layout][gradient_enabled]" data-preview-setting="layout.gradient_enabled">
+                                                <option value="0" {{ !filter_var(data_get($heroSettings, 'layout.gradient_enabled'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>Off — no shade or gradient</option>
+                                                <option value="1" {{ filter_var(data_get($heroSettings, 'layout.gradient_enabled'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>On — helps text stand out</option>
+                                            </select>
+                                            <small class="form-text text-muted">Turn on only if your heading is hard to read over the photo.</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
                                             <label>Hero Layout</label>
                                             <select class="form-control" name="hero_settings[layout][mode]" data-preview-setting="layout.mode">
                                                 <option value="full" {{ data_get($heroSettings, 'layout.mode') === 'full' ? 'selected' : '' }}>Full width photo</option>
@@ -741,7 +751,7 @@
     }
 
     .hero-preview-image { object-fit: var(--hero-bg-size, cover); object-position: var(--hero-bg-position-desktop, center); }
-    .hero-preview-shade { background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, .55)); }
+    .hero-preview-shade { background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, 0)); }
 
     .hero-preview-frame.hero-preview-tablet {
         max-width: 820px;
@@ -918,6 +928,23 @@
         return field && field.value ? field.value : 'middle-left';
     }
 
+    // Shade/gradient over the photo: only applied when the admin toggle is on.
+    function applyOverlayOpacity() {
+        var toggle = settingField('layout.gradient_enabled');
+        var opacityField = settingField('layout.overlay_opacity');
+        var enabled = toggle && (toggle.value === '1' || toggle.value === 'true');
+        var opacity = opacityField ? Math.max(0, Math.min(100, parseFloat(opacityField.value) || 0)) / 100 : 0;
+        preview.style.setProperty('--hero-overlay-opacity', enabled ? opacity : 0);
+    }
+
+    function syncShadePresetState() {
+        var toggle = settingField('layout.gradient_enabled');
+        var shadeSelect = document.getElementById('hero-photo-shade');
+        if (shadeSelect && toggle) {
+            shadeSelect.disabled = !(toggle.value === '1' || toggle.value === 'true');
+        }
+    }
+
     function getDefault(path) {
         return path.split('.').reduce(function (value, key) {
             return value && Object.prototype.hasOwnProperty.call(value, key) ? value[key] : '';
@@ -951,6 +978,15 @@
         if (path === 'alignment.position_tablet' || path === 'alignment.position_mobile') {
             var device = path === 'alignment.position_tablet' ? 'tablet' : 'mobile';
             applyHeroPosition(device, value === '' ? desktopPositionValue() : value);
+            return;
+        }
+        if (path === 'layout.gradient_enabled') {
+            applyOverlayOpacity();
+            syncShadePresetState();
+            return;
+        }
+        if (path === 'layout.overlay_opacity') {
+            applyOverlayOpacity();
             return;
         }
         if (!property) return;
@@ -1135,6 +1171,7 @@
     });
     detectPresets();
     syncPositionGrid();
+    syncShadePresetState();
 
     function updateText(inputId, targetId, fallback) {
         var input = document.getElementById(inputId);
@@ -1175,11 +1212,17 @@
 
     document.getElementById('hero-reset-design').addEventListener('click', function () {
         form.querySelectorAll('[data-preview-setting]').forEach(function (field) {
-            field.value = getDefault(field.getAttribute('data-preview-setting'));
+            var path = field.getAttribute('data-preview-setting');
+            var value = getDefault(path);
+            if (path === 'layout.gradient_enabled') {
+                value = (value === true || value === 1 || value === '1') ? '1' : '0';
+            }
+            field.value = value;
             setPreviewValue(field);
         });
         detectPresets();
         syncPositionGrid();
+        syncShadePresetState();
         updateTitlePreview();
     });
 

@@ -13,15 +13,10 @@
     $gridCountClass = $videoList->count() < 4 ? 'is-count-' . $videoList->count() : '';
     $showVideoSectionAction = $videoSectionShowAction ?? true;
 
-    $moreVideosUrl = $videoSectionMoreUrl ?? (route('home.index') . '#videos');
-    if (empty($videoSectionMoreUrl)) {
-        foreach (['videos', 'videos.index', 'video.index', 'videoList'] as $candidateRoute) {
-            if (\Illuminate\Support\Facades\Route::has($candidateRoute)) {
-                $moreVideosUrl = route($candidateRoute);
-                break;
-            }
-        }
-    }
+    // Always link to the frontend videos on the albums page. Do NOT resolve
+    // this by route name: names like "video.index" belong to the admin panel
+    // (super-admin/video) and sent visitors to the dashboard/login.
+    $moreVideosUrl = $videoSectionMoreUrl ?? (url('albums') . '#videos');
 
     $site = $site_data ?? null;
     $fallbackSocialUrl = !empty($site->instagram)

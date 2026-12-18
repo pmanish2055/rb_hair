@@ -1006,7 +1006,9 @@
 
     .rb-hero-shade {
         z-index: -1;
-        background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, .55));
+        /* No hardcoded shade: opacity comes only from the admin setting
+           (--hero-overlay-opacity is 0 unless the gradient/shade is enabled). */
+        background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, 0));
         pointer-events: none;
     }
 
@@ -2296,7 +2298,7 @@
         }
 
         .rb-hero-shade {
-            background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, .55));
+            background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, 0));
         }
 
         .rb-hero-actions {

@@ -92,6 +92,7 @@ class Banner extends Model
                 'background_color' => '#25372d',
                 'overlay_color' => '#0a1e15',
                 'overlay_opacity' => 55,
+                'gradient_enabled' => false,
                 'border_radius' => 0,
             ],
             'buttons' => [
@@ -348,6 +349,18 @@ class Banner extends Model
                 );
             }
         }
+
+        // Gradient/shade over the photo is opt-in (default off, so no overlay
+        // is applied unless the admin enables it). Slides saved before this
+        // toggle existed have an explicit overlay_opacity but no
+        // gradient_enabled key: derive enabled from that saved strength so
+        // their chosen shade is preserved until the admin changes it.
+        $rawLayout = isset($settings['layout']) && is_array($settings['layout']) ? $settings['layout'] : [];
+        if (!array_key_exists('gradient_enabled', $rawLayout) && array_key_exists('overlay_opacity', $rawLayout)) {
+            $normalized['layout']['gradient_enabled'] = (float) $rawLayout['overlay_opacity'] > 0;
+        }
+        $normalized['layout']['gradient_enabled'] = filter_var($normalized['layout']['gradient_enabled'], FILTER_VALIDATE_BOOLEAN);
+
         return $normalized;
     }
 
@@ -414,7 +427,8 @@ class Banner extends Model
         $properties['--hero-min-height'] = $number($layout['min_height'], 0, 1200, 420) . 'px';
         $properties['--hero-background-color'] = $background;
         $properties['--hero-overlay-rgb'] = is_array($overlayRgb) ? implode(',', $overlayRgb) : '10,30,21';
-        $properties['--hero-overlay-opacity'] = $number($layout['overlay_opacity'], 0, 100, 55) / 100;
+        $gradientEnabled = filter_var($settings['layout']['gradient_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $properties['--hero-overlay-opacity'] = $gradientEnabled ? $number($layout['overlay_opacity'], 0, 100, 55) / 100 : 0;
         $properties['--hero-bg-size'] = [
             'cover' => 'cover',
             'contain' => 'contain',
