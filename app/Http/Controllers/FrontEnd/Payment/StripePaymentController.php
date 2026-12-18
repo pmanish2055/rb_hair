@@ -83,6 +83,10 @@ class StripePaymentController extends Controller
         }
 
         try {
+            // Stable idempotency key: repeat clicks/retries for the same
+            // booking+amount replay the same intent instead of charging twice.
+            // A canceled intent replayed under the same key is replaced once.
+            $idempotencyKey = 'reservation-' . $booking->id . '-' . $amount . '-' . $currency;
             $intent = $stripe->createPaymentIntent([
                 'amount' => $amount,
                 'currency' => $currency,
@@ -92,7 +96,20 @@ class StripePaymentController extends Controller
                 'metadata[reservation_id]' => $booking->id,
                 'metadata[customer_name]' => $booking->name,
                 'metadata[customer_email]' => $booking->email,
-            ], 'reservation-' . $booking->id . '-' . $amount . '-' . $currency . '-' . now()->timestamp);
+            ], $idempotencyKey);
+
+            if (($intent['status'] ?? null) === 'canceled') {
+                $intent = $stripe->createPaymentIntent([
+                    'amount' => $amount,
+                    'currency' => $currency,
+                    'automatic_payment_methods[enabled]' => 'true',
+                    'description' => $stripe->description(),
+                    'receipt_email' => $booking->email,
+                    'metadata[reservation_id]' => $booking->id,
+                    'metadata[customer_name]' => $booking->name,
+                    'metadata[customer_email]' => $booking->email,
+                ], $idempotencyKey . '-' . ($intent['id'] ?? 'retry'));
+            }
         } catch (StripeException $e) {
             Log::error('Stripe PaymentIntent creation failed for reservation ' . $booking->id . ': ' . $e->getMessage());
 
@@ -151,7 +168,9 @@ class StripePaymentController extends Controller
         }
 
         if ($booking->payment_status !== 'paid') {
-            $stripe->settleReservation($booking, $intent);
+            if (!$stripe->settleReservation($booking, $intent)) {
+                return response()->json(['message' => 'This payment could not be verified for this booking. Please contact the salon.'], 422);
+            }
             $booking->refresh();
         }
 

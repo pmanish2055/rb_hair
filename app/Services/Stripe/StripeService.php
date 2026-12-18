@@ -5,6 +5,7 @@ namespace App\Services\Stripe;
 use App\Models\Model\SuperAdmin\Reservation\Reservation;
 use App\Models\Model\SuperAdmin\SiteSetting\SiteSetting;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class StripeService
 {
@@ -103,12 +104,111 @@ class StripeService
         return round($amount / 100, 2);
     }
 
+    public function mode(): string
+    {
+        $mode = strtolower(trim((string) optional($this->settings)->stripe_mode));
+
+        return $mode === 'live' ? 'live' : 'test';
+    }
+
+    /**
+     * Extract the mode ("test"/"live") encoded in a Stripe key, if any.
+     * Accepts publishable (pk_), secret (sk_) and restricted (rk_) keys.
+     */
+    public static function keyMode(?string $key): ?string
+    {
+        if (is_string($key) && preg_match('/^(?:pk|sk|rk)_(test|live)_/', trim($key), $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
+    /**
+     * Human-readable configuration problems (never includes key material).
+     *
+     * @return array<int, string>
+     */
+    public function configurationProblems(): array
+    {
+        $problems = [];
+
+        if ($this->publishableKey() === '') {
+            $problems[] = 'Publishable key is not set.';
+        } elseif (($keyMode = self::keyMode($this->publishableKey())) === null) {
+            $problems[] = 'Publishable key does not look like a Stripe publishable key (it should start with pk_test_ or pk_live_).';
+        } elseif ($keyMode !== $this->mode()) {
+            $problems[] = 'Publishable key is for ' . $keyMode . ' mode but Stripe Mode is "' . $this->mode() . '". Use matching keys.';
+        }
+
+        if ($this->secretKey() === '') {
+            $problems[] = 'Secret key is not set.';
+        } elseif (($keyMode = self::keyMode($this->secretKey())) === null) {
+            $problems[] = 'Secret key does not look like a Stripe secret key (it should start with sk_test_ or sk_live_).';
+        } elseif ($keyMode !== $this->mode()) {
+            $problems[] = 'Secret key is for ' . $keyMode . ' mode but Stripe Mode is "' . $this->mode() . '". Use matching keys.';
+        }
+
+        if ($this->amountInMinorUnits() < 50) {
+            $problems[] = 'Deposit amount is too low or not set — ' . strtoupper($this->currency()) . ' '
+                . $this->toMajorUnits(50, $this->currency()) . ' minimum is required by Stripe.';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Verify a secret key against the real Stripe API (lightweight balance
+     * lookup; creates no charges). Uses the given key or the saved one.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function testConnection(?string $secret = null): array
+    {
+        $secret = $secret !== null && trim($secret) !== '' ? trim($secret) : $this->secretKey();
+        if ($secret === '') {
+            return ['ok' => false, 'message' => 'Enter a Stripe secret key first, then test the connection.'];
+        }
+
+        $keyMode = self::keyMode($secret);
+        if ($keyMode === null) {
+            return ['ok' => false, 'message' => 'That does not look like a Stripe secret key — it should start with sk_test_ or sk_live_.'];
+        }
+
+        if ($keyMode !== $this->mode()) {
+            return ['ok' => false, 'message' => 'This is a ' . $keyMode . ' secret key but Stripe Mode is "' . $this->mode() . '". Switch the mode or paste the matching key.'];
+        }
+
+        try {
+            $response = Http::withToken($secret)
+                ->acceptJson()
+                ->timeout(15)
+                ->get('https://api.stripe.com/v1/balance');
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => 'Could not reach Stripe. Check the server internet connection and try again.'];
+        }
+
+        if ($response->successful()) {
+            $liveMode = data_get($response->json(), 'livemode');
+
+            return [
+                'ok' => true,
+                'message' => 'Connected to Stripe successfully'
+                    . ($liveMode === true ? ' (live mode)' : ($liveMode === false ? ' (test mode)' : '')) . '.',
+            ];
+        }
+
+        if ($response->status() === 401) {
+            return ['ok' => false, 'message' => 'Stripe rejected the secret key. Check that it is complete and belongs to the selected mode.'];
+        }
+
+        return ['ok' => false, 'message' => (string) data_get($response->json(), 'error.message', 'Stripe rejected the secret key (HTTP ' . $response->status() . ').')];
+    }
+
     public function configured(): bool
     {
         return $this->enabled()
-            && $this->publishableKey() !== ''
-            && $this->secretKey() !== ''
-            && $this->amountInMinorUnits() >= 50;
+            && $this->configurationProblems() === [];
     }
 
     /**
@@ -150,7 +250,12 @@ class StripeService
 
         $currency = strtolower((string) ($intent['currency'] ?? $this->currency()));
         $minorAmount = (int) ($intent['amount_received'] ?? $intent['amount'] ?? 0);
+        if ($minorAmount <= 0) {
+            return false;
+        }
         $paymentMethod = (string) (data_get($intent, 'payment_method_types.0') ?? 'card');
+
+        $wasPaid = ($reservation->payment_status ?? null) === 'paid';
 
         $reservation->payment_status = 'paid';
         $reservation->payment_intent_id = (string) ($intent['id'] ?? $reservation->payment_intent_id);
@@ -160,7 +265,40 @@ class StripeService
         $reservation->paid_at = $reservation->paid_at ?: now();
         $reservation->save();
 
+        if (!$wasPaid) {
+            $this->notifyPaymentReceived($reservation);
+        }
+
         return true;
+    }
+
+    /**
+     * Best-effort payment confirmation email. Never fails settlement:
+     * a mail problem is logged and the payment stays recorded.
+     */
+    protected function notifyPaymentReceived(Reservation $reservation): void
+    {
+        if (empty($reservation->email)) {
+            return;
+        }
+
+        try {
+            app(\App\Services\Email\EmailService::class)->send('payment_notification', $reservation->email, [
+                'customer_name' => $reservation->name,
+                'name' => $reservation->name,
+                'email' => $reservation->email,
+                'amount' => number_format((float) $reservation->payment_amount, 2),
+                'currency' => $reservation->payment_currency,
+                'payment_reference' => $reservation->payment_intent_id,
+                'invoice_number' => 'Booking #' . $reservation->id,
+                'booking_date' => $reservation->booking_date,
+                'booking_time' => $reservation->booking_time,
+            ], [
+                'subject' => 'Payment received — Booking #' . $reservation->id,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Payment notification email failed for reservation ' . $reservation->id . ': ' . $e->getMessage());
+        }
     }
 
     /**

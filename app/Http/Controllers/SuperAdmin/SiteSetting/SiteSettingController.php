@@ -179,6 +179,25 @@ class SiteSettingController extends Controller
     }
 
     /**
+     * Verify Stripe credentials (typed in the form, or the saved secret key)
+     * against the real Stripe API without creating any charge.
+     * The secret is never included in the response.
+     */
+    public function testStripeConnection(Request $request)
+    {
+        $saved = $this->siteSetting->find(1);
+        $candidate = $saved ? clone $saved : new \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting();
+        $mode = $request->input('stripe_mode') === 'live' ? 'live' : 'test';
+        $candidate->setAttribute('stripe_mode', $mode);
+
+        $submittedSecret = trim((string) $request->input('stripe_secret_key', ''));
+        $stripe = new \App\Services\Stripe\StripeService($candidate);
+        $result = $stripe->testConnection($submittedSecret !== '' ? $submittedSecret : null);
+
+        return response()->json($result);
+    }
+
+    /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id

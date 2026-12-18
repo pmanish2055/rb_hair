@@ -49,6 +49,9 @@ class Banner extends Model
                 'margin_bottom' => 24,
             ],
             'alignment' => [
+                'position' => 'middle-left',
+                'position_tablet' => '',
+                'position_mobile' => '',
                 'desktop_horizontal' => 'left',
                 'desktop_vertical' => 'center',
                 'desktop_text' => 'left',
@@ -126,6 +129,161 @@ class Banner extends Model
         ];
     }
 
+    /**
+     * Client-friendly heading style presets. Each preset maps onto the
+     * existing title settings keys, so saved slides keep working unchanged.
+     */
+    public static function heroFontStylePresets()
+    {
+        return [
+            'elegant' => [
+                'label' => 'Elegant Serif',
+                'font_family' => 'El Messiri',
+                'font_weight' => 600,
+                'highlight_font_family' => 'Georgia',
+                'highlight_weight' => 400,
+                'highlight_style' => 'italic',
+                'transform' => 'none',
+            ],
+            'classic' => [
+                'label' => 'Classic Serif',
+                'font_family' => 'Playfair Display',
+                'font_weight' => 600,
+                'highlight_font_family' => 'Playfair Display',
+                'highlight_weight' => 500,
+                'highlight_style' => 'italic',
+                'transform' => 'none',
+            ],
+            'modern' => [
+                'label' => 'Modern Clean',
+                'font_family' => 'Poppins',
+                'font_weight' => 600,
+                'highlight_font_family' => 'Poppins',
+                'highlight_weight' => 600,
+                'highlight_style' => 'normal',
+                'transform' => 'none',
+            ],
+            'bold' => [
+                'label' => 'Bold Modern',
+                'font_family' => 'Poppins',
+                'font_weight' => 700,
+                'highlight_font_family' => 'Poppins',
+                'highlight_weight' => 700,
+                'highlight_style' => 'normal',
+                'transform' => 'none',
+            ],
+        ];
+    }
+
+    /**
+     * Heading size presets (desktop / tablet / mobile are scaled together so
+     * clients never set device sizes individually).
+     */
+    public static function heroSizePresets()
+    {
+        return [
+            'small' => ['label' => 'Small', 'desktop' => 48, 'tablet' => 40, 'mobile' => 34],
+            'medium' => ['label' => 'Medium', 'desktop' => 60, 'tablet' => 48, 'mobile' => 38],
+            'large' => ['label' => 'Large', 'desktop' => 72, 'tablet' => 58, 'mobile' => 46],
+            'extra-large' => ['label' => 'Extra large', 'desktop' => 88, 'tablet' => 68, 'mobile' => 52],
+        ];
+    }
+
+    /**
+     * Photo shade presets replacing raw overlay opacity: how strongly the
+     * photo is darkened so text stays readable.
+     */
+    public static function heroShadePresets()
+    {
+        return [
+            'none' => ['label' => 'No shade', 'opacity' => 0],
+            'light' => ['label' => 'Light shade', 'opacity' => 35],
+            'medium' => ['label' => 'Medium shade', 'opacity' => 55],
+            'dark' => ['label' => 'Dark shade', 'opacity' => 75],
+        ];
+    }
+
+    /** Detect which preset (if any) matches a set of title settings. */
+    public static function heroFontStylePresetFor(array $title)
+    {
+        foreach (self::heroFontStylePresets() as $key => $preset) {
+            $matches = (string) ($title['font_family'] ?? '') === $preset['font_family']
+                && (string) ($title['font_weight'] ?? '') === (string) $preset['font_weight']
+                && (string) ($title['highlight_font_family'] ?? '') === $preset['highlight_font_family']
+                && (string) ($title['highlight_weight'] ?? '') === (string) $preset['highlight_weight']
+                && (string) ($title['highlight_style'] ?? '') === $preset['highlight_style']
+                && (string) ($title['transform'] ?? '') === $preset['transform'];
+            if ($matches) {
+                return $key;
+            }
+        }
+        return 'custom';
+    }
+
+    public static function heroSizePresetFor(array $title)
+    {
+        foreach (self::heroSizePresets() as $key => $preset) {
+            if ((int) ($title['font_size_desktop'] ?? 0) === $preset['desktop']
+                && (int) ($title['font_size_tablet'] ?? 0) === $preset['tablet']
+                && (int) ($title['font_size_mobile'] ?? 0) === $preset['mobile']) {
+                return $key;
+            }
+        }
+        return 'custom';
+    }
+
+    public static function heroShadePresetFor($opacity)
+    {
+        foreach (self::heroShadePresets() as $key => $preset) {
+            if ((int) $opacity === $preset['opacity']) {
+                return $key;
+            }
+        }
+        return 'custom';
+    }
+
+    public static function heroPositionOptions()
+    {
+        return [
+            'top-left' => 'Top Left',
+            'top-center' => 'Top Center',
+            'top-right' => 'Top Right',
+            'middle-left' => 'Middle Left',
+            'center' => 'Center',
+            'middle-right' => 'Middle Right',
+            'bottom-left' => 'Bottom Left',
+            'bottom-center' => 'Bottom Center',
+            'bottom-right' => 'Bottom Right',
+        ];
+    }
+
+    public static function heroPositionParts($position)
+    {
+        $map = [
+            'top-left' => ['left', 'top'],
+            'top-center' => ['center', 'top'],
+            'top-right' => ['right', 'top'],
+            'middle-left' => ['left', 'center'],
+            'center' => ['center', 'center'],
+            'middle-right' => ['right', 'center'],
+            'bottom-left' => ['left', 'bottom'],
+            'bottom-center' => ['center', 'bottom'],
+            'bottom-right' => ['right', 'bottom'],
+        ];
+        return $map[$position] ?? null;
+    }
+
+    public static function heroPositionFromLegacy($horizontal, $vertical)
+    {
+        $horizontal = in_array($horizontal, ['left', 'center', 'right'], true) ? $horizontal : 'left';
+        $vertical = in_array($vertical, ['top', 'center', 'bottom'], true) ? $vertical : 'center';
+        if ($horizontal === 'center' && $vertical === 'center') {
+            return 'center';
+        }
+        $row = $vertical === 'top' ? 'top' : ($vertical === 'bottom' ? 'bottom' : 'middle');
+        return $row . '-' . $horizontal;
+    }
+
     public static function normalizedHeroSettings($settings)
     {
         $settings = is_array($settings) ? $settings : [];
@@ -142,7 +300,55 @@ class Banner extends Model
             }
             return $normalized;
         };
-        return $merge(self::heroSettingsDefaults(), $settings);
+        $normalized = $merge(self::heroSettingsDefaults(), $settings);
+        $rawAlignment = isset($settings['alignment']) && is_array($settings['alignment']) ? $settings['alignment'] : [];
+
+        // Resolve the simplified 9-point text position into the legacy
+        // horizontal/vertical/text keys the frontend CSS consumes. When a
+        // position is absent in the raw input (e.g. slides saved before the
+        // position dropdown existed), derive it from the legacy keys so
+        // their current placement is preserved exactly. An empty
+        // tablet/mobile position means "same as desktop".
+        $positions = ['desktop' => 'position', 'tablet' => 'position_tablet', 'mobile' => 'position_mobile'];
+        foreach ($positions as $device => $positionKey) {
+            $position = $rawAlignment[$positionKey] ?? null;
+            $hasLegacy = isset($rawAlignment[$device . '_horizontal'])
+                || isset($rawAlignment[$device . '_vertical'])
+                || isset($rawAlignment[$device . '_text']);
+            if ($device !== 'desktop' && array_key_exists($positionKey, $rawAlignment) && ($position === '' || $position === null)) {
+                // Explicit "same as desktop" for tablet/mobile. Checked first
+                // so re-normalizing saved settings keeps the inherit marker.
+                $normalized['alignment'][$positionKey] = '';
+                foreach (['horizontal', 'vertical', 'text'] as $axis) {
+                    $normalized['alignment'][$device . '_' . $axis] = $normalized['alignment']['desktop_' . $axis];
+                }
+            } elseif (!$hasLegacy && is_string($position) && $position !== '' && self::heroPositionParts($position)) {
+                // Simplified form submission: position only, derive the axes.
+                [$horizontal, $vertical] = self::heroPositionParts($position);
+                $normalized['alignment'][$device . '_horizontal'] = $horizontal;
+                $normalized['alignment'][$device . '_vertical'] = $vertical;
+                $normalized['alignment'][$device . '_text'] = $horizontal;
+                $normalized['alignment'][$positionKey] = $position;
+            } elseif ($hasLegacy) {
+                // Legacy axes explicitly supplied (saved slides / re-normalization):
+                // keep them exactly and mirror them into the position value.
+                $normalized['alignment'][$positionKey] = self::heroPositionFromLegacy(
+                    $normalized['alignment'][$device . '_horizontal'],
+                    $normalized['alignment'][$device . '_vertical']
+                );
+            } elseif ($device !== 'desktop') {
+                $normalized['alignment'][$positionKey] = '';
+                foreach (['horizontal', 'vertical', 'text'] as $axis) {
+                    $normalized['alignment'][$device . '_' . $axis] = $normalized['alignment']['desktop_' . $axis];
+                }
+            } else {
+                $normalized['alignment'][$positionKey] = self::heroPositionFromLegacy(
+                    $normalized['alignment']['desktop_horizontal'],
+                    $normalized['alignment']['desktop_vertical']
+                );
+            }
+        }
+        return $normalized;
     }
 
     public static function safeHeroUrl($value, $fallback)

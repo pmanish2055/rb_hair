@@ -132,6 +132,41 @@
                                                         Stripe details are stored securely in your database &mdash; no <code>.env</code> changes are needed. Leave a secret field blank to keep the saved value.
                                                         Adding the webhook below lets Stripe confirm payments even if a customer closes their browser after paying.
                                                     </div>
+                                                    @php
+                                                        $stripeService = new \App\Services\Stripe\StripeService($siteSetting);
+                                                        $stripeProblems = $stripeService->configurationProblems();
+                                                        $stripeEnabled = $stripeService->enabled();
+                                                        $stripeReady = $stripeService->configured();
+                                                        $stripeWebhookSet = $stripeService->webhookSecret() !== '';
+                                                    @endphp
+                                                    @if($stripeReady)
+                                                        <div class="alert alert-success" style="border-radius:8px;">
+                                                            <strong>Connected:</strong> online payments are enabled in <strong>{{ strtoupper($stripeService->mode()) }}</strong> mode.
+                                                            Deposit: {{ strtoupper($stripeService->currency()) }} {{ number_format($stripeService->depositAmount(), 2) }}.
+                                                            @if($stripeWebhookSet)
+                                                                Webhook signing secret configured.
+                                                            @else
+                                                                <strong>Webhook signing secret not set</strong> — add it so payments confirm even if the customer closes the browser.
+                                                            @endif
+                                                        </div>
+                                                    @elseif($stripeEnabled)
+                                                        <div class="alert alert-warning" style="border-radius:8px;">
+                                                            <strong>Payments are enabled but not ready:</strong>
+                                                            <ul class="mb-0 mt-1">
+                                                                @foreach($stripeProblems as $problem)
+                                                                    <li>{{ $problem }}</li>
+                                                                @endforeach
+                                                            </ul>
+                                                            Customers will not see a payment option until these are fixed.
+                                                        </div>
+                                                    @else
+                                                        <div class="alert alert-secondary" style="border-radius:8px;">
+                                                            <strong>Online payments are disabled.</strong> Appointment booking works as normal without payment.
+                                                            @if($stripeProblems)
+                                                                <span class="d-block mt-1">To enable: {{ implode(' ', $stripeProblems) }}</span>
+                                                            @endif
+                                                        </div>
+                                                    @endif
                                                     <div class="row">
                                                         <div class="col-md-4">
                                                             <div class="form-group">
@@ -230,6 +265,13 @@
                                                                 <input type="text" class="form-control" name="stripe_description" value="{{ old('stripe_description', $siteSetting->stripe_description ?? '') }}" placeholder="Appointment deposit">
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <button type="button" class="btn btn-outline-primary" id="stripe-test-connection">
+                                                            <i class="fas fa-plug"></i> Test Stripe Connection
+                                                        </button>
+                                                        <small class="text-muted d-block mt-1">Checks the secret key (typed above, or the saved one) against Stripe. No charge is made.</small>
+                                                        <div id="stripe-test-result" class="alert mt-2 mb-0" style="display:none;" role="alert"></div>
                                                     </div>
                                                     <div class="form-group mb-1">
                                                         <label>Webhook Endpoint</label>
@@ -638,6 +680,54 @@
     if (target && window.jQuery) {
         jQuery('#siteSettingTabs a[href="#' + target + '"]').tab('show');
     }
+})();
+</script>
+<script>
+(function () {
+    var button = document.getElementById('stripe-test-connection');
+    var result = document.getElementById('stripe-test-result');
+    if (!button || !result) return;
+
+    function showResult(ok, message) {
+        result.style.display = 'block';
+        result.className = 'alert mt-2 mb-0 ' + (ok ? 'alert-success' : 'alert-danger');
+        result.textContent = message;
+    }
+
+    button.addEventListener('click', async function () {
+        var form = button.closest('form');
+        var tokenInput = form ? form.querySelector('input[name="_token"]') : null;
+        var secretInput = form ? form.querySelector('input[name="stripe_secret_key"]') : null;
+        var modeInput = form ? form.querySelector('select[name="stripe_mode"]') : null;
+        var publishableInput = form ? form.querySelector('input[name="stripe_publishable_key"]') : null;
+
+        button.disabled = true;
+        showResult(true, 'Testing connection to Stripe…');
+        result.className = 'alert mt-2 mb-0 alert-info';
+
+        try {
+            var response = await fetch(@json(route('site-setting.stripe.test')), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': tokenInput ? tokenInput.value : ''
+                },
+                body: JSON.stringify({
+                    stripe_secret_key: secretInput ? secretInput.value : '',
+                    stripe_mode: modeInput ? modeInput.value : 'test',
+                    stripe_publishable_key: publishableInput ? publishableInput.value : ''
+                })
+            });
+            var data = await response.json().catch(function () { return {}; });
+            showResult(!!data.ok, data.message || 'Stripe did not respond. Please try again.');
+        } catch (error) {
+            showResult(false, 'Could not test the connection. Please try again.');
+        } finally {
+            button.disabled = false;
+        }
+    });
 })();
 </script>
 @stop

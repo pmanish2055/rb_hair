@@ -142,6 +142,12 @@
                                                                     <td>{{ $client->payment_currency }} {{ number_format((float) $client->payment_amount, 2) }}</td>
                                                                 </tr>
                                                             @endif
+                                                            @if($client->payment_method)
+                                                                <tr>
+                                                                    <th>Payment Method : </th>
+                                                                    <td>{{ ucfirst($client->payment_method) }}</td>
+                                                                </tr>
+                                                            @endif
                                                             @if($client->paid_at)
                                                                 <tr>
                                                                     <th>Paid At : </th>

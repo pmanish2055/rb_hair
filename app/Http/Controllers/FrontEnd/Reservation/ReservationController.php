@@ -19,6 +19,7 @@ use App\Models\Model\SuperAdmin\Staff\Staff;
 use App\Models\Service\SuperAdmin\Reservation\ReservationService;
 use App\Services\Stripe\StripeService;
 use App\Services\Email\EmailService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class ReservationController extends Controller
@@ -133,8 +134,49 @@ class ReservationController extends Controller
             'is_read' => "no",
         ];
 
-        // Store reservation
-        $reservation = Reservation::createModel($data);
+        // Prevent duplicate/double bookings: lock this stylist slot while we
+        // check for an overlapping active booking and store this one.
+        $bookingDateKey = Carbon::parse($request->booking_date)->format('Y-m-d');
+        $slotLock = Cache::lock('appointment-slot-' . $request->stylist . '-' . $bookingDateKey . '-' . $request->booking_time, 15);
+
+        if (!$slotLock->acquire()) {
+            return Redirect::route('appointment')
+                             ->withErrors(['booking_time' => 'That time slot is being booked right now. Please wait a moment, choose another time, or call us.'])
+                             ->withInput();
+        }
+
+        $reservation = null;
+        try {
+            $newStart = strtotime((string) $request->booking_time);
+            $newEnd = strtotime((string) $request->booking_time_to);
+            if ($newStart && $newEnd && $newEnd > $newStart) {
+                $slotTaken = Reservation::where('stylist_id', $request->stylist)
+                    ->whereDate('booking_date', $bookingDateKey)
+                    ->where('status', 'active')
+                    ->get()
+                    ->contains(function ($existing) use ($newStart, $newEnd) {
+                        $existingStart = strtotime((string) $existing->booking_time);
+                        $existingEnd = strtotime((string) $existing->booking_time_to);
+
+                        return $existingStart && $existingEnd && $newStart < $existingEnd && $existingStart < $newEnd;
+                    });
+
+                if ($slotTaken) {
+                    return Redirect::route('appointment')
+                                     ->withErrors(['booking_time' => 'Sorry, that time slot was just booked. Please choose another time or call us.'])
+                                     ->withInput();
+                }
+            }
+
+            // Store reservation
+            $reservation = Reservation::createModel($data);
+        } finally {
+            try {
+                $slotLock->release();
+            } catch (\Throwable $lockException) {
+                // Lock expiry is the fallback; never fail a saved booking on release.
+            }
+        }
 
         // Optional: sync to Phorest (fail-open)
         try {

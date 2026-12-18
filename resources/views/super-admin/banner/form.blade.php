@@ -1,8 +1,7 @@
 <div class="main-body">
     <div class="page-wrapper">
         @php
-            $heroSettings = array_replace_recursive(
-                \App\Models\Model\SuperAdmin\Banner\Banner::heroSettingsDefaults(),
+            $heroSettings = \App\Models\Model\SuperAdmin\Banner\Banner::normalizedHeroSettings(
                 old('hero_settings', isset($banner) ? ($banner->hero_settings ?: []) : [])
             );
             $oldHeroFacts = old('hero_facts', null);
@@ -20,7 +19,14 @@
                 $heroContentValue = preg_replace('/<li\b[^>]*>.*?<\/li>/is', '', $heroContentValue);
                 $heroContentValue = preg_replace('/<\/?(ul|ol)\b[^>]*>/i', '', $heroContentValue);
             }
-            $heroTitleFields = [
+            $heroTitle = $heroSettings['title'] ?? [];
+            $heroLayout = $heroSettings['layout'] ?? [];
+            $selectedFontPreset = \App\Models\Model\SuperAdmin\Banner\Banner::heroFontStylePresetFor($heroTitle);
+            $selectedSizePreset = \App\Models\Model\SuperAdmin\Banner\Banner::heroSizePresetFor($heroTitle);
+            $selectedShadePreset = \App\Models\Model\SuperAdmin\Banner\Banner::heroShadePresetFor($heroLayout['overlay_opacity'] ?? 55);
+            // Exact/expert title fields, kept below the simple presets so saved
+            // custom values are never lost when a slide is re-saved.
+            $heroTitleExpertFields = [
                 'font_family' => ['Font Family', 'text'],
                 'font_size_desktop' => ['Desktop Font Size (px)', 'number'],
                 'font_size_tablet' => ['Tablet Font Size (px)', 'number'],
@@ -28,38 +34,38 @@
                 'font_weight' => ['Font Weight', 'number'],
                 'line_height' => ['Line Height', 'number'],
                 'letter_spacing' => ['Letter Spacing (px)', 'number'],
-                'color' => ['Text Color', 'color'],
-                'highlight_color' => ['Highlight Text Color', 'color'],
                 'highlight_font_family' => ['Highlight Font Family', 'text'],
                 'highlight_weight' => ['Highlight Font Weight', 'number'],
                 'max_width' => ['Maximum Title Width (px)', 'number'],
                 'margin_bottom' => ['Title Margin Bottom (px)', 'number'],
             ];
-            $heroLayoutFields = [
-                'section_height_desktop' => ['Desktop Section Height (px)', 'number'],
-                'section_height_tablet' => ['Tablet Section Height (px)', 'number'],
-                'section_height_mobile' => ['Mobile Section Height (px)', 'number'],
-                'min_height' => ['Minimum Height (px)', 'number'],
-                'max_content_width' => ['Maximum Content Width (px)', 'number'],
+            $heroLayoutAdvancedFields = [
+                'section_height_desktop' => ['Hero Height — Desktop', 'number'],
+                'section_height_tablet' => ['Hero Height — Tablet', 'number'],
+                'section_height_mobile' => ['Hero Height — Mobile', 'number'],
+                'min_height' => ['Minimum Hero Height', 'number'],
+                'max_content_width' => ['Maximum Content Width', 'number'],
                 'content_width_desktop' => ['Desktop Content Width (%)', 'number'],
                 'content_width_tablet' => ['Tablet Content Width (%)', 'number'],
                 'content_width_mobile' => ['Mobile Content Width (%)', 'number'],
-                'overlay_opacity' => ['Overlay Opacity (%)', 'number'],
-                'border_radius' => ['Border Radius (px)', 'number'],
+                'border_radius' => ['Rounded Corners (px)', 'number'],
             ];
-            $heroButtonFields = [
+            $heroButtonEssentialFields = [
+                'background' => ['Button Colour', 'color'],
+                'text' => ['Text Colour', 'color'],
+                'border' => ['Border Colour', 'color'],
+                'hover_background' => ['Colour When Hovered', 'color'],
+                'hover_text' => ['Text Colour When Hovered', 'color'],
+            ];
+            $heroButtonDetailFields = [
                 'border_width' => ['Border Width (px)', 'number'],
-                'radius' => ['Border Radius (px)', 'number'],
-                'font_size' => ['Font Size (px)', 'number'],
-                'font_weight' => ['Font Weight', 'number'],
+                'radius' => ['Rounded Corners (px)', 'number'],
+                'font_size' => ['Text Size (px)', 'number'],
+                'font_weight' => ['Text Weight', 'number'],
                 'padding_y' => ['Vertical Padding (px)', 'number'],
                 'padding_x' => ['Horizontal Padding (px)', 'number'],
-                'background' => ['Background Color', 'color'],
-                'text' => ['Text Color', 'color'],
-                'border' => ['Border Color', 'color'],
-                'hover_background' => ['Hover Background', 'color'],
-                'hover_text' => ['Hover Text Color', 'color'],
             ];
+            $heroPositionOptions = \App\Models\Model\SuperAdmin\Banner\Banner::heroPositionOptions();
         @endphp
         @if($errors->any())
             <div class="alert alert-danger" role="alert">
@@ -74,366 +80,467 @@
         <div class="row">
             <div class="col-sm-8">
                 <div class="card">
-                    <div class="card-header">
-                        <h5>Hero Slide Details</h5>
-                    </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label>Slide Title <small class="text-muted">(optional)</small></label>
-                                    <input type="text" class="form-control" name="title" id="title" value="{{ old('title', isset($banner->title) ? $banner->title: '')}}" placeholder="Enter hero slide title (optional)" parsley-trigger="change">
-                                </div>
-                                <span class="text-danger">{{ $errors->first('title') }}</span>
+                        <ul class="nav nav-tabs hero-settings-tabs" id="heroSettingsTabs" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active text-uppercase" id="hero-content-tab" data-toggle="tab" href="#heroContent" role="tab" aria-controls="heroContent" aria-selected="true">Content</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-uppercase" id="hero-design-tab" data-toggle="tab" href="#heroDesign" role="tab" aria-controls="heroDesign" aria-selected="false">Design</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-uppercase" id="hero-buttons-tab" data-toggle="tab" href="#heroButtons" role="tab" aria-controls="heroButtons" aria-selected="false">Buttons</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-uppercase" id="hero-advanced-tab" data-toggle="tab" href="#heroAdvanced" role="tab" aria-controls="heroAdvanced" aria-selected="false">Spaces &amp; Sizes</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content pt-3" id="heroSettingsTabsContent">
 
+                            {{-- ===================== CONTENT ===================== --}}
+                            <div class="tab-pane fade show active" id="heroContent" role="tabpanel" aria-labelledby="hero-content-tab">
                                 <div class="form-group">
-                                    <label>Subtitle / Small Heading</label>
-                                    <input type="text" class="form-control" name="subtitle" id="hero-subtitle" value="{{ old('subtitle', isset($banner->subtitle) ? $banner->subtitle : '') }}" maxlength="255" data-hero-copy="subtitle">
+                                    <label>Main Heading <small class="text-muted">(optional)</small></label>
+                                    <input type="text" class="form-control" name="title" id="title" value="{{ old('title', isset($banner->title) ? $banner->title: '')}}" placeholder="e.g. Welcome to RB Hair & Beauty Lounge" parsley-trigger="change">
+                                    <span class="text-danger">{{ $errors->first('title') }}</span>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>Small Heading Above the Title <small class="text-muted">(optional)</small></label>
+                                            <input type="text" class="form-control" name="subtitle" id="hero-subtitle" value="{{ old('subtitle', isset($banner->subtitle) ? $banner->subtitle : '') }}" maxlength="255" data-hero-copy="subtitle">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>Highlighted Words <small class="text-muted">(optional)</small></label>
+                                            <input type="text" class="form-control" name="highlight_text" id="hero-highlight" value="{{ old('highlight_text', isset($banner->highlight_text) ? $banner->highlight_text : '') }}" maxlength="255" placeholder="Exact words from the heading">
+                                            <small class="form-text text-muted">These words will appear in the highlight colour.</small>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="form-group">
-                                    <label>Highlight Phrase</label>
-                                    <input type="text" class="form-control" name="highlight_text" id="hero-highlight" value="{{ old('highlight_text', isset($banner->highlight_text) ? $banner->highlight_text : '') }}" maxlength="255" placeholder="Exact words from the title to style">
-                                    <small class="form-text text-muted">The first matching phrase in the title receives the highlight style above.</small>
-                                </div>
-                                <div class="form-group">
-                                    <label>Additional Text / Small Label</label>
+                                    <label>Small Label at the Very Top <small class="text-muted">(optional)</small></label>
                                     <input type="text" class="form-control" name="additional_text" id="hero-additional" value="{{ old('additional_text', isset($banner->additional_text) ? $banner->additional_text : '') }}" maxlength="255" data-hero-copy="additional">
                                 </div>
+                                <div class="form-group">
+                                    <label for="content">Description Text <small class="text-muted">(optional)</small></label>
+                                    <textarea name="content" id="editor" rows="6" class="form-control" placeholder="A sentence or two about this slide...">{{ $heroContentValue }}</textarea>
+                                    <span class="text-danger">{{ $errors->first('content') }}</span>
+                                </div>
 
-                                <div class="form-group">
-                                    <label for="content">Description / Content <small class="text-muted">(optional)</small></label>
-                                    <textarea name="content" id="editor" rows="8" class="form-control" placeholder="Enter banner content (optional)...">{{ $heroContentValue }}</textarea>
+                                <h6 class="mt-4 mb-2">Bullet Points <small class="text-muted">(optional)</small></h6>
+                                <small class="text-muted d-block mb-2">One point per row. Use the arrows to change the order.</small>
+                                <input type="hidden" name="hero_facts_present" value="1">
+                                <div id="hero-facts-list">
+                                    @forelse($heroFacts as $fact)
+                                        <div class="input-group mb-2 hero-fact-row">
+                                            <input type="text" name="hero_facts[]" class="form-control" maxlength="120" value="{{ $fact }}" placeholder="e.g. Personalised colour consultations">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move point up">&uarr;</button>
+                                                <button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move point down">&darr;</button>
+                                                <button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove point">&times;</button>
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <div class="input-group mb-2 hero-fact-row">
+                                            <input type="text" name="hero_facts[]" class="form-control" maxlength="120" value="" placeholder="e.g. Personalised colour consultations">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move point up">&uarr;</button>
+                                                <button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move point down">&darr;</button>
+                                                <button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove point">&times;</button>
+                                            </div>
+                                        </div>
+                                    @endforelse
                                 </div>
-                                <span class="text-danger">{{ $errors->first('content') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                                <button type="button" id="hero-add-fact" class="btn btn-outline-primary btn-sm">Add a Point</button>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Hero Buttons <small class="text-muted">(optional)</small></h5>
-                        <small class="text-muted d-block mt-1">Set button text and link for this slide. Leave text empty to hide a button.</small>
-                    </div>
-                    <div class="card-body">
-                        @php
-                            $bannerButtonsConfigured = isset($banner) && (!is_null($banner->button_text) || !is_null($banner->button_link) || !is_null($banner->button2_text) || !is_null($banner->button2_link));
-                            $btn1TextVal = old('button_text', $bannerButtonsConfigured ? ($banner->button_text ?? '') : (isset($banner) ? 'Book Appointment' : ''));
-                            $btn1LinkVal = old('button_link', $bannerButtonsConfigured ? ($banner->button_link ?? '') : (isset($banner) ? url('/appointment') : ''));
-                            $btn2TextVal = old('button2_text', $bannerButtonsConfigured ? ($banner->button2_text ?? '') : (isset($banner) ? 'Explore Services' : ''));
-                            $btn2LinkVal = old('button2_link', $bannerButtonsConfigured ? ($banner->button2_link ?? '') : (isset($banner) ? url('/services') : ''));
-                        @endphp
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Button 1 Text</label>
-                                    <input type="text" class="form-control" id="hero-button-primary-text" name="button_text" value="{{ $btn1TextVal }}" placeholder="e.g. Book Appointment">
-                                    <small class="text-muted">Leave empty to hide this button.</small>
+                                <h6 class="mt-4 mb-2">Buttons <small class="text-muted">(optional)</small></h6>
+                                <small class="text-muted d-block mb-2">Leave the text empty to hide a button. Button colours and look are in the Buttons tab.</small>
+                                @php
+                                    $bannerButtonsConfigured = isset($banner) && (!is_null($banner->button_text) || !is_null($banner->button_link) || !is_null($banner->button2_text) || !is_null($banner->button2_link));
+                                    $btn1TextVal = old('button_text', $bannerButtonsConfigured ? ($banner->button_text ?? '') : (isset($banner) ? 'Book Appointment' : ''));
+                                    $btn1LinkVal = old('button_link', $bannerButtonsConfigured ? ($banner->button_link ?? '') : (isset($banner) ? url('/appointment') : ''));
+                                    $btn2TextVal = old('button2_text', $bannerButtonsConfigured ? ($banner->button2_text ?? '') : (isset($banner) ? 'Explore Services' : ''));
+                                    $btn2LinkVal = old('button2_link', $bannerButtonsConfigured ? ($banner->button2_link ?? '') : (isset($banner) ? url('/services') : ''));
+                                @endphp
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>First Button Text</label>
+                                            <input type="text" class="form-control" id="hero-button-primary-text" name="button_text" value="{{ $btn1TextVal }}" placeholder="e.g. Book Appointment">
+                                        </div>
+                                        <span class="text-danger">{{ $errors->first('button_text') }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>First Button Link</label>
+                                            <input type="text" class="form-control" name="button_link" value="{{ $btn1LinkVal }}" placeholder="e.g. /appointment or https://...">
+                                        </div>
+                                        <span class="text-danger">{{ $errors->first('button_link') }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>Second Button Text</label>
+                                            <input type="text" class="form-control" id="hero-button-secondary-text" name="button2_text" value="{{ $btn2TextVal }}" placeholder="e.g. Explore Services">
+                                        </div>
+                                        <span class="text-danger">{{ $errors->first('button2_text') }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>Second Button Link</label>
+                                            <input type="text" class="form-control" name="button2_link" value="{{ $btn2LinkVal }}" placeholder="e.g. /services or https://...">
+                                        </div>
+                                        <span class="text-danger">{{ $errors->first('button2_link') }}</span>
+                                    </div>
                                 </div>
-                                <span class="text-danger">{{ $errors->first('button_text') }}</span>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Button 1 Link</label>
-                                    <input type="text" class="form-control" name="button_link" value="{{ $btn1LinkVal }}" placeholder="e.g. /appointment or https://...">
-                                </div>
-                                <span class="text-danger">{{ $errors->first('button_link') }}</span>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Button 2 Text</label>
-                                    <input type="text" class="form-control" id="hero-button-secondary-text" name="button2_text" value="{{ $btn2TextVal }}" placeholder="e.g. Explore Services">
-                                    <small class="text-muted">Leave empty to hide this button.</small>
-                                </div>
-                                <span class="text-danger">{{ $errors->first('button2_text') }}</span>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Button 2 Link</label>
-                                    <input type="text" class="form-control" name="button2_link" value="{{ $btn2LinkVal }}" placeholder="e.g. /services or https://...">
-                                </div>
-                                <span class="text-danger">{{ $errors->first('button2_link') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Title Design</h5>
-                        <small class="text-muted">Highlight a phrase by entering it as plain text; no HTML is needed.</small>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            @foreach($heroTitleFields as $field => $definition)
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label>{{ $definition[0] }}</label>
-                                        @if(in_array($field, ['font_weight', 'highlight_weight']))
-                                            <select class="form-control" name="hero_settings[title][{{ $field }}]" data-preview-setting="title.{{ $field }}">
-                                                @foreach([300, 400, 500, 600, 700, 800, 900] as $weight)
-                                                    <option value="{{ $weight }}" {{ (string) data_get($heroSettings, 'title.' . $field) === (string) $weight ? 'selected' : '' }}>{{ $weight }}</option>
+                            {{-- ===================== DESIGN ===================== --}}
+                            <div class="tab-pane fade" id="heroDesign" role="tabpanel" aria-labelledby="hero-design-tab">
+                                <h6 class="mb-2">Where Should the Text Sit?</h6>
+                                <small class="text-muted d-block mb-3">Pick where the heading and buttons appear over the photo. Tablet and mobile use the desktop choice unless you change them.</small>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="d-block">Desktop — tap a square or use the list</label>
+                                            <div class="hero-position-grid mb-2" id="hero-position-grid" role="group" aria-label="Desktop text position">
+                                                @foreach(array_keys($heroPositionOptions) as $positionValue)
+                                                    <button type="button" class="hero-position-cell {{ data_get($heroSettings, 'alignment.position') === $positionValue ? 'is-active' : '' }}" data-position="{{ $positionValue }}" aria-label="{{ $heroPositionOptions[$positionValue] }}" title="{{ $heroPositionOptions[$positionValue] }}"></button>
+                                                @endforeach
+                                            </div>
+                                            <select class="form-control" id="hero-position" name="hero_settings[alignment][position]" data-preview-setting="alignment.position" aria-label="Desktop text position">
+                                                @foreach($heroPositionOptions as $value => $label)
+                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'alignment.position') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                                 @endforeach
                                             </select>
-                                        @else
-                                            <input
-                                                type="{{ $definition[1] }}"
-                                                @if($definition[1] === 'number') step="{{ $field === 'line_height' ? '0.05' : '1' }}" @endif
-                                                class="form-control"
-                                                name="hero_settings[title][{{ $field }}]"
-                                                value="{{ data_get($heroSettings, 'title.' . $field) }}"
-                                                data-preview-setting="title.{{ $field }}"
-                                            >
-                                        @endif
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="hero-position-tablet">On Tablet</label>
+                                            <select class="form-control" id="hero-position-tablet" name="hero_settings[alignment][position_tablet]" data-preview-setting="alignment.position_tablet">
+                                                <option value="" {{ data_get($heroSettings, 'alignment.position_tablet') === '' || data_get($heroSettings, 'alignment.position_tablet') === null ? 'selected' : '' }}>Same as Desktop</option>
+                                                @foreach($heroPositionOptions as $value => $label)
+                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'alignment.position_tablet') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="form-text text-muted">Most slides can leave this as “Same as Desktop”.</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="hero-position-mobile">On Mobile Phones</label>
+                                            <select class="form-control" id="hero-position-mobile" name="hero_settings[alignment][position_mobile]" data-preview-setting="alignment.position_mobile">
+                                                <option value="" {{ data_get($heroSettings, 'alignment.position_mobile') === '' || data_get($heroSettings, 'alignment.position_mobile') === null ? 'selected' : '' }}>Same as Desktop</option>
+                                                @foreach($heroPositionOptions as $value => $label)
+                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'alignment.position_mobile') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="form-text text-muted">Most slides can leave this as “Same as Desktop”.</small>
+                                        </div>
                                     </div>
                                 </div>
-                            @endforeach
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Highlight Font Style</label>
-                                    <select class="form-control" name="hero_settings[title][highlight_style]" data-preview-setting="title.highlight_style">
-                                        <option value="normal" {{ data_get($heroSettings, 'title.highlight_style') === 'normal' ? 'selected' : '' }}>Normal</option>
-                                        <option value="italic" {{ data_get($heroSettings, 'title.highlight_style') === 'italic' ? 'selected' : '' }}>Italic</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Text Transform</label>
-                                    <select class="form-control" name="hero_settings[title][transform]" data-preview-setting="title.transform">
-                                        @foreach(['none' => 'None', 'uppercase' => 'Uppercase', 'lowercase' => 'Lowercase', 'capitalize' => 'Capitalize'] as $value => $label)
-                                            <option value="{{ $value }}" {{ data_get($heroSettings, 'title.transform') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header"><h5>Layout, Background &amp; Responsive Alignment</h5></div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Layout</label>
-                                    <select class="form-control" name="hero_settings[layout][mode]" data-preview-setting="layout.mode">
-                                        <option value="full" {{ data_get($heroSettings, 'layout.mode') === 'full' ? 'selected' : '' }}>Full Width</option>
-                                        <option value="boxed" {{ data_get($heroSettings, 'layout.mode') === 'boxed' ? 'selected' : '' }}>Boxed Content</option>
-                                        <option value="split" {{ data_get($heroSettings, 'layout.mode') === 'split' ? 'selected' : '' }}>Split Layout</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Background Image Size</label>
-                                    <select class="form-control" name="hero_settings[layout][background_size]" data-preview-setting="layout.background_size">
-                                        @foreach(['cover' => 'Cover', 'contain' => 'Contain', 'auto' => 'Original'] as $value => $label)
-                                            <option value="{{ $value }}" {{ data_get($heroSettings, 'layout.background_size') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                            @foreach(['background_color' => 'Background Color', 'overlay_color' => 'Overlay Color'] as $field => $label)
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label>{{ $label }}</label>
-                                        <input type="color" class="form-control" name="hero_settings[layout][{{ $field }}]" value="{{ data_get($heroSettings, 'layout.' . $field) }}" data-preview-setting="layout.{{ $field }}">
-                                    </div>
-                                </div>
-                            @endforeach
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Mobile Button Layout</label>
-                                    <select class="form-control" name="hero_settings[layout][mobile_button_layout]" data-preview-setting="layout.mobile_button_layout">
-                                        <option value="vertical" {{ data_get($heroSettings, 'layout.mobile_button_layout') === 'vertical' ? 'selected' : '' }}>Vertical</option>
-                                        <option value="horizontal" {{ data_get($heroSettings, 'layout.mobile_button_layout') === 'horizontal' ? 'selected' : '' }}>Horizontal</option>
-                                    </select>
-                                </div>
-                            </div>
-                            @foreach($heroLayoutFields as $field => $definition)
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label>{{ $definition[0] }}</label>
-                                        <input type="{{ $definition[1] }}" step="1" class="form-control" name="hero_settings[layout][{{ $field }}]" value="{{ data_get($heroSettings, 'layout.' . $field) }}" data-preview-setting="layout.{{ $field }}">
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        @foreach(['desktop' => 'Desktop', 'tablet' => 'Tablet', 'mobile' => 'Mobile'] as $device => $label)
-                            <div class="border rounded p-3 mb-3">
-                                <h6>{{ $label }} Alignment &amp; Spacing</h6>
+                                <h6 class="mt-3 mb-2">Heading Look</h6>
+                                <small class="text-muted d-block mb-3">Font and size are handled for you — tablet and mobile sizes adjust automatically.</small>
                                 <div class="row">
-                                    @foreach(['horizontal' => ['Content Position', ['left' => 'Left Side', 'center' => 'Center', 'right' => 'Right']], 'vertical' => ['Vertical Alignment', ['top' => 'Top', 'center' => 'Center', 'bottom' => 'Bottom']], 'text' => ['Text Alignment', ['left' => 'Left', 'center' => 'Center', 'right' => 'Right']]] as $align => $options)
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="hero-font-style">Heading Style</label>
+                                            <select class="form-control" id="hero-font-style">
+                                                @foreach(\App\Models\Model\SuperAdmin\Banner\Banner::heroFontStylePresets() as $presetKey => $preset)
+                                                    <option value="{{ $presetKey }}" {{ $selectedFontPreset === $presetKey ? 'selected' : '' }}>{{ $preset['label'] }}</option>
+                                                @endforeach
+                                                <option value="custom" {{ $selectedFontPreset === 'custom' ? 'selected' : '' }}>Custom (exact settings below)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="hero-heading-size">Heading Size</label>
+                                            <select class="form-control" id="hero-heading-size">
+                                                @foreach(\App\Models\Model\SuperAdmin\Banner\Banner::heroSizePresets() as $presetKey => $preset)
+                                                    <option value="{{ $presetKey }}" {{ $selectedSizePreset === $presetKey ? 'selected' : '' }}>{{ $preset['label'] }}</option>
+                                                @endforeach
+                                                <option value="custom" {{ $selectedSizePreset === 'custom' ? 'selected' : '' }}>Custom (exact settings below)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label>Heading Colour</label>
+                                            <input type="color" class="form-control" name="hero_settings[title][color]" value="{{ data_get($heroSettings, 'title.color') }}" data-preview-setting="title.color">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label>Highlighted Words Colour</label>
+                                            <input type="color" class="form-control" name="hero_settings[title][highlight_color]" value="{{ data_get($heroSettings, 'title.highlight_color') }}" data-preview-setting="title.highlight_color">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="mt-3 mb-2">Photo &amp; Background</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Hero Layout</label>
+                                            <select class="form-control" name="hero_settings[layout][mode]" data-preview-setting="layout.mode">
+                                                <option value="full" {{ data_get($heroSettings, 'layout.mode') === 'full' ? 'selected' : '' }}>Full width photo</option>
+                                                <option value="boxed" {{ data_get($heroSettings, 'layout.mode') === 'boxed' ? 'selected' : '' }}>Centred box</option>
+                                                <option value="split" {{ data_get($heroSettings, 'layout.mode') === 'split' ? 'selected' : '' }}>Photo on one side, text on the other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>How the Photo Fills the Space</label>
+                                            <select class="form-control" name="hero_settings[layout][background_size]" data-preview-setting="layout.background_size">
+                                                @foreach(['cover' => 'Fill the space (recommended)', 'contain' => 'Show the whole photo', 'auto' => 'Actual photo size'] as $value => $label)
+                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'layout.background_size') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="hero-photo-shade">Shade Over the Photo</label>
+                                            <select class="form-control" id="hero-photo-shade">
+                                                @foreach(\App\Models\Model\SuperAdmin\Banner\Banner::heroShadePresets() as $presetKey => $preset)
+                                                    <option value="{{ $presetKey }}" {{ $selectedShadePreset === $presetKey ? 'selected' : '' }}>{{ $preset['label'] }}</option>
+                                                @endforeach
+                                                <option value="custom" {{ $selectedShadePreset === 'custom' ? 'selected' : '' }}>Custom (exact settings below)</option>
+                                            </select>
+                                            <small class="form-text text-muted">A shade makes text easier to read over busy photos.</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Background Colour</label>
+                                            <input type="color" class="form-control" name="hero_settings[layout][background_color]" value="{{ data_get($heroSettings, 'layout.background_color') }}" data-preview-setting="layout.background_color">
+                                            <small class="form-text text-muted">Shows while the photo is loading.</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <details class="hero-details border rounded p-3 mb-3 mt-3">
+                                    <summary>Exact Design Settings <small class="text-muted">(advanced — most people never need these; your saved values are kept here)</small></summary>
+                                    <div class="row mt-3">
+                                        @foreach($heroTitleExpertFields as $field => $definition)
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label>{{ $definition[0] }}</label>
+                                                    @if(in_array($field, ['font_weight', 'highlight_weight']))
+                                                        <select class="form-control" name="hero_settings[title][{{ $field }}]" data-preview-setting="title.{{ $field }}">
+                                                            @foreach([300, 400, 500, 600, 700, 800, 900] as $weight)
+                                                                <option value="{{ $weight }}" {{ (string) data_get($heroSettings, 'title.' . $field) === (string) $weight ? 'selected' : '' }}>{{ $weight }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    @else
+                                                        <input type="{{ $definition[1] }}" @if($definition[1] === 'number') step="{{ $field === 'line_height' ? '0.05' : '1' }}" @endif class="form-control" name="hero_settings[title][{{ $field }}]" value="{{ data_get($heroSettings, 'title.' . $field) }}" data-preview-setting="title.{{ $field }}">
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label>{{ $options[0] }}</label>
-                                                <select class="form-control" name="hero_settings[alignment][{{ $device }}_{{ $align }}]" data-preview-setting="alignment.{{ $device }}_{{ $align }}">
-                                                    @foreach($options[1] as $value => $optionLabel)
-                                                        <option value="{{ $value }}" {{ data_get($heroSettings, 'alignment.' . $device . '_' . $align) === $value ? 'selected' : '' }}>{{ $optionLabel }}</option>
+                                                <label>Highlight Font Style</label>
+                                                <select class="form-control" name="hero_settings[title][highlight_style]" data-preview-setting="title.highlight_style">
+                                                    <option value="normal" {{ data_get($heroSettings, 'title.highlight_style') === 'normal' ? 'selected' : '' }}>Normal</option>
+                                                    <option value="italic" {{ data_get($heroSettings, 'title.highlight_style') === 'italic' ? 'selected' : '' }}>Italic</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>Text Transform</label>
+                                                <select class="form-control" name="hero_settings[title][transform]" data-preview-setting="title.transform">
+                                                    @foreach(['none' => 'None', 'uppercase' => 'Uppercase', 'lowercase' => 'Lowercase', 'capitalize' => 'Capitalize'] as $value => $label)
+                                                        <option value="{{ $value }}" {{ data_get($heroSettings, 'title.transform') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                         </div>
-                                    @endforeach
-                                    @foreach(['padding_top' => 'Top Spacing (px)', 'padding_bottom' => 'Bottom Spacing (px)', 'padding_left' => 'Left Spacing (px)', 'padding_right' => 'Right Spacing (px)'] as $field => $spacingLabel)
-                                        <div class="col-md-3">
+                                        <div class="col-md-4">
                                             <div class="form-group">
-                                                <label>{{ $spacingLabel }}</label>
-                                                <input type="number" min="0" max="300" class="form-control" name="hero_settings[layout][{{ $field }}_{{ $device }}]" value="{{ data_get($heroSettings, 'layout.' . $field . '_' . $device) }}" data-preview-setting="layout.{{ $field }}_{{ $device }}">
+                                                <label>Shade Colour</label>
+                                                <input type="color" class="form-control" name="hero_settings[layout][overlay_color]" value="{{ data_get($heroSettings, 'layout.overlay_color') }}" data-preview-setting="layout.overlay_color">
                                             </div>
                                         </div>
-                                    @endforeach
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Background Image Position</label>
-                                            <select class="form-control" name="hero_settings[layout][background_position_{{ $device }}]" data-preview-setting="layout.background_position_{{ $device }}">
-                                                @foreach(['center center' => 'Center', 'center 42%' => 'Center (42%)', 'center top' => 'Top Center', 'center bottom' => 'Bottom Center', 'left center' => 'Left Center', 'right center' => 'Right Center', 'left top' => 'Top Left', 'right top' => 'Top Right'] as $value => $optionLabel)
-                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'layout.background_position_' . $device) === $value ? 'selected' : '' }}>{{ $optionLabel }}</option>
-                                                @endforeach
-                                            </select>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>Shade Strength (%)</label>
+                                                <input type="number" step="1" min="0" max="100" class="form-control" name="hero_settings[layout][overlay_opacity]" value="{{ data_get($heroSettings, 'layout.overlay_opacity') }}" data-preview-setting="layout.overlay_opacity">
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                </details>
                             </div>
-                        @endforeach
-                    </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header"><h5>Button Design</h5></div>
-                    <div class="card-body">
-                        @foreach(['primary' => 'Primary Button', 'secondary' => 'Secondary Button'] as $button => $buttonLabel)
-                            <div class="border rounded p-3 mb-3">
-                                <h6>{{ $buttonLabel }}</h6>
+                            {{-- ===================== BUTTONS ===================== --}}
+                            <div class="tab-pane fade" id="heroButtons" role="tabpanel" aria-labelledby="hero-buttons-tab">
+                                <small class="text-muted d-block mb-3">Button words and links are set in the Content tab. Leave a button’s text empty there to hide it.</small>
+                                @foreach(['primary' => 'First Button', 'secondary' => 'Second Button'] as $button => $buttonLabel)
+                                    <div class="border rounded p-3 mb-3">
+                                        <h6>{{ $buttonLabel }}</h6>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label>Button Look</label>
+                                                    <select class="form-control" name="hero_settings[buttons][{{ $button }}][style]" data-preview-setting="buttons.{{ $button }}.style">
+                                                        @foreach(['solid' => 'Filled', 'outline' => 'Outline only', 'minimal' => 'Simple underlined text'] as $value => $label)
+                                                            <option value="{{ $value }}" {{ data_get($heroSettings, 'buttons.' . $button . '.style') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label>Show This Button?</label>
+                                                    <select class="form-control" name="hero_settings[buttons][{{ $button }}][visible]" data-preview-setting="buttons.{{ $button }}.visible">
+                                                        <option value="1" {{ filter_var(data_get($heroSettings, 'buttons.' . $button . '.visible'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>Yes, show it</option>
+                                                        <option value="0" {{ !filter_var(data_get($heroSettings, 'buttons.' . $button . '.visible'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>No, hide it</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            @foreach($heroButtonEssentialFields as $field => $definition)
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label>{{ $definition[0] }}</label>
+                                                        <input type="{{ $definition[1] }}" step="1" class="form-control" name="hero_settings[buttons][{{ $button }}][{{ $field }}]" value="{{ data_get($heroSettings, 'buttons.' . $button . '.' . $field) }}" data-preview-setting="buttons.{{ $button }}.{{ $field }}">
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        <details class="hero-details mt-2">
+                                            <summary>Button Size &amp; Spacing <small class="text-muted">(advanced)</small></summary>
+                                            <div class="row mt-3">
+                                                @foreach($heroButtonDetailFields as $field => $definition)
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label>{{ $definition[0] }}</label>
+                                                            @if($field === 'font_weight')
+                                                                <select class="form-control" name="hero_settings[buttons][{{ $button }}][{{ $field }}]" data-preview-setting="buttons.{{ $button }}.{{ $field }}">
+                                                                    @foreach([300, 400, 500, 600, 700, 800, 900] as $weight)
+                                                                        <option value="{{ $weight }}" {{ (string) data_get($heroSettings, 'buttons.' . $button . '.' . $field) === (string) $weight ? 'selected' : '' }}>{{ $weight }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                            @else
+                                                                <input type="{{ $definition[1] }}" step="1" class="form-control" name="hero_settings[buttons][{{ $button }}][{{ $field }}]" value="{{ data_get($heroSettings, 'buttons.' . $button . '.' . $field) }}" data-preview-setting="buttons.{{ $button }}.{{ $field }}">
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </details>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            {{-- ===================== SPACES & SIZES (ADVANCED, PER DEVICE) ===================== --}}
+                            <div class="tab-pane fade" id="heroAdvanced" role="tabpanel" aria-labelledby="hero-advanced-tab">
+                                <div class="alert alert-light border" role="alert">
+                                    <strong>Fine-tuning, only if needed.</strong> Heights, widths and space around the text for each screen size. Defaults are already set up to look right on desktop, tablet and phones — values you saved before are kept exactly.
+                                </div>
                                 <div class="row">
                                     <div class="col-md-4">
                                         <div class="form-group">
-                                            <label>Style</label>
-                                            <select class="form-control" name="hero_settings[buttons][{{ $button }}][style]" data-preview-setting="buttons.{{ $button }}.style">
-                                                @foreach(['solid' => 'Solid', 'outline' => 'Outline', 'minimal' => 'Minimal / Text Link'] as $value => $label)
-                                                    <option value="{{ $value }}" {{ data_get($heroSettings, 'buttons.' . $button . '.style') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                                                @endforeach
+                                            <label>Buttons on Mobile Phones</label>
+                                            <select class="form-control" name="hero_settings[layout][mobile_button_layout]" data-preview-setting="layout.mobile_button_layout">
+                                                <option value="vertical" {{ data_get($heroSettings, 'layout.mobile_button_layout') === 'vertical' ? 'selected' : '' }}>Stacked one below the other</option>
+                                                <option value="horizontal" {{ data_get($heroSettings, 'layout.mobile_button_layout') === 'horizontal' ? 'selected' : '' }}>Side by side</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label>Visibility</label>
-                                            <select class="form-control" name="hero_settings[buttons][{{ $button }}][visible]" data-preview-setting="buttons.{{ $button }}.visible">
-                                                <option value="1" {{ filter_var(data_get($heroSettings, 'buttons.' . $button . '.visible'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>Visible</option>
-                                                <option value="0" {{ !filter_var(data_get($heroSettings, 'buttons.' . $button . '.visible'), FILTER_VALIDATE_BOOLEAN) ? 'selected' : '' }}>Hidden</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    @foreach($heroButtonFields as $field => $definition)
+                                    @foreach($heroLayoutAdvancedFields as $field => $definition)
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>{{ $definition[0] }}</label>
-                                                @if($field === 'font_weight')
-                                                    <select class="form-control" name="hero_settings[buttons][{{ $button }}][{{ $field }}]" data-preview-setting="buttons.{{ $button }}.{{ $field }}">
-                                                        @foreach([300, 400, 500, 600, 700, 800, 900] as $weight)
-                                                            <option value="{{ $weight }}" {{ (string) data_get($heroSettings, 'buttons.' . $button . '.' . $field) === (string) $weight ? 'selected' : '' }}>{{ $weight }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                @else
-                                                    <input type="{{ $definition[1] }}" step="1" class="form-control" name="hero_settings[buttons][{{ $button }}][{{ $field }}]" value="{{ data_get($heroSettings, 'buttons.' . $button . '.' . $field) }}" data-preview-setting="buttons.{{ $button }}.{{ $field }}">
-                                                @endif
+                                                <input type="{{ $definition[1] }}" step="1" class="form-control" name="hero_settings[layout][{{ $field }}]" value="{{ data_get($heroSettings, 'layout.' . $field) }}" data-preview-setting="layout.{{ $field }}">
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
+
+                                @foreach(['desktop' => 'Desktop', 'tablet' => 'Tablet', 'mobile' => 'Mobile Phones'] as $device => $label)
+                                    <details class="hero-details border rounded p-3 mb-3" {{ $device === 'desktop' ? 'open' : '' }}>
+                                        <summary>{{ $label }} — space around the text &amp; photo position</summary>
+                                        <div class="row mt-3">
+                                            @foreach(['padding_top' => 'Space Above Text', 'padding_bottom' => 'Space Below Text', 'padding_left' => 'Space on the Left', 'padding_right' => 'Space on the Right'] as $field => $spacingLabel)
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <label>{{ $spacingLabel }}</label>
+                                                        <input type="number" min="0" max="300" class="form-control" name="hero_settings[layout][{{ $field }}_{{ $device }}]" value="{{ data_get($heroSettings, 'layout.' . $field . '_' . $device) }}" data-preview-setting="layout.{{ $field }}_{{ $device }}">
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>Which Part of the Photo to Focus On</label>
+                                                    <select class="form-control" name="hero_settings[layout][background_position_{{ $device }}]" data-preview-setting="layout.background_position_{{ $device }}">
+                                                        @foreach(['center center' => 'Centre of the photo', 'center 42%' => 'Centre, slightly higher', 'center top' => 'Top of the photo', 'center bottom' => 'Bottom of the photo', 'left center' => 'Left side', 'right center' => 'Right side', 'left top' => 'Top-left corner', 'right top' => 'Top-right corner'] as $value => $optionLabel)
+                                                            <option value="{{ $value }}" {{ data_get($heroSettings, 'layout.background_position_' . $device) === $value ? 'selected' : '' }}>{{ $optionLabel }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+                                @endforeach
                             </div>
-                        @endforeach
+
+                        </div>
                     </div>
                 </div>
-
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="mb-1">Live Preview</h5>
-                            <small class="text-muted">Updates as you edit; preview changes are not saved until you save the slide.</small>
-                        </div>
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Preview device">
-                            <button type="button" class="btn btn-outline-secondary hero-preview-device active" data-preview-device="desktop">Desktop</button>
-                            <button type="button" class="btn btn-outline-secondary hero-preview-device" data-preview-device="tablet">Tablet</button>
-                            <button type="button" class="btn btn-outline-secondary hero-preview-device" data-preview-device="mobile">Mobile</button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div id="hero-live-preview" class="hero-preview-frame hero-preview-desktop">
-                            <img id="hero-preview-image" class="hero-preview-image" src="{{ isset($banner->image) && $banner->image ? asset('uploads/Banner/' . $banner->image) : '' }}" alt="">
-                            <div class="hero-preview-shade"></div>
-                            <div class="hero-preview-copy">
-                                <p class="hero-preview-additional" id="hero-preview-additional">A little note</p>
-                                <p class="hero-preview-subtitle" id="hero-preview-subtitle">Your subtitle</p>
-                                <h3 id="hero-preview-title">Your hero title</h3>
-                                <p id="hero-preview-description">Your description will appear here.</p>
-                                <ul id="hero-preview-facts"></ul>
-                                <div class="hero-preview-actions">
-                                    <span id="hero-preview-primary">Primary Button</span>
-                                    <span id="hero-preview-secondary">Secondary Button</span>
-                                </div>
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-outline-secondary mt-3" id="hero-reset-design">Reset Design to Defaults</button>
-                    </div>
-                </div>
-
-
-
-
             </div>
 
             <div class="col-sm-4">
-                <div class="rd">
-
+                <div class="card">
                     <div class="card-header">
-                        <h5>Hero Media</h5>
+                        <h5>Hero Photo or Video</h5>
                     </div>
                     <div class="card-body">
                         @php
                             $selectedMediaType = old('media_type', isset($banner->media_type) ? $banner->media_type : 'image');
                         @endphp
                         <div class="form-group">
-                            <label class="d-block">Media Type</label>
+                            <label class="d-block">Show a Photo or a Video?</label>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input type="radio" id="media_type_image" name="media_type" value="image" class="custom-control-input media-type-toggle" {{ $selectedMediaType === 'image' ? 'checked' : '' }}>
-                                <label class="custom-control-label" for="media_type_image">Image</label>
+                                <label class="custom-control-label" for="media_type_image">Photo</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input type="radio" id="media_type_video" name="media_type" value="video" class="custom-control-input media-type-toggle" {{ $selectedMediaType === 'video' ? 'checked' : '' }}>
                                 <label class="custom-control-label" for="media_type_video">Video</label>
                             </div>
-                            <small class="form-text text-muted">Switch anytime — the frontend hero will update automatically.</small>
+                            <small class="form-text text-muted">You can switch anytime — the website updates straight away.</small>
                             <span class="text-danger d-block">{{ $errors->first('media_type') }}</span>
                         </div>
 
                         <div id="image-media-fields" class="media-fields">
                             <div class="form-group">
-                                <label>{{ $selectedMediaType === 'video' ? 'Poster Image (optional)' : 'Upload Image' }}</label>
+                                <label>{{ $selectedMediaType === 'video' ? 'Poster Photo (optional)' : 'Upload Photo' }}</label>
                                 <div class="custom-file">
                                     <input type="file" class="custom-file-input" id="image" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
-                                    <label class="custom-file-label" for="image">Choose hero image...</label>
+                                    <label class="custom-file-label" for="image">Choose hero photo...</label>
                                     <div class="invalid-feedback">Please select a valid image.</div>
                                 </div>
-                                <small class="form-text text-muted" id="image-help-text">Recommended: a high-quality landscape image (e.g. 1400x790). Used as the hero background.</small>
+                                <small class="form-text text-muted" id="image-help-text">A large, wide photo works best (for example 1400×790). It becomes the hero background.</small>
                                 <span class="text-danger">{{ $errors->first('image') }}</span>
                             </div>
 
                             @if(isset($banner->image) && $banner->image)
                                 <div class="form-group">
-                                    <label>Current Image</label>
+                                    <label>Current Photo</label>
                                     <div class="image-trap" style="max-width: 360px;">
-                                        <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="Current hero image" class="img-responsive">
-                                            <img class="img-thumbnail image_list" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Current hero image" style="width:100%; max-height:220px; object-fit:cover;">
+                                        <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="Current hero photo" class="img-responsive">
+                                            <img class="img-thumbnail image_list" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Current hero photo" style="width:100%; max-height:220px; object-fit:cover;">
                                         </a>
                                     </div>
                                     <div class="custom-control custom-checkbox mt-2">
                                         <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1" {{ old('remove_image') ? 'checked' : '' }}>
-                                        <label class="custom-control-label text-danger" for="remove_image">Remove current image</label>
+                                        <label class="custom-control-label text-danger" for="remove_image">Remove current photo</label>
                                     </div>
                                 </div>
                             @endif
@@ -447,7 +554,7 @@
                                     <label class="custom-file-label" for="video">Choose hero video...</label>
                                     <div class="invalid-feedback">Please select a valid video.</div>
                                 </div>
-                                <small class="form-text text-muted">Recommended: MP4 (H.264), landscape, under 20MB for best performance. </small>
+                                <small class="form-text text-muted">MP4 video works best. Keep it under 20MB so the page loads quickly.</small>
                                 <span class="text-danger">{{ $errors->first('video') }}</span>
                             </div>
 
@@ -467,74 +574,74 @@
                                     </div>
                                 </div>
                             @endif
-
-
                         </div>
                     </div>
                 </div>
-
-                <div class="card">
-                    <div class="card-header"><h5>Hero Facts / Features</h5><small class="text-muted">One feature per row. Use the arrows to change display order.</small></div>
-                    <div class="card-body">
-                        <input type="hidden" name="hero_facts_present" value="1">
-                        <div id="hero-facts-list">
-                            @forelse($heroFacts as $fact)
-                                <div class="input-group mb-2 hero-fact-row">
-                                    <input type="text" name="hero_facts[]" class="form-control" maxlength="120" value="{{ $fact }}" placeholder="e.g. Personalised colour consultations">
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move feature up">&uarr;</button>
-                                        <button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move feature down">&darr;</button>
-                                        <button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove feature">&times;</button>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="input-group mb-2 hero-fact-row">
-                                    <input type="text" name="hero_facts[]" class="form-control" maxlength="120" value="" placeholder="e.g. Personalised colour consultations">
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move feature up">&uarr;</button>
-                                        <button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move feature down">&darr;</button>
-                                        <button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove feature">&times;</button>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                        <button type="button" id="hero-add-fact" class="btn btn-outline-primary btn-sm">Add Feature</button>
-                    </div>
-                </div>
-
-
 
                 <div class="card">
                     <div class="card-header">
-                        <h5>Publish Settings</h5>
+                        <h5>Publishing</h5>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label for="display_location">Show Hero On</label>
-                                    <select class="form-control" id="display_location" name="display_location" required>
-                                        @foreach(\App\Models\Model\SuperAdmin\Banner\Banner::displayLocationOptions() as $value => $label)
-                                            <option value="{{ $value }}" {{ old('display_location', isset($banner->display_location) ? $banner->display_location : 'home_slider')==$value?'selected="selected"':'' }}>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                    <small class="form-text text-muted">Choose where this hero slide should appear.</small>
-                                </div>
-                                <span class="text-danger">{{ $errors->first('display_location') }}</span>
+                        <div class="form-group">
+                            <label for="display_location">Show This Slide On</label>
+                            <select class="form-control" id="display_location" name="display_location" required>
+                                @foreach(\App\Models\Model\SuperAdmin\Banner\Banner::displayLocationOptions() as $value => $label)
+                                    <option value="{{ $value }}" {{ old('display_location', isset($banner->display_location) ? $banner->display_location : 'home_slider')==$value?'selected="selected"':'' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <span class="text-danger">{{ $errors->first('display_location') }}</span>
 
-                                <div class="form-group">
-                                    <label for="status">Status</label>
-                                    <select class="form-control" id="status" name="status" required>
-                                        <option value="active" {{ old('status', isset($banner->status) ? $banner->status : '')=='active'?'selected="selected"':''}}>Active</option>
-                                        <option value="in_active" {{ old('status', isset($banner->status) ? $banner->status : '')=='in_active'?'selected="selected"':''}}>Inactive</option>
-                                    </select>
-                                    <small class="form-text text-muted">Only active slides appear on the website. Duplicated slides start inactive; choose Active to publish them.</small>
-                                </div>
-                                <span class="text-danger">{{ $errors->first('status') }}</span>
+                        <div class="form-group">
+                            <label for="status">Slide Status</label>
+                            <select class="form-control" id="status" name="status" required>
+                                <option value="active" {{ old('status', isset($banner->status) ? $banner->status : '')=='active'?'selected="selected"':''}}>Active — visible on the website</option>
+                                <option value="in_active" {{ old('status', isset($banner->status) ? $banner->status : '')=='in_active'?'selected="selected"':''}}>Hidden — not shown on the website</option>
+                            </select>
+                            <small class="form-text text-muted">Copied slides start hidden. Choose Active when you are ready to publish.</small>
+                        </div>
+                        <span class="text-danger">{{ $errors->first('status') }}</span>
 
-                                <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Changes</button>
+                        <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Changes</button>
+                        <a href="{{ route('banner.index') }}" class="btn btn-outline-secondary"><i class="fas fa-times"></i> Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Full-width live preview --}}
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h5 class="mb-1">Live Preview</h5>
+                            <small class="text-muted">This is how the slide will look. It updates as you type — nothing is saved until you click Save Changes.</small>
+                        </div>
+                        <div class="btn-group btn-group-sm mt-2 mt-md-0" role="group" aria-label="Preview device">
+                            <button type="button" class="btn btn-outline-secondary hero-preview-device active" data-preview-device="desktop"><i class="fas fa-desktop"></i> Desktop</button>
+                            <button type="button" class="btn btn-outline-secondary hero-preview-device" data-preview-device="tablet"><i class="fas fa-tablet-alt"></i> Tablet</button>
+                            <button type="button" class="btn btn-outline-secondary hero-preview-device" data-preview-device="mobile"><i class="fas fa-mobile-alt"></i> Mobile</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="hero-live-preview" class="hero-preview-frame hero-preview-desktop">
+                            <img id="hero-preview-image" class="hero-preview-image" src="{{ isset($banner->image) && $banner->image ? asset('uploads/Banner/' . $banner->image) : '' }}" alt="">
+                            <div class="hero-preview-shade"></div>
+                            <div class="hero-preview-copy">
+                                <p class="hero-preview-additional" id="hero-preview-additional">A little note</p>
+                                <p class="hero-preview-subtitle" id="hero-preview-subtitle">Your subtitle</p>
+                                <h3 id="hero-preview-title">Your hero title</h3>
+                                <p id="hero-preview-description">Your description will appear here.</p>
+                                <ul id="hero-preview-facts"></ul>
+                                <div class="hero-preview-actions">
+                                    <span id="hero-preview-primary">Primary Button</span>
+                                    <span id="hero-preview-secondary">Secondary Button</span>
+                                </div>
                             </div>
                         </div>
+                        <button type="button" class="btn btn-outline-secondary mt-3" id="hero-reset-design">Reset to Recommended Look</button>
                     </div>
                 </div>
             </div>
@@ -554,10 +661,9 @@
         if (videoFields) videoFields.style.display = (type === 'video') ? 'block' : 'none';
         if (imageHelp) {
             imageHelp.textContent = (type === 'video')
-                ? 'Optional: upload a poster image shown before the video loads (recommended 1400x790).'
-                : 'Recommended: a high-quality landscape image (e.g. 1400x790). Used as the hero background.';
+                ? 'Optional: upload a poster photo shown before the video loads (recommended 1400x790).'
+                : 'A large, wide photo works best (for example 1400x790). It becomes the hero background.';
         }
-        // Toggle required attribute client-side for better UX (server enforces real rules)
         var imageInput = document.getElementById('image');
         var videoInput = document.getElementById('video');
         var hasExistingImage = {{ (isset($banner->image) && $banner->image) ? 'true' : 'false' }};
@@ -577,7 +683,6 @@
         radios.forEach(function (r) { r.addEventListener('change', toggleHeroMediaFields); });
         toggleHeroMediaFields();
 
-        // Bootstrap custom-file label update
         document.querySelectorAll('.custom-file-input').forEach(function (input) {
             input.addEventListener('change', function (e) {
                 var fileName = e.target.files && e.target.files[0] ? e.target.files[0].name : 'Choose file...';
@@ -589,11 +694,34 @@
 })();
 </script>
 <style>
+    .hero-details summary { cursor: pointer; font-weight: 600; color: #343a40; }
+    .hero-settings-tabs .nav-link { font-size: 12px; letter-spacing: .04em; }
+    .hero-position-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 38px);
+        grid-gap: 6px;
+        width: max-content;
+        padding: 10px;
+        background: #f7f4ec;
+        border: 1px solid #e3ddcf;
+        border-radius: 10px;
+    }
+    .hero-position-cell {
+        width: 38px; height: 38px;
+        border-radius: 7px;
+        border: 1px solid #cfc7b2;
+        background: #fff;
+        cursor: pointer;
+        padding: 0;
+    }
+    .hero-position-cell:hover { border-color: #0f9948; }
+    .hero-position-cell.is-active { background: #0f9948; border-color: #0f9948; box-shadow: inset 0 0 0 2px #fff; }
     .hero-preview-frame {
         position: relative;
         display: flex;
-        min-height: 300px;
-        height: clamp(300px, var(--hero-height-desktop, 360px), 460px);
+        width: 100%;
+        min-height: 400px;
+        height: clamp(400px, var(--hero-height-desktop, 600px), 580px);
         overflow: hidden;
         align-items: var(--hero-align-desktop, center);
         justify-content: var(--hero-justify-desktop, flex-start);
@@ -616,8 +744,8 @@
     .hero-preview-shade { background: rgba(var(--hero-overlay-rgb, 10,30,21), var(--hero-overlay-opacity, .55)); }
 
     .hero-preview-frame.hero-preview-tablet {
-        max-width: 720px;
-        height: clamp(340px, var(--hero-height-tablet, 420px), 460px);
+        max-width: 820px;
+        height: clamp(440px, var(--hero-height-tablet, 560px), 600px);
         margin: 0 auto;
         align-items: var(--hero-align-tablet, center);
         justify-content: var(--hero-justify-tablet, flex-start);
@@ -631,7 +759,7 @@
 
     .hero-preview-frame.hero-preview-mobile {
         max-width: 390px;
-        height: clamp(440px, var(--hero-height-mobile, 580px), 620px);
+        height: clamp(480px, var(--hero-height-mobile, 620px), 640px);
         margin: 0 auto;
         align-items: var(--hero-align-mobile, center);
         justify-content: var(--hero-justify-mobile, flex-start);
@@ -695,11 +823,11 @@
 
     .hero-preview-copy h3 span { color: var(--hero-highlight-color, #e5d19b); font-family: var(--hero-highlight-font, Georgia, serif); font-style: var(--hero-highlight-style, italic); font-weight: var(--hero-highlight-weight, 400); }
     .hero-preview-copy p { margin: 0 0 10px; }
-    #hero-preview-facts { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; }
+    #hero-preview-facts { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
     #hero-preview-facts li { margin-top: 5px; }
     #hero-preview-facts li::before { content: "✦"; margin-right: 7px; color: var(--hero-highlight-color, #e5d19b); }
-    .hero-preview-additional { color: var(--hero-highlight-color, #e5d19b); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-    .hero-preview-subtitle { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-preview-additional { color: var(--hero-highlight-color, #e5d19b); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    .hero-preview-subtitle { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
     .hero-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .hero-preview-actions span { display: inline-flex; align-items: center; padding: var(--hero-primary-padding-y, 10px) var(--hero-primary-padding-x, 18px); border: var(--hero-primary-border-width, 1px) solid var(--hero-primary-border, #fff); border-radius: var(--hero-primary-radius, 30px); background: var(--hero-primary-background, #fff); color: var(--hero-primary-text, #24362d); font-size: var(--hero-primary-font-size, 13px); font-weight: var(--hero-primary-font-weight, 600); }
     #hero-preview-secondary { padding: var(--hero-secondary-padding-y, 10px) var(--hero-secondary-padding-x, 18px); border: var(--hero-secondary-border-width, 1px) solid var(--hero-secondary-border, #fff); border-radius: var(--hero-secondary-radius, 30px); background: var(--hero-secondary-background, transparent); color: var(--hero-secondary-text, #fff); font-size: var(--hero-secondary-font-size, 13px); font-weight: var(--hero-secondary-font-weight, 600); }
@@ -721,6 +849,9 @@
     if (!form || !preview) return;
 
     var defaults = @json(\App\Models\Model\SuperAdmin\Banner\Banner::heroSettingsDefaults());
+    var fontPresets = @json(\App\Models\Model\SuperAdmin\Banner\Banner::heroFontStylePresets());
+    var sizePresets = @json(\App\Models\Model\SuperAdmin\Banner\Banner::heroSizePresets());
+    var shadePresets = @json(\App\Models\Model\SuperAdmin\Banner\Banner::heroShadePresets());
     var variables = {
         'title.font_family': '--hero-title-font',
         'title.font_weight': '--hero-title-weight',
@@ -748,9 +879,6 @@
         variables['layout.section_height_' + device] = '--hero-height-' + device;
         variables['layout.content_width_' + device] = '--hero-content-width-' + device;
         variables['layout.background_position_' + device] = '--hero-bg-position-' + device;
-        variables['alignment.' + device + '_horizontal'] = '--hero-justify-' + device;
-        variables['alignment.' + device + '_vertical'] = '--hero-align-' + device;
-        variables['alignment.' + device + '_text'] = '--hero-text-align-' + device;
         ['top', 'bottom', 'left', 'right'].forEach(function (edge) {
             variables['layout.padding_' + edge + '_' + device] = '--hero-content-padding-' + edge + '-' + device;
         });
@@ -764,6 +892,31 @@
         });
         variables['buttons.' + button + '.visible'] = '--hero-' + button + '-display';
     });
+
+    // 9-point text position -> [justify-content, align-items, text-align]
+    var heroPositions = {
+        'top-left': ['flex-start', 'flex-start', 'left'],
+        'top-center': ['center', 'flex-start', 'center'],
+        'top-right': ['flex-end', 'flex-start', 'right'],
+        'middle-left': ['flex-start', 'center', 'left'],
+        'center': ['center', 'center', 'center'],
+        'middle-right': ['flex-end', 'center', 'right'],
+        'bottom-left': ['flex-start', 'flex-end', 'left'],
+        'bottom-center': ['center', 'flex-end', 'center'],
+        'bottom-right': ['flex-end', 'flex-end', 'right']
+    };
+
+    function applyHeroPosition(device, position) {
+        var parts = heroPositions[position] || heroPositions['middle-left'];
+        preview.style.setProperty('--hero-justify-' + device, parts[0]);
+        preview.style.setProperty('--hero-align-' + device, parts[1]);
+        preview.style.setProperty('--hero-text-align-' + device, parts[2]);
+    }
+
+    function desktopPositionValue() {
+        var field = form.querySelector('[data-preview-setting="alignment.position"]');
+        return field && field.value ? field.value : 'middle-left';
+    }
 
     function getDefault(path) {
         return path.split('.').reduce(function (value, key) {
@@ -784,15 +937,25 @@
             preview.setAttribute('data-layout', value);
             return;
         }
+        if (path === 'alignment.position') {
+            applyHeroPosition('desktop', value);
+            ['tablet', 'mobile'].forEach(function (device) {
+                var override = form.querySelector('[data-preview-setting="alignment.position_' + device + '"]');
+                if (!override || override.value === '') {
+                    applyHeroPosition(device, value);
+                }
+            });
+            syncPositionGrid();
+            return;
+        }
+        if (path === 'alignment.position_tablet' || path === 'alignment.position_mobile') {
+            var device = path === 'alignment.position_tablet' ? 'tablet' : 'mobile';
+            applyHeroPosition(device, value === '' ? desktopPositionValue() : value);
+            return;
+        }
         if (!property) return;
 
-        if (/^alignment\./.test(path)) {
-            value = path.indexOf('_horizontal') !== -1
-                ? ({left: 'flex-start', center: 'center', right: 'flex-end'}[value] || 'flex-start')
-                : (path.indexOf('_vertical') !== -1
-                    ? ({top: 'flex-start', center: 'center', bottom: 'flex-end'}[value] || 'center')
-                    : value);
-        } else if (path === 'layout.mobile_button_layout') {
+        if (path === 'layout.mobile_button_layout') {
             value = value === 'horizontal' ? 'row' : 'column';
         } else if (/\.visible$/.test(path)) {
             value = value === '1' ? 'inline-flex' : 'none';
@@ -815,6 +978,139 @@
         }
     }
 
+    function settingField(path) {
+        return form.querySelector('[data-preview-setting="' + path + '"]');
+    }
+
+    function settingValue(path) {
+        var field = settingField(path);
+        return field ? field.value : '';
+    }
+
+    var applyingPreset = false;
+
+    function setSettingField(path, value) {
+        var field = settingField(path);
+        if (field) {
+            field.value = value;
+            setPreviewValue(field);
+        }
+    }
+
+    // --- Simple preset dropdowns <-> exact settings sync ---
+    function detectFontPreset() {
+        var key = 'custom';
+        Object.keys(fontPresets).forEach(function (name) {
+            var p = fontPresets[name];
+            if (key === 'custom'
+                && settingValue('title.font_family') === p.font_family
+                && String(settingValue('title.font_weight')) === String(p.font_weight)
+                && settingValue('title.highlight_font_family') === p.highlight_font_family
+                && String(settingValue('title.highlight_weight')) === String(p.highlight_weight)
+                && settingValue('title.highlight_style') === p.highlight_style
+                && settingValue('title.transform') === p.transform) {
+                key = name;
+            }
+        });
+        var sel = document.getElementById('hero-font-style');
+        if (sel) sel.value = key;
+    }
+
+    function detectSizePreset() {
+        var key = 'custom';
+        Object.keys(sizePresets).forEach(function (name) {
+            var p = sizePresets[name];
+            if (key === 'custom'
+                && parseInt(settingValue('title.font_size_desktop'), 10) === p.desktop
+                && parseInt(settingValue('title.font_size_tablet'), 10) === p.tablet
+                && parseInt(settingValue('title.font_size_mobile'), 10) === p.mobile) {
+                key = name;
+            }
+        });
+        var sel = document.getElementById('hero-heading-size');
+        if (sel) sel.value = key;
+    }
+
+    function detectShadePreset() {
+        var key = 'custom';
+        var opacity = parseInt(settingValue('layout.overlay_opacity'), 10);
+        Object.keys(shadePresets).forEach(function (name) {
+            if (key === 'custom' && opacity === shadePresets[name].opacity) {
+                key = name;
+            }
+        });
+        var sel = document.getElementById('hero-photo-shade');
+        if (sel) sel.value = key;
+    }
+
+    function detectPresets() {
+        if (applyingPreset) return;
+        detectFontPreset();
+        detectSizePreset();
+        detectShadePreset();
+    }
+
+    var fontStyleSelect = document.getElementById('hero-font-style');
+    if (fontStyleSelect) {
+        fontStyleSelect.addEventListener('change', function () {
+            var preset = fontPresets[fontStyleSelect.value];
+            if (!preset) return;
+            applyingPreset = true;
+            setSettingField('title.font_family', preset.font_family);
+            setSettingField('title.font_weight', preset.font_weight);
+            setSettingField('title.highlight_font_family', preset.highlight_font_family);
+            setSettingField('title.highlight_weight', preset.highlight_weight);
+            setSettingField('title.highlight_style', preset.highlight_style);
+            setSettingField('title.transform', preset.transform);
+            applyingPreset = false;
+        });
+    }
+
+    var headingSizeSelect = document.getElementById('hero-heading-size');
+    if (headingSizeSelect) {
+        headingSizeSelect.addEventListener('change', function () {
+            var preset = sizePresets[headingSizeSelect.value];
+            if (!preset) return;
+            applyingPreset = true;
+            setSettingField('title.font_size_desktop', preset.desktop);
+            setSettingField('title.font_size_tablet', preset.tablet);
+            setSettingField('title.font_size_mobile', preset.mobile);
+            applyingPreset = false;
+        });
+    }
+
+    var photoShadeSelect = document.getElementById('hero-photo-shade');
+    if (photoShadeSelect) {
+        photoShadeSelect.addEventListener('change', function () {
+            var preset = shadePresets[photoShadeSelect.value];
+            if (!preset) return;
+            applyingPreset = true;
+            setSettingField('layout.overlay_opacity', preset.opacity);
+            applyingPreset = false;
+        });
+    }
+
+    // --- Visual 3x3 position picker (synced with the desktop dropdown) ---
+    function syncPositionGrid() {
+        var current = desktopPositionValue();
+        preview.querySelectorAll('.hero-position-cell').forEach(function (cell) {
+            cell.classList.toggle('is-active', cell.getAttribute('data-position') === current);
+        });
+    }
+
+    var positionGrid = document.getElementById('hero-position-grid');
+    if (positionGrid) {
+        positionGrid.querySelectorAll('.hero-position-cell').forEach(function (cell) {
+            cell.addEventListener('click', function () {
+                var select = settingField('alignment.position');
+                if (select) {
+                    select.value = cell.getAttribute('data-position');
+                    setPreviewValue(select);
+                }
+            });
+        });
+    }
+
     function updateTitlePreview() {
         var previewTitle = document.getElementById('hero-preview-title');
         var fullTitle = title && title.value.trim() ? title.value.trim() : 'Your hero title';
@@ -834,9 +1130,11 @@
 
     form.querySelectorAll('[data-preview-setting]').forEach(function (field) {
         setPreviewValue(field);
-        field.addEventListener('input', function () { setPreviewValue(field); });
-        field.addEventListener('change', function () { setPreviewValue(field); });
+        field.addEventListener('input', function () { setPreviewValue(field); detectPresets(); });
+        field.addEventListener('change', function () { setPreviewValue(field); detectPresets(); });
     });
+    detectPresets();
+    syncPositionGrid();
 
     function updateText(inputId, targetId, fallback) {
         var input = document.getElementById(inputId);
@@ -880,6 +1178,8 @@
             field.value = getDefault(field.getAttribute('data-preview-setting'));
             setPreviewValue(field);
         });
+        detectPresets();
+        syncPositionGrid();
         updateTitlePreview();
     });
 
@@ -925,7 +1225,7 @@
             if (factsList.querySelectorAll('.hero-fact-row').length >= 12) return;
             var row = document.createElement('div');
             row.className = 'input-group mb-2 hero-fact-row';
-            row.innerHTML = '<input type="text" name="hero_facts[]" class="form-control" maxlength="120" placeholder="Enter a feature"><div class="input-group-append"><button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move feature up">&uarr;</button><button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move feature down">&darr;</button><button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove feature">&times;</button></div>';
+            row.innerHTML = '<input type="text" name="hero_facts[]" class="form-control" maxlength="120" placeholder="Enter a point"><div class="input-group-append"><button type="button" class="btn btn-outline-secondary hero-move-fact-up" aria-label="Move point up">&uarr;</button><button type="button" class="btn btn-outline-secondary hero-move-fact-down" aria-label="Move point down">&darr;</button><button type="button" class="btn btn-outline-danger hero-remove-fact" aria-label="Remove point">&times;</button></div>';
             factsList.appendChild(row);
             updateFactPreview();
         });

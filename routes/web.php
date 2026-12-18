@@ -231,6 +231,7 @@ $router->get('product/{id}/edit', ['uses' => 'SuperAdmin\Product\ProductControll
     /*Site Settings Routes*/
     $router->get('site-setting/{id}/edit', ['uses' => 'SuperAdmin\SiteSetting\SiteSettingController@edit'])->name('site-setting.edit')->middleware('permission:settings.manage');
     $router->post('site-setting/{id}/update', ['uses' => 'SuperAdmin\SiteSetting\SiteSettingController@update'])->name('site-setting.update')->middleware('permission:settings.manage');
+    $router->post('site-setting/stripe/test-connection', ['uses' => 'SuperAdmin\SiteSetting\SiteSettingController@testStripeConnection'])->name('site-setting.stripe.test')->middleware('permission:settings.manage');
 
     $router->get('phorest-setting', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@edit'])->name('phorest-setting.edit')->middleware('permission:settings.manage');
     $router->post('phorest-setting', ['uses' => 'SuperAdmin\Phorest\PhorestSettingController@update'])->name('phorest-setting.update')->middleware('permission:settings.manage');
