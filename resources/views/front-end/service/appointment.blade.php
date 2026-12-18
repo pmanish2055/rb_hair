@@ -1491,10 +1491,26 @@
 .services-selection {
     max-height: 430px;
     overflow-y: auto;
-    padding: 12px;
-    background: #fafbf8;
-    border: 1px solid var(--booking-border);
-    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(145deg, #f8faf7, #f2f6f1);
+    border: 1px solid #e3ebe2;
+    border-radius: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #b7c8b7 transparent;
+}
+
+.services-selection::-webkit-scrollbar {
+    width: 8px;
+}
+
+.services-selection::-webkit-scrollbar-thumb {
+    border: 2px solid #f5f8f4;
+    border-radius: 999px;
+    background: #b7c8b7;
+}
+
+.services-selection::-webkit-scrollbar-thumb:hover {
+    background: #8fa88f;
 }
 
 .services-selection ul {
@@ -1503,27 +1519,96 @@
     padding: 0 !important;
 }
 
-.services-selection > ul > li {
-    margin: 0 0 10px !important;
-    padding: 13px 15px;
-    background: #fff;
-    border: 1px solid #e2e9df;
-    border-radius: 10px;
-    list-style: none !important;
+.services-selection > ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
 }
 
-.services-selection > ul > li:last-child {
-    margin-bottom: 0 !important;
+.services-selection > ul > li {
+    position: relative;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e2eae1;
+    border-radius: 14px;
+    list-style: none !important;
+    box-shadow: 0 3px 12px rgba(34, 62, 39, 0.035);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.services-selection > ul > li:hover {
+    border-color: #bfcebf;
+    box-shadow: 0 8px 20px rgba(34, 62, 39, 0.08);
+    transform: translateY(-1px);
+}
+
+.services-selection > ul > li:has(> .mainSer:checked) {
+    border-color: #7da184;
+    background: linear-gradient(145deg, #fff, #f5faf5);
+    box-shadow: 0 0 0 2px rgba(20, 92, 57, 0.08);
 }
 
 .services-selection input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    min-width: 17px;
-    accent-color: var(--booking-primary);
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 1.5px solid #b8c5b8;
+    border-radius: 6px;
+    background: #fff;
     vertical-align: middle;
-    margin: 0 9px 0 0;
+    margin: 0 10px 0 0;
     cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.services-selection input[type="checkbox"]::before {
+    content: "";
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 140ms ease;
+}
+
+.services-selection input[type="checkbox"]:checked {
+    border-color: var(--booking-primary);
+    background: var(--booking-primary);
+}
+
+.services-selection input[type="checkbox"]:checked::before {
+    transform: rotate(45deg) scale(1);
+}
+
+.services-selection input[type="checkbox"]:focus-visible {
+    outline: 3px solid rgba(20, 92, 57, 0.2);
+    outline-offset: 2px;
+}
+
+.services-selection input.mainSer[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    outline: none;
+}
+
+.services-selection input.mainSer:focus-visible + label {
+    outline: 3px solid rgba(20, 92, 57, 0.2);
+    outline-offset: 4px;
+    border-radius: 6px;
 }
 
 .services-selection label {
@@ -1536,14 +1621,48 @@
     line-height: 1.5;
 }
 
+.services-selection > ul > li > label {
+    display: inline-flex;
+    width: 100%;
+    min-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.services-selection > ul > li > label::after {
+    content: "+";
+    display: grid;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f1f6f1;
+    color: #536b57;
+    font-size: 17px;
+    font-weight: 500;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.services-selection .mainSer:checked + label::after {
+    content: "✓";
+    background: #e6f1e7;
+    color: var(--booking-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .services-selection .multi-collapse {
     display: none;
     visibility: visible !important;
-    margin-top: 12px;
-    padding: 12px;
-    border-top: 1px dashed #d6dfd4;
-    background: #f5f9f4;
-    border-radius: 9px;
+    margin-top: 13px;
+    padding: 12px 12px 4px;
+    border: 1px solid #e7eee6;
+    background: #f8faf7;
+    border-radius: 12px;
 }
 
 .services-selection .multi-collapse.show {
@@ -1558,8 +1677,8 @@
 
 .services-selection .multi-collapse ul li {
     display: flex !important;
-    align-items: flex-start;
-    padding: 9px 0;
+    align-items: center;
+    padding: 10px 0;
     border-bottom: 1px solid #e6ede5;
     list-style: none !important;
     margin: 0 !important;
@@ -2183,6 +2302,15 @@
 
     .booking-hero-description {
         font-size: 12px;
+    }
+
+    .services-selection {
+        padding: 10px;
+    }
+
+    .services-selection > ul {
+        grid-template-columns: 1fr;
+        gap: 9px;
     }
 
     .booking-contact-info {
