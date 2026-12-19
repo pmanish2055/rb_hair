@@ -25,10 +25,9 @@
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="alert alert-info">
-                                        Manage static headings, intros, images, buttons and visibility for the pages linked in the website navbar
-                                        (Home, About, Services, Products, Gallery, Careers, Contact). Hero slides are managed under
-                                        <a href="{{ route('banner.index') }}"><strong>Hero Section</strong></a> and movable page banners under
-                                        <a href="{{ route('section-banner.index') }}"><strong>Page Banners</strong></a>.
+                                        Manage only these five sections: Home — Welcome, Products Showcase and Experience; About — Hero Intro and Founders.
+                                        Hero slides are managed under <a href="{{ route('banner.index') }}"><strong>Hero Section</strong></a>
+                                        and movable page banners under <a href="{{ route('section-banner.index') }}"><strong>Page Banners</strong></a>.
                                         Deactivating a section hides it from the page immediately after saving.
                                     </div>
 

@@ -20,19 +20,35 @@ class HomepageSectionController extends Controller
 
     public function index()
     {
-        // Only pages linked from the website navbar are listed here.
-        $navbarPages = ['home', 'about', 'services', 'products', 'gallery', 'careers', 'contact'];
-        $allLabels = array_merge(['home' => 'Home Page'], collect(config('banner_placements.pages', []))->map(function ($page) {
-            return $page['label'] ?? 'Page';
-        })->forget('home')->all());
-        $pageLabels = collect($navbarPages)->mapWithKeys(function ($key) use ($allLabels) {
-            return [$key => $allLabels[$key] ?? ucfirst($key)];
-        })->all();
+        // Simplified management: only the five requested sections are listed.
+        $visibleSections = [
+            'home' => ['welcome', 'products', 'experience'],
+            'about' => ['hero', 'founders'],
+        ];
+        $pageLabels = [
+            'home' => 'Home Page',
+            'about' => 'About Page',
+        ];
 
-        $grouped = HomepageSection::whereIn('page', $navbarPages)
+        $grouped = HomepageSection::where(function ($query) use ($visibleSections) {
+                foreach ($visibleSections as $page => $keys) {
+                    $query->orWhere(function ($q) use ($page, $keys) {
+                        $q->where('page', $page)->whereIn('section_key', $keys);
+                    });
+                }
+            })
             ->orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get()
             ->groupBy(function ($section) {
                 return $section->page ?: 'home';
+            })
+            ->map(function ($sections, $page) use ($visibleSections) {
+                $order = $visibleSections[$page] ?? [];
+
+                return $sections->sortBy(function ($section) use ($order) {
+                    $position = array_search($section->section_key, $order, true);
+
+                    return $position === false ? PHP_INT_MAX : $position;
+                })->values();
             });
 
         $show_search = 'no';
