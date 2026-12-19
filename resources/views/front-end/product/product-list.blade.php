@@ -12,7 +12,7 @@
   <section class="relative w-full py-12 lg:py-16 border-b border-surface-container-highest overflow-hidden {{ optional($scProductsHero)->imageUrl() ? '' : 'bg-surface-container-low' }}">
     @if(optional($scProductsHero)->imageUrl())
       <img src="{{ $scProductsHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface-container-low/60" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-surface-container-low/35" aria-hidden="true"></div>
     @endif
     <div class="relative max-w-7xl mx-auto px-6 md:px-10">
       <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scProductsHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
