@@ -111,14 +111,11 @@
                                 @if(isset($banner->image) && $banner->image)
                                     <div class="form-group form-group--full">
                                         <label>Current Desktop Image</label>
-                                        <div class="image-trap" style="max-width: 360px;">
+                                        <div class="image-trap media-preview-wrap" style="max-width: 360px;">
                                             <a href="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="" class="img-responsive">
                                                 <img class="img-thumbnail image_list" src="{{asset('uploads/SectionBanner/thumbnail/'.$banner->image)}}" alt="Banner image" style="width:100%; max-height:180px; object-fit:cover;">
                                             </a>
-                                        </div>
-                                        <div class="custom-control custom-checkbox mt-2">
-                                            <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1" {{ old('remove_image') ? 'checked' : '' }}>
-                                            <label class="custom-control-label text-danger" for="remove_image">Remove desktop image</label>
+                                            <button type="button" class="media-remove-btn" data-entity="section-banner" data-id="{{ $banner->id }}" data-field="image" aria-label="Remove desktop image" title="Remove desktop image">&times;</button>
                                         </div>
                                     </div>
                                 @endif
@@ -137,12 +134,9 @@
                                 @if(isset($banner->mobile_image) && $banner->mobile_image)
                                     <div class="form-group form-group--full">
                                         <label>Current Mobile Image</label>
-                                        <div class="image-trap" style="max-width: 220px;">
+                                        <div class="image-trap media-preview-wrap" style="max-width: 220px;">
                                             <img class="img-thumbnail" src="{{asset('uploads/SectionBanner/'.$banner->mobile_image)}}" alt="Mobile banner image" style="width:100%; max-height:220px; object-fit:cover;">
-                                        </div>
-                                        <div class="custom-control custom-checkbox mt-2">
-                                            <input type="checkbox" class="custom-control-input" id="remove_mobile_image" name="remove_mobile_image" value="1" {{ old('remove_mobile_image') ? 'checked' : '' }}>
-                                            <label class="custom-control-label text-danger" for="remove_mobile_image">Remove mobile image</label>
+                                            <button type="button" class="media-remove-btn" data-entity="section-banner" data-id="{{ $banner->id }}" data-field="mobile_image" aria-label="Remove mobile image" title="Remove mobile image">&times;</button>
                                         </div>
                                     </div>
                                 @endif
@@ -470,21 +464,3 @@
     });
 })();
 </script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            var removing = form.querySelector('input[name="remove_image"]:checked, input[name="remove_mobile_image"]:checked');
-            var fileInput = form.querySelector('input[type="file"][name="image"], input[type="file"][name="mobile_image"]');
-            var replacing = fileInput && fileInput.files && fileInput.files.length;
-            if (removing || replacing) {
-                if (!window.confirm('This will remove or replace the current image. Files still used by other sections are kept. Continue?')) {
-                    e.preventDefault();
-                }
-            }
-        });
-    });
-});
-</script>
-

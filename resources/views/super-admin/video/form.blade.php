@@ -55,16 +55,13 @@
                             @if(isset($video->video_file) && $video->video_file)
                                 <div class="form-group">
                                     <label>Current Video</label>
-                                    <div style="max-width: 420px;">
+                                    <div class="media-preview-wrap" style="max-width: 420px;">
                                         <video controls muted playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px; background:#000;">
                                             <source src="{{ asset('uploads/Video/video/'.$video->video_file) }}">
                                             Your browser does not support the video tag.
                                         </video>
                                         <p class="small text-muted mt-2 mb-1"><i class="fas fa-file-video"></i> {{ $video->video_file }}</p>
-                                    </div>
-                                    <div class="custom-control custom-checkbox mt-2">
-                                        <input type="checkbox" class="custom-control-input" id="remove_video" name="remove_video" value="1" {{ old('remove_video') ? 'checked' : '' }}>
-                                        <label class="custom-control-label text-danger" for="remove_video">Remove current video file</label>
+                                        <button type="button" class="media-remove-btn" data-entity="video" data-id="{{ $video->id }}" data-field="video_file" aria-label="Remove current video file" title="Remove current video file">&times;</button>
                                     </div>
                                 </div>
                             @endif
@@ -113,12 +110,9 @@
                         @if(isset($video->thumbnail) && $video->thumbnail)
                             <div class="form-group mb-0">
                                 <label>Current Cover</label>
-                                <div style="max-width: 180px;">
+                                <div class="media-preview-wrap" style="max-width: 180px;">
                                     <img class="img-thumbnail" src="{{ asset('uploads/Video/thumbnail/'.$video->thumbnail) }}" alt="Current video cover" style="width:100%;">
-                                </div>
-                                <div class="custom-control custom-checkbox mt-2">
-                                    <input type="checkbox" class="custom-control-input" id="remove_thumbnail" name="remove_thumbnail" value="1" {{ old('remove_thumbnail') ? 'checked' : '' }}>
-                                    <label class="custom-control-label text-danger" for="remove_thumbnail">Remove current cover image</label>
+                                    <button type="button" class="media-remove-btn" data-entity="video" data-id="{{ $video->id }}" data-field="thumbnail" aria-label="Remove current cover image" title="Remove current cover image">&times;</button>
                                 </div>
                             </div>
                         @endif

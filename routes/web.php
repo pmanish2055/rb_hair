@@ -99,6 +99,8 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     /*Media Library*/
     $router->get('media-library', ['uses' => 'SuperAdmin\MediaLibraryController@index'])->name('media-library.index')->middleware('permission:banners.manage');
     $router->post('media-library/delete', ['uses' => 'SuperAdmin\MediaLibraryController@destroy'])->name('media-library.destroy')->middleware('permission:banners.manage');
+    /*Immediate media removal from previews (× button); guarded per-record in AdminMediaRemoveController*/
+    $router->post('media/remove', ['uses' => 'SuperAdmin\AdminMediaRemoveController@remove'])->name('media.remove');
     $router->get('section-banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\SectionBannerController@destroy'])->name('section-banner.destroy')->middleware('permission:banners.manage');
     $router->get('section-banner/search', ['uses' => 'SuperAdmin\Banner\SectionBannerController@search'])->name('section-banner.search')->middleware('permission:banners.manage');
 

@@ -216,6 +216,83 @@
 
 {!! Toastr::render() !!}
 
+<style>
+.media-preview-wrap{position:relative;display:inline-block;}
+.media-remove-btn{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(220,53,69,.95);color:#fff;border:2px solid #fff;font-size:19px;line-height:1;cursor:pointer;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;}
+.media-remove-btn:hover{background:#c82333;}
+</style>
+<script>
+(function () {
+    var ENTITY_MAP = {'homepage-sections':'homepage-section','section-banner':'section-banner','banner':'banner','video':'video','product':'product','team':'team','testimonial':'testimonial','service':'service','user':'user','page':'page','blog':'blog','career':'career','destination':'destination','product-category':'product-category','service-category':'service-category','albums':'albums'};
+    var FIELD_ALIASES = {'video': {'remove_video': 'video_file'}};
+
+    function injectForForm(form) {
+        var action = form.getAttribute('action') || '';
+        var m = action.match(/\/super-admin\/([a-z\-]+)\/(\d+)\/(update|store)/);
+        if (!m) return;
+        var entity = ENTITY_MAP[m[1]];
+        if (!entity) return;
+        var id = m[2];
+        form.querySelectorAll('input[name^="remove_"]').forEach(function (cb) {
+            var field = (FIELD_ALIASES[entity] && FIELD_ALIASES[entity][cb.name]) || cb.name.replace(/^remove_/, '');
+            var group = cb.closest('.form-group') || form;
+            if (group.querySelector('.media-remove-btn')) return;
+            var preview = group.querySelector('img.img-thumbnail, img.image_list, video');
+            if (!preview) return;
+            var wrap = preview.closest('.image-trap') || preview.parentElement;
+            if (!wrap) return;
+            wrap.classList.add('media-preview-wrap');
+            if (window.getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'media-remove-btn';
+            btn.innerHTML = '&times;';
+            btn.title = 'Remove media';
+            btn.setAttribute('aria-label', 'Remove media');
+            btn.dataset.entity = entity;
+            btn.dataset.id = id;
+            btn.dataset.field = field;
+            wrap.appendChild(btn);
+            var holder = cb.closest('.custom-control') || cb;
+            var label = holder.querySelector ? holder.querySelector('label') : null;
+            holder.remove();
+            if (label && label.isConnected) label.remove();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('form').forEach(injectForForm);
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('.media-remove-btn') : null;
+            if (!btn) return;
+            e.preventDefault();
+            if (!window.confirm('Remove this media? The file will be kept if other sections still use it.')) return;
+            var tokenEl = document.querySelector('meta[name="csrf-token"]');
+            var token = tokenEl ? tokenEl.getAttribute('content') : '';
+            btn.disabled = true;
+            fetch('/super-admin/media/remove', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest'},
+                body: new URLSearchParams({entity: btn.dataset.entity, id: btn.dataset.id, field: btn.dataset.field, _token: token})
+            }).then(function (r) { return r.json(); }).then(function (res) {
+                if (res && res.success) {
+                    var wrap = btn.closest('.media-preview-wrap') || btn.parentElement;
+                    var group = wrap ? wrap.closest('.form-group') : null;
+                    if (group) group.remove(); else if (wrap) wrap.remove();
+                } else {
+                    btn.disabled = false;
+                    alert((res && res.message) || 'Could not remove media.');
+                }
+            }).catch(function () {
+                btn.disabled = false;
+                alert('Could not remove media.');
+            });
+        });
+    });
+})();
+</script>
+
 </body>
 
 

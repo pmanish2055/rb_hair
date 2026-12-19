@@ -543,14 +543,11 @@
                             @if(isset($banner->image) && $banner->image)
                                 <div class="form-group">
                                     <label>Current Photo</label>
-                                    <div class="image-trap" style="max-width: 360px;">
+                                    <div class="image-trap media-preview-wrap" style="max-width: 360px;">
                                         <a href="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" data-toggle="lightbox" data-gallery="multiimages" data-title="Current hero photo" class="img-responsive">
                                             <img class="img-thumbnail image_list" src="{{asset('uploads/Banner/thumbnail/'.$banner->image)}}" alt="Current hero photo" style="width:100%; max-height:220px; object-fit:cover;">
                                         </a>
-                                    </div>
-                                    <div class="custom-control custom-checkbox mt-2">
-                                        <input type="checkbox" class="custom-control-input" id="remove_image" name="remove_image" value="1" {{ old('remove_image') ? 'checked' : '' }}>
-                                        <label class="custom-control-label text-danger" for="remove_image">Remove current photo</label>
+                                        <button type="button" class="media-remove-btn" data-entity="banner" data-id="{{ $banner->id }}" data-field="image" aria-label="Remove current photo" title="Remove current photo">&times;</button>
                                     </div>
                                 </div>
                             @endif
@@ -571,16 +568,13 @@
                             @if(isset($banner->video) && $banner->video)
                                 <div class="form-group">
                                     <label>Current Video</label>
-                                    <div style="max-width: 420px;">
+                                    <div class="media-preview-wrap" style="max-width: 420px;">
                                         <video controls muted playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px; background:#000;">
                                             <source src="{{ asset('uploads/Banner/video/'.$banner->video) }}">
                                             Your browser does not support the video tag.
                                         </video>
                                         <p class="small text-muted mt-2 mb-1"><i class="fas fa-file-video"></i> {{ $banner->video }}</p>
-                                    </div>
-                                    <div class="custom-control custom-checkbox mt-2">
-                                        <input type="checkbox" class="custom-control-input" id="remove_video" name="remove_video" value="1" {{ old('remove_video') ? 'checked' : '' }}>
-                                        <label class="custom-control-label text-danger" for="remove_video">Remove current video</label>
+                                        <button type="button" class="media-remove-btn" data-entity="banner" data-id="{{ $banner->id }}" data-field="video" aria-label="Remove current video" title="Remove current video">&times;</button>
                                     </div>
                                 </div>
                             @endif

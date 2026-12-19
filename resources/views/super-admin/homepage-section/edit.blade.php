@@ -74,18 +74,13 @@
                                                 <div class="form-group">
                                                     <label>Section Image</label>
                                                     @if($section->imageUrl())
-                                                        <div class="mb-2">
+                                                        <div class="media-preview-wrap mb-2">
                                                             <img src="{{ $section->imageUrl() }}" alt="{{ $section->label }}" style="max-width:320px;border-radius:8px;">
+                                                            <button type="button" class="media-remove-btn" data-entity="homepage-section" data-id="{{ $section->id }}" data-field="image" aria-label="Remove image" title="Remove image">&times;</button>
                                                         </div>
                                                     @endif
                                                     <input type="file" class="form-control" name="image" accept="image/*">
-                                                    <small class="form-text text-muted">Uploading a new image replaces the current one.</small>
-                                                    @if($section->image)
-                                                        <div class="form-check mt-2">
-                                                            <input type="checkbox" class="form-check-input" name="remove_image" value="1" id="remove_image">
-                                                            <label class="form-check-label" for="remove_image">Remove current image</label>
-                                                        </div>
-                                                    @endif
+                                                    <small class="form-text text-muted">Uploading a new image replaces the current one. Use the &times; on the preview to remove it.</small>
                                                     <span class="text-danger">{{ $errors->first('image') }}</span>
                                                 </div>
 
@@ -156,22 +151,4 @@
             </div>
         </div>
     </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            var removing = form.querySelector('input[name="remove_image"]:checked, input[name="remove_mobile_image"]:checked');
-            var fileInput = form.querySelector('input[type="file"][name="image"], input[type="file"][name="mobile_image"]');
-            var replacing = fileInput && fileInput.files && fileInput.files.length;
-            if (removing || replacing) {
-                if (!window.confirm('This will remove or replace the current image. Files still used by other sections are kept. Continue?')) {
-                    e.preventDefault();
-                }
-            }
-        });
-    });
-});
-</script>
-
 @endsection
