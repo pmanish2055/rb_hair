@@ -5,9 +5,9 @@
   @include('front-end.banner.section', ['page' => 'team', 'anchor' => 'page_top'])
   <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Our Team</span>
-      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">Meet the People Behind RB</h1>
-      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl">Friendly, experienced professionals dedicated to helping you look and feel your best.</p>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">{{ optional($staticContents['team']['hero'] ?? null)->eyebrow ?? 'Our Team' }}</span>
+      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">{{ optional($staticContents['team']['hero'] ?? null)->title ?? 'Meet the People Behind RB' }}</h1>
+      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl">{{ optional($staticContents['team']['hero'] ?? null)->subtitle ?? 'Friendly, experienced professionals dedicated to helping you look and feel your best.' }}</p>
     </div>
   </section>
 
@@ -34,8 +34,8 @@
       </div>
     @else
       <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest p-10 text-center max-w-2xl mx-auto">
-        <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-2">Team details coming soon</h2>
-        <p class="text-[16px] text-on-surface-variant">Please check back shortly.</p>
+        <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-2">{{ optional($staticContents['team']['empty'] ?? null)->title ?? 'Team details coming soon' }}</h2>
+        <p class="text-[16px] text-on-surface-variant">{{ optional($staticContents['team']['empty'] ?? null)->subtitle ?? 'Please check back shortly.' }}</p>
       </div>
     @endif
   </section>

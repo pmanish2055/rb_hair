@@ -4,14 +4,15 @@
   $productItems = collect($products instanceof \Illuminate\Pagination\LengthAwarePaginator ? $products->items() : $products);
   $cats = collect($categories ?? []);
   $total = $products instanceof \Illuminate\Pagination\LengthAwarePaginator ? $products->total() : $productItems->count();
+  $scProductsHero = $staticContents[$bannerPage ?? 'products']['hero'] ?? null;
 @endphp
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_top'])
   <!-- Page Header -->
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
-      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">Products</h1>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scProductsHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">{{ $scProductsHero->title ?? 'Products' }}</h1>
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <a href="{{ route('productList') }}" class="px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold {{ request()->routeIs('productList') ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-lowest text-on-surface-variant hover:text-primary border border-surface-container-highest' }} transition-colors">All Products</a>

@@ -19,6 +19,8 @@
 
     return url('albums') . ($query ? '?' . http_build_query($query) : '') . '#gallery';
   };
+  $scGalleryHero = $staticContents['gallery']['hero'] ?? null;
+  $scGalleryCta = $staticContents['gallery']['cta'] ?? null;
 @endphp
 
 <div class="flex flex-col w-full">
@@ -27,9 +29,9 @@
   <section class="w-full pt-14 lg:pt-20 bg-surface">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
       <div class="max-w-3xl mb-8">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
-        <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">Gallery</h1>
-        <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'Poppins',sans-serif;">Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.</p>
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+        <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $scGalleryHero->title ?? 'Gallery' }}</h1>
+        <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->subtitle ?? 'Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.' }}</p>
       </div>
     </div>
   </section>
@@ -109,11 +111,11 @@
 <section class="w-full pb-8 lg:pb-10 bg-surface bg-[#F6F4EE]">
 <div class="max-w-7xl mx-auto p-5 sm:px-6 md:px-10 bg-[#145C39] rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span class="text-[12px] uppercase tracking-widest text-white/60 font-semibold block mb-2">Love what you see?</span>
-          <h3 class="font-headline-lg text-[30px] md:text-[36px] text-white font-semibold leading-[1.2]">Let’s create your next look.</h3>
-          <p class="text-white/78 text-[15px] mt-3 max-w-xl">Book an appointment with our friendly Mortdale team for hair, colour, keratin, or beauty care.</p>
+          <span class="text-[12px] uppercase tracking-widest text-white/60 font-semibold block mb-2">{{ $scGalleryCta->eyebrow ?? 'Love what you see?' }}</span>
+          <h3 class="font-headline-lg text-[30px] md:text-[36px] text-white font-semibold leading-[1.2]">{{ $scGalleryCta->title ?? 'Let’s create your next look.' }}</h3>
+          <p class="text-white/78 text-[15px] mt-3 max-w-xl">{{ $scGalleryCta->content ?? 'Book an appointment with our friendly Mortdale team for hair, colour, keratin, or beauty care.' }}</p>
         </div>
-        <a href="{{ route('appointment') }}" class="inline-flex items-center justify-center bg-white text-primary hover:bg-surface-container-low px-7 py-3.5 min-h-[48px] text-[12px] uppercase tracking-[0.14em] font-semibold rounded-md shadow-sm transition-all duration-300 shrink-0">Book Appointment</a>
+        <a href="{{ preg_match('~^https?://~i', $scGalleryCta->button_link ?? '') ? $scGalleryCta->button_link : url($scGalleryCta->button_link ?? '/appointment') }}" class="inline-flex items-center justify-center bg-white text-primary hover:bg-surface-container-low px-7 py-3.5 min-h-[48px] text-[12px] uppercase tracking-[0.14em] font-semibold rounded-md shadow-sm transition-all duration-300 shrink-0">{{ $scGalleryCta->button_text ?? 'Book Appointment' }}</a>
       </div>
 </section>
 

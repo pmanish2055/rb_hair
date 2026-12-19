@@ -42,14 +42,13 @@
         <div class="booking-container">
 
             <span class="booking-eyebrow">
-                RB HAIR &amp; BEAUTY LOUNGE
+                {{ optional($staticContents['appointment']['hero'] ?? null)->eyebrow ?? 'RB HAIR & BEAUTY LOUNGE' }}
             </span>
 
-            <h1>Book Your Appointment</h1>
+            <h1>{{ optional($staticContents['appointment']['hero'] ?? null)->title ?? 'Book Your Appointment' }}</h1>
 
             <p class="booking-hero-description">
-                A little time for yourself. Choose your treatment
-                and let us take care of the rest.
+                {{ optional($staticContents['appointment']['hero'] ?? null)->subtitle ?? 'A little time for yourself. Choose your treatment and let us take care of the rest.' }}
             </p>
 
             <div class="booking-contact-info">

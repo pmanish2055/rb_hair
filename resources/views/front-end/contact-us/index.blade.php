@@ -6,13 +6,16 @@
   $address = $siteSettings->address ?? 'Shop 3/46 Morts Road, Mortdale NSW 2223';
   $email = $siteSettings->email ?? '';
   $hours = $siteSettings->open_hours ?? 'Monday – Sunday, 9:30 AM – 6:30 PM';
+  $scContactHero = $staticContents['contact']['hero'] ?? null;
+  $scContactForm = $staticContents['contact']['form'] ?? null;
+  $scContactInfo = $staticContents['contact']['info'] ?? null;
 @endphp
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'contact', 'anchor' => 'page_top'])
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
-      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold" style="font-family:'El Messiri',sans-serif;">Contact Us</h1>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scContactHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold" style="font-family:'El Messiri',sans-serif;">{{ $scContactHero->title ?? 'Contact Us' }}</h1>
     </div>
   </section>
 
@@ -25,8 +28,8 @@
     @endif
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div class="lg:col-span-7 bg-surface-container-lowest p-8 lg:p-10 rounded-2xl border border-surface-container-highest shadow-sm">
-      <p class="rb-eyebrow">Get in Touch</p>  
-        <h2 class="font-headline-md text-[30px] text-primary font-semibold mb-6">Send Us a Message</h2>
+      <p class="rb-eyebrow">{{ $scContactForm->eyebrow ?? 'Get in Touch' }}</p>
+        <h2 class="font-headline-md text-[30px] text-primary font-semibold mb-6">{{ $scContactForm->title ?? 'Send Us a Message' }}</h2>
         <form id="contact-form" class="space-y-5" method="post" action="{{ route('contact-us.mail') }}">
           {!! csrf_field() !!}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -101,18 +104,18 @@
       <div class="lg:col-span-5 space-y-6">
         <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm space-y-6">
           <div>
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Address</span>
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">{{ $scContactInfo->eyebrow ?? 'Address' }}</span>
             <p class="text-[16px] font-semibold text-on-surface">{{ $address }}</p>
             <p class="text-[15px] text-on-surface-variant mt-1">Mortdale, Sydney NSW</p>
           </div>
           <div>
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Call or Email</span>
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">{{ $scContactInfo->title ?? 'Call or Email' }}</span>
             @if($phone)<p class="text-[16px] text-on-surface"><a class="hover:text-primary font-semibold" href="{{ $phoneHref }}">{{ $phone }}</a></p>@endif
             @if($email)<p class="text-[16px] text-on-surface"><a class="hover:text-primary" href="mailto:{{ $email }}">{{ $email }}</a></p>@endif
             @if(!empty($siteSettings->email_2))<p class="text-[16px] text-on-surface"><a class="hover:text-primary" href="mailto:{{ $siteSettings->email_2 }}">{{ $siteSettings->email_2 }}</a></p>@endif
           </div>
           <div>
-            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Opening Hours</span>
+            <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">{{ $scContactInfo->subtitle ?? 'Opening Hours' }}</span>
             <p class="text-[16px] text-on-surface">{{ $hours }}</p>
           </div>
           <div class="pt-2">

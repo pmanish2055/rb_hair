@@ -38,18 +38,20 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3 mt-4">
+          @php
+            $scBadgePoints = optional($staticContents['product']['badges'] ?? null)->settings['points'] ?? [
+                ['title' => 'Genuine Stock', 'text' => 'Salon-approved'],
+                ['title' => 'Salon Pickup', 'text' => 'Mortdale'],
+                ['title' => 'Stylist Advice', 'text' => 'Personalised'],
+            ];
+            $scBadgeIcons = ['verified', 'storefront', 'support_agent'];
+          @endphp
+          @foreach($scBadgePoints as $badgeIdx => $badge)
           <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">verified</span>
-            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Genuine Stock</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Salon-approved</p></div>
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">{{ $scBadgeIcons[$badgeIdx] ?? 'verified' }}</span>
+            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">{{ $badge['title'] ?? '' }}</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">{{ $badge['text'] ?? '' }}</p></div>
           </div>
-          <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">storefront</span>
-            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Salon Pickup</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Mortdale</p></div>
-          </div>
-          <div class="bg-surface-container-lowest p-3 sm:p-4 rounded-xl border border-surface-container-highest flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">support_agent</span>
-            <div><p class="text-[12px] sm:text-[13px] font-semibold text-primary leading-tight">Stylist Advice</p><p class="text-[11px] sm:text-[12px] text-on-surface-variant mt-0.5">Personalised</p></div>
-          </div>
+          @endforeach
         </div>
       </div>
 
@@ -90,11 +92,11 @@
 
         @if(!empty($product->content))
           <div class="mb-8">
-            <p class="text-[12px] uppercase tracking-widest text-secondary font-semibold mb-3">About This Product</p>
+            <p class="text-[12px] uppercase tracking-widest text-secondary font-semibold mb-3">{{ optional($staticContents['product']['about'] ?? null)->eyebrow ?? 'About This Product' }}</p>
             <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $product->content !!}</div>
           </div>
         @else
-          <p class="text-[16px] leading-[1.8] text-on-surface-variant mb-8">A salon-quality product selected by the RB Hair &amp; Beauty Lounge team in Mortdale. Visit us or book a consultation for personalised advice on the best products for your hair.</p>
+          <p class="text-[16px] leading-[1.8] text-on-surface-variant mb-8">{{ optional($staticContents['product']['about'] ?? null)->content ?? 'A salon-quality product selected by the RB Hair & Beauty Lounge team in Mortdale. Visit us or book a consultation for personalised advice on the best products for your hair.' }}</p>
         @endif
 
         <div class="flex flex-col sm:flex-row gap-4 mb-8">
@@ -121,10 +123,10 @@
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
-          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">You May Also Like</span>
-          <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Related Products</h2>
+          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ optional($staticContents['product']['related'] ?? null)->eyebrow ?? 'You May Also Like' }}</span>
+          <h2 class="font-headline-lg text-[36px] text-primary font-semibold">{{ optional($staticContents['product']['related'] ?? null)->title ?? 'Related Products' }}</h2>
         </div>
-        <a href="{{ route('productList') }}" class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors">View All Products</a>
+        <a href="{{ preg_match('~^https?://~i', optional($staticContents['product']['related'] ?? null)->button_link ?? '') ? optional($staticContents['product']['related'] ?? null)->button_link : url(optional($staticContents['product']['related'] ?? null)->button_link ?? '/products') }}" class="text-[13px] uppercase tracking-wider font-semibold text-primary hover:text-primary-container transition-colors">{{ optional($staticContents['product']['related'] ?? null)->button_text ?? 'View All Products' }}</a>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 sm:gap-x-7 lg:gap-x-8 gap-y-10 md:gap-y-12">
         @foreach($related_products as $rp)
@@ -180,11 +182,11 @@
   <section class="w-full py-16 bg-[#145C39] text-white">
     <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
-        <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">Personal Hair Concierge</span>
-        <h2 class="font-headline-lg text-[32px] lg:text-[38px] text-white font-semibold">Need help choosing the right product?</h2>
-        <p class="text-[17px] text-white/85 mt-1">Speak with our stylists at our Mortdale lounge for tailored advice.</p>
+        <span class="text-[12px] uppercase tracking-widest text-secondary-fixed-dim font-semibold block mb-1">{{ optional($staticContents['product']['cta'] ?? null)->eyebrow ?? 'Personal Hair Concierge' }}</span>
+        <h2 class="font-headline-lg text-[32px] lg:text-[38px] text-white font-semibold">{{ optional($staticContents['product']['cta'] ?? null)->title ?? 'Need help choosing the right product?' }}</h2>
+        <p class="text-[17px] text-white/85 mt-1">{{ optional($staticContents['product']['cta'] ?? null)->subtitle ?? 'Speak with our stylists at our Mortdale lounge for tailored advice.' }}</p>
       </div>
-      <a class="bg-white text-primary hover:bg-secondary-fixed px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md shrink-0 transition-colors" href="{{ route('appointment') }}">Book Consultation</a>
+      <a class="bg-white text-primary hover:bg-secondary-fixed px-8 py-4 text-[13px] uppercase tracking-wider font-semibold rounded shadow-md shrink-0 transition-colors" href="{{ preg_match('~^https?://~i', optional($staticContents['product']['cta'] ?? null)->button_link ?? '') ? optional($staticContents['product']['cta'] ?? null)->button_link : url(optional($staticContents['product']['cta'] ?? null)->button_link ?? '/appointment') }}">{{ optional($staticContents['product']['cta'] ?? null)->button_text ?? 'Book Consultation' }}</a>
     </div>
   </section>
   @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'page_bottom'])

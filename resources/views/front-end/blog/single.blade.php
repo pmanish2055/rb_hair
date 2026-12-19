@@ -15,7 +15,7 @@
         <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
         <span class="text-primary font-semibold">{{ $blog->title }}</span>
       </nav>
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Journal</span>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ optional($staticContents['blog']['hero'] ?? null)->eyebrow ?? 'Journal' }}</span>
       <h1 class="font-headline-xl text-[40px] lg:text-[52px] leading-[1.12] text-primary font-semibold max-w-4xl">{{ $blog->title }}</h1>
       <div class="flex flex-wrap items-center gap-4 mt-5 text-[14px] text-on-surface-variant">
         <span>{{ date('d M Y', strtotime($blog->created_at ?? now())) }}</span>

@@ -48,8 +48,22 @@ class AppServiceProvider extends ServiceProvider
             $globalNotices = collect();
         }
 
+        $staticContents = collect();
+        try {
+            if (Schema::hasTable('homepage_sections')) {
+                $staticContents = \App\Models\Model\SuperAdmin\HomepageSection::active()->get()
+                    ->groupBy('page')
+                    ->map(function ($sections) {
+                        return $sections->keyBy('section_key');
+                    });
+            }
+        } catch (\Exception $e) {
+            $staticContents = collect();
+        }
+
         View::share('site_data', $site_data);
         View::share('globalNotices', $globalNotices);
+        View::share('staticContents', $staticContents);
     }
 
     /**

@@ -9,7 +9,7 @@ class HomepageSection extends Model
     protected $table = 'homepage_sections';
 
     protected $fillable = [
-        'section_key', 'label', 'eyebrow', 'title', 'subtitle', 'content',
+        'page', 'section_key', 'label', 'eyebrow', 'title', 'subtitle', 'content',
         'image', 'button_text', 'button_link', 'button2_text', 'button2_link',
         'settings', 'status', 'sort_order',
     ];

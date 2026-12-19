@@ -35,7 +35,7 @@
   <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
       <div class="lg:col-span-7 flex flex-col items-start">
-        <div class="flex items-center gap-space-xs mb-space-sm"><span class="w-8 h-[2px] bg-secondary-container"></span><span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-semibold">Bespoke Salon Service</span></div>
+        <div class="flex items-center gap-space-xs mb-space-sm"><span class="w-8 h-[2px] bg-secondary-container"></span><span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-semibold">{{ optional($staticContents['service_categories']['hero'] ?? null)->eyebrow ?? 'Bespoke Salon Service' }}</span></div>
         <h1 class="font-headline-xl-mobile lg:text-headline-xl text-primary font-semibold tracking-tight mb-space-md">{{ $model->title ?? $bredcrumb }}</h1>
         <div class="font-body-lg text-body-lg text-on-surface-variant mb-space-lg leading-relaxed prose max-w-none">{!! $model->content ?? 'Experience premium care tailored to your style and needs at RB Hair & Beauty Lounge.' !!}</div>
         <div class="flex flex-wrap items-center gap-space-md w-full sm:w-auto">

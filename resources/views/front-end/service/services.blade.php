@@ -309,8 +309,8 @@
   <!-- Page Header -->
   <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
-      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">Services</h1>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ optional($staticContents['services']['hero'] ?? null)->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+      <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">{{ optional($staticContents['services']['hero'] ?? null)->title ?? 'Services' }}</h1>
       <div class="flex flex-wrap items-center gap-3">
         <button class="category-btn px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold bg-primary text-on-primary shadow-sm transition-colors" id="btn-all" onclick="filterCategory('all')">All Services</button>
         <button class="category-btn px-6 py-2.5 rounded-full text-[13px] uppercase tracking-wider font-semibold bg-surface-container-lowest text-on-surface-variant hover:text-primary border border-surface-container-highest transition-colors" id="btn-hair" onclick="filterCategory('hair')">Hair Artistry</button>

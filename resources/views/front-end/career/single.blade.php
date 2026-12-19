@@ -1,5 +1,12 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? ($career->title ?? 'Career')])
 @section('content')
+@php
+  $scCareerSingleHero = $staticContents['career_single']['hero'] ?? null;
+  $scCareerSingleApply = $staticContents['career_single']['apply'] ?? null;
+  $scCareerSingleAbout = $staticContents['career_single']['about_heading'] ?? null;
+  $scCareerSingleReq = $staticContents['career_single']['requirements_heading'] ?? null;
+  $scCareerSingleResp = $staticContents['career_single']['responsibilities_heading'] ?? null;
+@endphp
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'career_single', 'anchor' => 'page_top'])
   <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
@@ -11,9 +18,9 @@
         <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
         <span class="text-primary font-semibold">{{ $career->title }}</span>
       </nav>
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">Career Opportunity</span>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-2">{{ $scCareerSingleHero->eyebrow ?? 'Career Opportunity' }}</span>
       <h1 class="font-headline-xl text-[44px] lg:text-[52px] leading-[1.12] text-primary font-semibold mb-3">{{ $career->title }}</h1>
-      @if($career->deadline)<p class="text-[16px] text-on-surface-variant">Applications close: <span class="font-semibold text-primary">{{ date('d M Y', strtotime($career->deadline)) }}</span></p>@endif
+      @if($career->deadline)<p class="text-[16px] text-on-surface-variant">{{ $scCareerSingleHero->subtitle ?? 'Applications close:' }} <span class="font-semibold text-primary">{{ date('d M Y', strtotime($career->deadline)) }}</span></p>@endif
     </div>
   </section>
 
@@ -37,19 +44,19 @@
         @endif
         @if($career->content)
         <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
-          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">About the Role</h2>
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">{{ $scCareerSingleAbout->title ?? 'About the Role' }}</h2>
           <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->content !!}</div>
         </div>
         @endif
         @if($career->job_requirements)
         <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
-          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">Requirements</h2>
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">{{ $scCareerSingleReq->title ?? 'Requirements' }}</h2>
           <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->job_requirements !!}</div>
         </div>
         @endif
         @if($career->job_responsibility)
         <div class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest shadow-sm p-8">
-          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">Responsibilities</h2>
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-4">{{ $scCareerSingleResp->title ?? 'Responsibilities' }}</h2>
           <div class="prose max-w-none text-[16px] leading-[1.8] text-on-surface-variant">{!! $career->job_responsibility !!}</div>
         </div>
         @endif
@@ -57,8 +64,8 @@
 
       <div class="lg:col-span-5">
         <div class="bg-surface-container-lowest p-8 rounded-2xl border border-surface-container-highest shadow-sm sticky top-28">
-          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">Apply Now</span>
-          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">Submit Your Application</h2>
+          <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-1">{{ $scCareerSingleApply->eyebrow ?? 'Apply Now' }}</span>
+          <h2 class="font-headline-md text-[28px] text-primary font-semibold mb-6">{{ $scCareerSingleApply->title ?? 'Submit Your Application' }}</h2>
           <form data-csrf-refresh="1" class="space-y-5" method="post" action="{{ route('career.mail') }}" enctype="multipart/form-data">
             {!! csrf_field() !!}
             <div>

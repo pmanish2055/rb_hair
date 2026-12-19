@@ -36,7 +36,7 @@
                                         <div class="card">
                                             <div class="card-header">
                                                 <h5>{{ $section->label }}</h5>
-                                                <span class="text-muted">Section key: {{ $section->section_key }}</span>
+                                                <span class="text-muted">Page: {{ config('banner_placements.pages.' . ($section->page ?? 'home') . '.label', $section->page ?? 'home') }} &middot; Section key: {{ $section->section_key }}</span>
                                             </div>
                                             <div class="card-body">
                                                 <div class="form-group">

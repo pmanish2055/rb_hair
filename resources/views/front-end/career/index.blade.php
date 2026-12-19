@@ -2,6 +2,14 @@
 @section('content')
 @php
   $careerItems = collect($careers ?? []);
+  $scCareersHero = $staticContents['careers']['hero'] ?? null;
+  $scCareersListings = $staticContents['careers']['listings'] ?? null;
+  $scCareersApply = $staticContents['careers']['apply'] ?? null;
+  $scCareersPoints = optional($scCareersHero)->settings['points'] ?? [
+      ['title' => 'Paid Training', 'text' => 'Colour & Keratin skills'],
+      ['title' => 'Flexible Hours', 'text' => 'Full-time & part-time'],
+      ['title' => 'Above-Award Pay', 'text' => 'Plus product bonuses'],
+  ];
 @endphp
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_top'])
@@ -9,28 +17,22 @@
   <section class="w-full py-16 lg:py-24 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-6">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Careers</span>
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">{{ $scCareersHero->eyebrow ?? 'Careers' }}</span>
         <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold mb-6">
-          Join Our Friendly Mortdale Team
+          {{ $scCareersHero->title ?? 'Join Our Friendly Mortdale Team' }}
         </h1>
         <p class="text-[18px] leading-[1.65] text-on-surface-variant mb-6">
-          Run by Mausami &amp; Sandesh, our salon offers a warm team culture, paid training, flexible hours, and above-award pay.
+          {{ $scCareersHero->subtitle ?? 'Run by Mausami & Sandesh, our salon offers a warm team culture, paid training, flexible hours, and above-award pay.' }}
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          @foreach($scCareersPoints as $point)
           <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest">
-            <span class="text-[13px] font-semibold text-primary block">Paid Training</span>
-            <span class="text-[13px] text-on-surface-variant">Colour &amp; Keratin skills</span>
+            <span class="text-[13px] font-semibold text-primary block">{{ $point['title'] ?? '' }}</span>
+            <span class="text-[13px] text-on-surface-variant">{{ $point['text'] ?? '' }}</span>
           </div>
-          <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest">
-            <span class="text-[13px] font-semibold text-primary block">Flexible Hours</span>
-            <span class="text-[13px] text-on-surface-variant">Full-time &amp; part-time</span>
-          </div>
-          <div class="bg-surface-container-lowest p-4 rounded-xl border border-surface-container-highest">
-            <span class="text-[13px] font-semibold text-primary block">Above-Award Pay</span>
-            <span class="text-[13px] text-on-surface-variant">Plus product bonuses</span>
-          </div>
+          @endforeach
         </div>
-        <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded shadow-sm" href="#open-roles">View Open Roles</a>
+        <a class="inline-block bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-[13px] uppercase tracking-wider font-semibold transition-colors rounded shadow-sm" href="{{ \Illuminate\Support\Str::startsWith($scCareersHero->button_link ?? '', '#') ? $scCareersHero->button_link : url($scCareersHero->button_link ?? '#open-roles') }}">{{ $scCareersHero->button_text ?? 'View Open Roles' }}</a>
       </div>
       <div class="lg:col-span-6">
         <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-container shadow-lg">
@@ -64,9 +66,9 @@
   <section class="w-full py-16 lg:py-20 bg-surface" id="open-roles">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
       <div class="mb-12">
-              <p class="rb-eyebrow">Now Hiring</p>
+              <p class="rb-eyebrow">{{ $scCareersListings->eyebrow ?? 'Now Hiring' }}</p>
 
-        <h2 class="font-headline-lg text-[36px] text-primary font-semibold">Open Positions</h2>
+        <h2 class="font-headline-lg text-[36px] text-primary font-semibold">{{ $scCareersListings->title ?? 'Open Positions' }}</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         @forelse($careerItems as $career)
@@ -112,10 +114,10 @@
     <div class="max-w-3xl mx-auto px-6 md:px-10">
       <div class="bg-surface-container-lowest p-8 lg:p-12 rounded-2xl border border-surface-container-highest shadow-sm">
         <div class="text-center mb-10">
-                        <p class="rb-eyebrow">Confidential Application</p>
+                        <p class="rb-eyebrow">{{ $scCareersApply->eyebrow ?? 'Confidential Application' }}</p>
 
-          <h2 class="font-headline-lg text-[36px] text-primary font-semibold mb-3">Start a Conversation</h2>
-          <p class="text-[16px] text-on-surface-variant">All enquiries are reviewed personally by Mausami &amp; Sandesh in strict confidence.</p>
+          <h2 class="font-headline-lg text-[36px] text-primary font-semibold mb-3">{{ $scCareersApply->title ?? 'Start a Conversation' }}</h2>
+          <p class="text-[16px] text-on-surface-variant">{{ $scCareersApply->subtitle ?? 'All enquiries are reviewed personally by Mausami & Sandesh in strict confidence.' }}</p>
         </div>
         @if(session()->has('message'))
           <div class="mb-6 p-4 rounded-lg bg-surface-container border border-primary/10 text-primary font-medium flex items-center gap-2">

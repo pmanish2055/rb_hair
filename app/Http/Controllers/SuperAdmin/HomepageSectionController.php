@@ -20,10 +20,24 @@ class HomepageSectionController extends Controller
 
     public function index()
     {
-        $sections = HomepageSection::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
+        $pageLabels = array_merge(
+            ['home' => 'Home Page'],
+            collect(config('banner_placements.pages', []))
+                ->map(function ($page) {
+                    return $page['label'] ?? 'Page';
+                })
+                ->forget('home')
+                ->all()
+        );
+
+        $grouped = HomepageSection::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get()
+            ->groupBy(function ($section) {
+                return $section->page ?: 'home';
+            });
+
         $show_search = 'no';
 
-        return view('super-admin.homepage-section.index', compact('sections', 'show_search'));
+        return view('super-admin.homepage-section.index', compact('grouped', 'pageLabels', 'show_search'));
     }
 
     public function edit($id)

@@ -5,9 +5,9 @@
   @include('front-end.banner.section', ['page' => 'blog', 'anchor' => 'page_top'])
   <section class="w-full py-16 lg:py-20 bg-surface-container-low border-b border-surface-container-highest">
     <div class="max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">Journal</span>
-      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">Our Blogs</h1>
-      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl">Tips, trends, and salon insights from the RB Hair &amp; Beauty team in Mortdale.</p>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">{{ optional($staticContents['blog']['hero'] ?? null)->eyebrow ?? 'Journal' }}</span>
+      <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-3xl mb-5">{{ optional($staticContents['blog']['hero'] ?? null)->title ?? 'Our Blogs' }}</h1>
+      <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl">{{ optional($staticContents['blog']['hero'] ?? null)->subtitle ?? 'Tips, trends, and salon insights from the RB Hair & Beauty team in Mortdale.' }}</p>
     </div>
   </section>
 
