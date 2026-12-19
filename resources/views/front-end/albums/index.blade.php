@@ -26,8 +26,12 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
   <!-- Gallery -->
-  <section class="w-full pt-14 lg:pt-20 bg-surface">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
+  <section class="relative w-full pt-14 lg:pt-20 bg-surface overflow-hidden">
+    @if(optional($scGalleryHero)->imageUrl())
+      <img src="{{ $scGalleryHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-surface/60" aria-hidden="true"></div>
+    @endif
+    <div class="relative max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
       <div class="max-w-3xl mb-8">
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
         <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $scGalleryHero->title ?? 'Gallery' }}</h1>

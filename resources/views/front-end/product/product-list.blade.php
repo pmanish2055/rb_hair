@@ -9,8 +9,12 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => $bannerPage ?? 'products', 'anchor' => 'page_top'])
   <!-- Page Header -->
-  <section class="w-full py-12 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
+  <section class="relative w-full py-12 lg:py-16 border-b border-surface-container-highest overflow-hidden {{ optional($scProductsHero)->imageUrl() ? '' : 'bg-surface-container-low' }}">
+    @if(optional($scProductsHero)->imageUrl())
+      <img src="{{ $scProductsHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-surface-container-low/60" aria-hidden="true"></div>
+    @endif
+    <div class="relative max-w-7xl mx-auto px-6 md:px-10">
       <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scProductsHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
       <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">{{ $scProductsHero->title ?? 'Products' }}</h1>
       <div class="flex flex-wrap items-center justify-between gap-4">

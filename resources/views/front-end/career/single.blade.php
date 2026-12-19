@@ -9,8 +9,12 @@
 @endphp
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'career_single', 'anchor' => 'page_top'])
-  <section class="w-full py-14 lg:py-16 bg-surface-container-low border-b border-surface-container-highest">
-    <div class="max-w-7xl mx-auto px-6 md:px-10">
+  <section class="relative w-full py-14 lg:py-16 border-b border-surface-container-highest overflow-hidden {{ optional($scCareerSingleHero)->imageUrl() ? '' : 'bg-surface-container-low' }}">
+    @if(optional($scCareerSingleHero)->imageUrl())
+      <img src="{{ $scCareerSingleHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-surface-container-low/70" aria-hidden="true"></div>
+    @endif
+    <div class="relative max-w-7xl mx-auto px-6 md:px-10">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant mb-5">
         <a class="hover:text-primary transition-colors" href="{{ route('home.index') }}">Home</a>
         <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>

@@ -14,8 +14,12 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'careers', 'anchor' => 'page_top'])
   <!-- Editorial Culture Split -->
-  <section class="w-full py-16 lg:py-24 bg-surface-container-low border-b border-surface-container-highest">
-    <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+  <section class="relative w-full py-16 lg:py-24 border-b border-surface-container-highest overflow-hidden {{ optional($scCareersHero)->imageUrl() ? '' : 'bg-surface-container-low' }}">
+    @if(optional($scCareersHero)->imageUrl())
+      <img src="{{ $scCareersHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-surface-container-low/80" aria-hidden="true"></div>
+    @endif
+    <div class="relative max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-6">
         <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">{{ $scCareersHero->eyebrow ?? 'Careers' }}</span>
         <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold mb-6">

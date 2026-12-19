@@ -24,13 +24,22 @@ class HomepageSectionController extends Controller
         $visibleSections = [
             'home' => ['welcome', 'products', 'experience'],
             'about' => ['hero', 'founders'],
+            'services' => ['hero'],
+            'service_categories' => ['hero'],
+            'products' => ['hero'],
+            'product_categories' => ['hero'],
+            'product' => ['hero'],
+            'gallery' => ['hero'],
+            'careers' => ['hero'],
+            'career_single' => ['hero'],
             'contact' => ['hero'],
         ];
-        $pageLabels = [
-            'home' => 'Home Page',
-            'about' => 'About Page',
-            'contact' => 'Contact Page',
-        ];
+        $allLabels = array_merge(['home' => 'Home Page', 'about' => 'About Page', 'contact' => 'Contact Page'], collect(config('banner_placements.pages', []))->map(function ($page) {
+            return $page['label'] ?? 'Page';
+        })->all());
+        $pageLabels = collect(array_keys($visibleSections))->mapWithKeys(function ($key) use ($allLabels) {
+            return [$key => $allLabels[$key] ?? ucfirst($key)];
+        })->all();
 
         $grouped = HomepageSection::where(function ($query) use ($visibleSections) {
                 foreach ($visibleSections as $page => $keys) {
