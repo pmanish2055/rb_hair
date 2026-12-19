@@ -6,12 +6,8 @@
 @endphp
 <div class="flex flex-col w-full">
 @include('front-end.banner.section', ['page' => 'service_categories', 'anchor' => 'page_top'])
-<section class="relative w-full py-space-md overflow-hidden {{ optional($staticContents['service_categories']['hero'] ?? null)->imageUrl() ? '' : 'bg-surface-container-low/70' }}">
-  @if(optional($staticContents['service_categories']['hero'] ?? null)->imageUrl())
-    <img src="{{ optional($staticContents['service_categories']['hero'] ?? null)->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-    <div class="absolute inset-0 bg-surface-container-low/70" aria-hidden="true"></div>
-  @endif
-  <div class="relative max-w-7xl mx-auto px-5 lg:px-margin">
+<section class="w-full bg-surface-container-low/70 py-space-md">
+  <div class="max-w-7xl mx-auto px-5 lg:px-margin">
     <nav aria-label="Breadcrumbs" class="flex flex-wrap items-center gap-space-xs text-on-surface-variant font-label-md text-label-md uppercase mb-space-sm">
       <a class="hover:text-primary transition-colors" href="{{ route('home.index') }}">Home</a>
       <span class="text-outline-variant">/</span>

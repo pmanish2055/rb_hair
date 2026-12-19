@@ -44,7 +44,7 @@
                                                         || ($section->page === 'about' && $section->section_key === 'pillars')
                                                         || ($section->page === 'careers' && $section->section_key === 'hero')
                                                         || ($section->page === 'product' && $section->section_key === 'badges');
-                                                    $imageSections = ['home:welcome', 'home:products', 'about:hero', 'about:founders', 'services:hero', 'service_categories:hero', 'products:hero', 'product_categories:hero', 'product:hero', 'gallery:hero', 'careers:hero', 'career_single:hero', 'contact:hero'];
+                                                    $imageSections = ['home:welcome', 'home:products', 'about:hero', 'about:founders', 'services:hero', 'products:hero', 'product_categories:hero', 'gallery:hero', 'careers:hero', 'career_single:hero', 'contact:hero'];
                                                     $showImage = in_array(($section->page ?? 'home') . ':' . $section->section_key, $imageSections, true);
                                                     $sectionId = ($section->page ?? 'home') . ':' . $section->section_key;
                                                     $showTitle = $sectionId !== 'about:hero';

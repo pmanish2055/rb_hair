@@ -17,12 +17,8 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'about', 'anchor' => 'page_top'])
   <!-- 1. Editorial Hero & Quick Credentials -->
-  <section class="relative w-full py-16 lg:py-24 bg-surface overflow-hidden">
-    @if(optional($scAboutHero)->imageUrl())
-      <img src="{{ $scAboutHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface/80" aria-hidden="true"></div>
-    @endif
-    <div class="relative max-w-7xl mx-auto px-6 md:px-10">
+  <section class="w-full py-16 lg:py-24 bg-surface">
+    <div class="max-w-7xl mx-auto px-6 md:px-10">
       <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3">{{ $scAboutHero->eyebrow ?? 'Our Story' }}</span>
       <h1 class="font-headline-xl text-[44px] lg:text-[56px] leading-[1.12] text-primary font-semibold max-w-4xl mb-5">
         {{ $model->title ?? 'Personal Hair & Beauty Care You Can Trust' }}

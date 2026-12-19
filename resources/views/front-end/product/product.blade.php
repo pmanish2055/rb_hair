@@ -15,12 +15,8 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'product', 'anchor' => 'page_top'])
   <!-- Breadcrumb / header -->
-  <section class="relative w-full border-b border-surface-container-highest overflow-hidden {{ optional($staticContents['product']['hero'] ?? null)->imageUrl() ? '' : 'bg-surface-container-low' }}">
-    @if(optional($staticContents['product']['hero'] ?? null)->imageUrl())
-      <img src="{{ optional($staticContents['product']['hero'] ?? null)->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface-container-low/75" aria-hidden="true"></div>
-    @endif
-    <div class="relative max-w-7xl mx-auto px-6 md:px-10 py-6">
+  <section class="w-full bg-surface-container-low border-b border-surface-container-highest">
+    <div class="max-w-7xl mx-auto px-6 md:px-10 py-6">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant">
         <a class="hover:text-primary transition-colors" href="{{ route('home.index') }}">Home</a>
         <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
