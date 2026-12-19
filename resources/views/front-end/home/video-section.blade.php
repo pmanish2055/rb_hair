@@ -8,9 +8,6 @@
 
 @if($videoList->isNotEmpty())
 @php
-    $initialLimit = max(1, (int) ($videoSectionInitialLimit ?? ($videoPaginator ? $videoList->count() : 4)));
-    $hasExtraVideos = $videoList->count() > $initialLimit;
-    $gridCountClass = $videoList->count() < 4 ? 'is-count-' . $videoList->count() : '';
     $showVideoSectionAction = $videoSectionShowAction ?? true;
 
     // Always link to the frontend videos on the albums page. Do NOT resolve
@@ -43,44 +40,31 @@
                 <h2>{{ $hsVideos->title ?? 'Inside the lounge, in motion' }}</h2>
             </div>
 
-            @if($showVideoSectionAction)
-                @if($moreVideosUrl)
+            <div class="rb-video-nav">
+                @if($showVideoSectionAction && $moreVideosUrl)
                     <a class="rb-text-link" href="{{ $moreVideosUrl }}">
                         Explore more videos
                         <span class="rb-link-arrow" aria-hidden="true">→</span>
                     </a>
-                @elseif($hasExtraVideos)
-                    <button
-                        type="button"
-                        class="rb-text-link rb-video-toggle"
-                        id="rb-video-toggle"
-                        aria-expanded="false"
-                        aria-controls="rb-video-grid"
-                    >
-                        <span data-rb-toggle-label>Explore more videos</span>
-                        <span class="rb-link-arrow" data-rb-toggle-arrow aria-hidden="true">→</span>
-                    </button>
-                @else
-                    <a
-                        class="rb-text-link"
-                        href="{{ $fallbackSocialUrl ?: url('albums') }}"
-                        @if($fallbackSocialUrl) target="_blank" rel="noopener" @endif
-                    >
-                        Explore more videos
-                        <span class="rb-link-arrow" aria-hidden="true">→</span>
-                    </a>
                 @endif
-            @endif
+                <div class="rb-video-arrows">
+                    <button type="button" class="rb-video-arrow" id="rb-video-prev" aria-label="Previous videos" aria-controls="rb-video-grid">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="rb-video-arrow" id="rb-video-next" aria-label="Next videos" aria-controls="rb-video-grid">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <div id="rb-video-grid" class="rb-video-grid {{ $gridCountClass }}">
+        <div id="rb-video-grid" class="rb-video-grid rb-video-track" tabindex="0" aria-label="Videos carousel">
             @foreach($videoList as $idx => $videoItem)
                 @php
                     $vEmbed = $videoItem->embedUrl();
                     $vPlayable = $videoItem->playable_url;
                     $vExternal = $videoItem->externalUrl();
                     $vVertical = $videoItem->is_vertical ? '1' : '0';
-                    $isInitiallyHidden = $idx >= $initialLimit;
 
                     $vPlayablePath = strtolower((string) parse_url((string) $vPlayable, PHP_URL_PATH));
                     $isDirectVideo = !empty($vPlayable) && (
@@ -120,7 +104,6 @@
                     type="button"
                     class="rb-video-card"
                     data-rb-video-card
-                    @if($isInitiallyHidden) data-rb-video-extra hidden @endif
                     data-title="{{ $videoItem->title }}"
                     data-platform="{{ $videoItem->platform_label }}"
                     data-source-type="{{ $videoItem->source_type }}"
@@ -139,7 +122,7 @@
                                 loop
                                 playsinline
                                 webkit-playsinline
-                                preload="{{ $isInitiallyHidden ? 'none' : 'metadata' }}"
+                                preload="metadata"
                                 disablepictureinpicture
                                 disableremoteplayback
                                 aria-hidden="true"
@@ -347,27 +330,69 @@
         transform: translateX(4px);
     }
 
-    .rb-videos-section .rb-video-toggle[aria-expanded="true"]:hover .rb-link-arrow {
-        transform: translateY(-3px);
+    /* Horizontal carousel: one continuous row, always */
+    .rb-video-nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-shrink: 0;
     }
 
-    /* Grid */
-    .rb-video-grid {
+    .rb-video-arrows {
+        display: flex;
+        gap: 10px;
+    }
+
+    .rb-video-arrow {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        place-items: center;
+        border: 1px solid rgba(22, 75, 54, .35);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--rb-green, #164b36);
+        cursor: pointer;
+        transition: background .2s ease, color .2s ease, opacity .2s ease;
+    }
+
+    .rb-video-arrow:hover:not(:disabled) {
+        background: var(--rb-green, #164b36);
+        color: #fff;
+    }
+
+    .rb-video-arrow:disabled {
+        opacity: .3;
+        cursor: default;
+    }
+
+    .rb-video-arrow:focus-visible {
+        outline: 2px solid #178449;
+        outline-offset: 3px;
+    }
+
+    .rb-video-track {
+        display: flex;
+        flex-wrap: nowrap;
         gap: 20px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        scroll-snap-type: x proximity;
+        padding-bottom: 8px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
     }
 
-    .rb-video-grid.is-count-3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .rb-video-track::-webkit-scrollbar {
+        display: none;
     }
 
-    .rb-video-grid.is-count-2 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .rb-video-grid.is-count-1 {
-        grid-template-columns: minmax(0, 1fr);
+    .rb-video-track .rb-video-card {
+        flex: 0 0 auto;
+        width: clamp(220px, 23vw, 290px);
+        scroll-snap-align: start;
     }
 
     .rb-videos-pagination {
@@ -422,19 +447,6 @@
         overflow: hidden;
         border-radius: 6px;
         background: linear-gradient(160deg, #eae5d9 0%, #dcd5c5 100%);
-    }
-
-    .rb-video-grid.is-count-2 .rb-video-frame {
-        aspect-ratio: 4 / 3;
-    }
-
-    .rb-video-grid.is-count-1 .rb-video-card[data-vertical="1"] {
-        max-width: 380px;
-    }
-
-    .rb-video-grid.is-count-1 .rb-video-card[data-vertical="0"] .rb-video-frame {
-        aspect-ratio: 16 / 9;
-        max-height: 540px;
     }
 
     .rb-video-preview,
@@ -769,15 +781,12 @@
     }
 
     @media (max-width: 900px) {
-        .rb-video-grid,
-        .rb-video-grid.is-count-3,
-        .rb-video-grid.is-count-2 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .rb-video-track {
             gap: 16px;
         }
 
-        .rb-video-grid.is-count-2 .rb-video-frame {
-            aspect-ratio: 3 / 4;
+        .rb-video-track .rb-video-card {
+            width: clamp(200px, 42vw, 260px);
         }
     }
 
@@ -801,10 +810,18 @@
             font-size: 37px;
         }
 
-        .rb-video-grid,
-        .rb-video-grid.is-count-3,
-        .rb-video-grid.is-count-2 {
+        .rb-video-track {
             gap: 12px;
+        }
+
+        .rb-video-track .rb-video-card {
+            width: 68vw;
+            max-width: 240px;
+        }
+
+        .rb-video-arrow {
+            width: 40px;
+            height: 40px;
         }
 
         .rb-video-play {
@@ -854,7 +871,6 @@
 (function () {
     var section = document.getElementById('videos');
     var grid = document.getElementById('rb-video-grid');
-    var toggleBtn = document.getElementById('rb-video-toggle');
     var modal = document.getElementById('rb-video-modal');
     var panel = document.getElementById('rb-video-panel');
     var frameWrap = document.getElementById('rb-video-frame-wrap');
@@ -868,7 +884,6 @@
     if (!grid || !modal || !frame) return;
 
     var previewVideos = Array.prototype.slice.call(grid.querySelectorAll('[data-rb-preview-video]'));
-    var extraCards = Array.prototype.slice.call(grid.querySelectorAll('[data-rb-video-extra]'));
     var reduceMotion = window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var modalOpen = false;
@@ -976,40 +991,30 @@
         });
     }
 
-    if (toggleBtn && extraCards.length) {
-        var toggleLabel = toggleBtn.querySelector('[data-rb-toggle-label]');
-        var toggleArrow = toggleBtn.querySelector('[data-rb-toggle-arrow]');
+    var prevBtn = document.getElementById('rb-video-prev');
+    var nextBtn = document.getElementById('rb-video-next');
 
-        toggleBtn.addEventListener('click', function () {
-            var expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-            var showMore = !expanded;
-
-            toggleBtn.setAttribute('aria-expanded', showMore ? 'true' : 'false');
-            if (toggleLabel) toggleLabel.textContent = showMore ? 'Show fewer videos' : 'Explore more videos';
-            if (toggleArrow) toggleArrow.textContent = showMore ? '↑' : '→';
-
-            extraCards.forEach(function (card) {
-                var video = card.querySelector('[data-rb-preview-video]');
-                if (showMore) {
-                    card.hidden = false;
-                    card.classList.add('is-revealed');
-                    if (video && video.preload === 'none') {
-                        video.preload = 'metadata';
-                        if (video.readyState === 0) video.load();
-                    }
-                } else {
-                    if (video) pausePreview(video);
-                    card.setAttribute('data-in-view', '0');
-                    card.classList.remove('is-revealed');
-                    card.hidden = true;
-                }
-            });
-
-            if (!showMore && section && section.getBoundingClientRect().top < 0) {
-                section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-            }
-        });
+    function updateVideoArrows() {
+        if (!prevBtn || !nextBtn || !grid) return;
+        var maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth - 1);
+        prevBtn.disabled = grid.scrollLeft <= 0;
+        nextBtn.disabled = grid.scrollLeft >= maxScroll;
     }
+
+    function scrollVideos(direction) {
+        if (!grid) return;
+        var card = grid.querySelector('.rb-video-card');
+        var amount = card ? card.getBoundingClientRect().width + 20 : grid.clientWidth * 0.8;
+        grid.scrollBy({ left: direction * amount, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { scrollVideos(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { scrollVideos(1); });
+    if (grid) {
+        grid.addEventListener('scroll', updateVideoArrows, { passive: true });
+        window.addEventListener('resize', updateVideoArrows);
+    }
+    updateVideoArrows();
 
     function mediaTypeFor(url) {
         var clean = (url || '').split('?')[0].split('#')[0].toLowerCase();
