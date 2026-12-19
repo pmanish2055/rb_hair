@@ -310,7 +310,7 @@
   <section class="relative w-full py-12 lg:py-16 border-b border-surface-container-highest overflow-hidden {{ optional($staticContents['services']['hero'] ?? null)->imageUrl() ? '' : 'bg-surface-container-low' }}">
     @if(optional($staticContents['services']['hero'] ?? null)->imageUrl())
       <img src="{{ optional($staticContents['services']['hero'] ?? null)->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface-container-low/35" aria-hidden="true"></div>
+      <div class="absolute inset-0" style="background-color:rgba(251,248,241,{{ (optional($staticContents['services']['hero'] ?? null)->settings['bg_opacity'] ?? 35) / 100 }});" aria-hidden="true"></div>
     @endif
     <div class="relative max-w-7xl mx-auto px-6 md:px-10">
       <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ optional($staticContents['services']['hero'] ?? null)->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>

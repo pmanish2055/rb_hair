@@ -29,7 +29,7 @@
   <section class="relative w-full pt-14 lg:pt-20 bg-surface overflow-hidden">
     @if(optional($scGalleryHero)->imageUrl())
       <img src="{{ $scGalleryHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface/35" aria-hidden="true"></div>
+      <div class="absolute inset-0" style="background-color:rgba(247,244,236,{{ (optional($scGalleryHero)->settings['bg_opacity'] ?? 35) / 100 }});" aria-hidden="true"></div>
     @endif
     <div class="relative max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
       <div class="max-w-3xl mb-8">

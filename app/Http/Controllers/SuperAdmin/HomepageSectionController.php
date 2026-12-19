@@ -93,21 +93,29 @@ class HomepageSectionController extends Controller
             ? (int) $data['sort_order']
             : (int) $section->sort_order;
 
-        // Experience points: one "Title | Text" per line in the form.
-        if ($request->has('points_text')) {
+        // List points and background opacity live in the settings JSON.
+        if ($request->has('points_text') || $request->has('bg_opacity')) {
             $settings = is_array($section->settings) ? $section->settings : [];
-            $points = [];
-            foreach (preg_split('/\r\n|\r|\n/', (string) $request->input('points_text', '')) as $line) {
-                $line = trim($line);
-                if ($line === '') {
-                    continue;
+
+            if ($request->has('points_text')) {
+                $points = [];
+                foreach (preg_split('/\r\n|\r|\n/', (string) $request->input('points_text', '')) as $line) {
+                    $line = trim($line);
+                    if ($line === '') {
+                        continue;
+                    }
+                    $parts = array_map('trim', explode('|', $line, 2));
+                    if ($parts[0] !== '') {
+                        $points[] = ['title' => $parts[0], 'text' => $parts[1] ?? ''];
+                    }
                 }
-                $parts = array_map('trim', explode('|', $line, 2));
-                if ($parts[0] !== '') {
-                    $points[] = ['title' => $parts[0], 'text' => $parts[1] ?? ''];
-                }
+                $settings['points'] = $points;
             }
-            $settings['points'] = $points;
+
+            if ($request->has('bg_opacity')) {
+                $settings['bg_opacity'] = max(0, min(100, (int) $request->input('bg_opacity')));
+            }
+
             $data['settings'] = $settings;
         }
 

@@ -12,7 +12,7 @@
   <section class="relative w-full py-14 lg:py-16 border-b border-surface-container-highest overflow-hidden {{ optional($scCareerSingleHero)->imageUrl() ? '' : 'bg-surface-container-low' }}">
     @if(optional($scCareerSingleHero)->imageUrl())
       <img src="{{ $scCareerSingleHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
-      <div class="absolute inset-0 bg-surface-container-low/45" aria-hidden="true"></div>
+      <div class="absolute inset-0" style="background-color:rgba(251,248,241,{{ (optional($scCareerSingleHero)->settings['bg_opacity'] ?? 45) / 100 }});" aria-hidden="true"></div>
     @endif
     <div class="relative max-w-7xl mx-auto px-6 md:px-10">
       <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[12px] uppercase tracking-wider text-on-surface-variant mb-5">

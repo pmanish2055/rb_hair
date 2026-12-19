@@ -34,6 +34,7 @@ class HomepageSectionRequest extends FormRequest
             'button2_link' => ['nullable', 'string', 'max:255', $safeUrl],
             'status' => 'required|in:active,in_active',
             'sort_order' => 'nullable|integer|min:0',
+            'bg_opacity' => 'nullable|integer|min:0|max:100',
         ];
     }
 }

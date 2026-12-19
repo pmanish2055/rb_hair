@@ -46,6 +46,7 @@
                                                         || ($section->page === 'product' && $section->section_key === 'badges');
                                                     $imageSections = ['home:welcome', 'home:products', 'about:hero', 'about:founders', 'services:hero', 'products:hero', 'product_categories:hero', 'gallery:hero', 'careers:hero', 'career_single:hero', 'contact:hero'];
                                                     $showImage = in_array(($section->page ?? 'home') . ':' . $section->section_key, $imageSections, true);
+                                                    $defaultBgOpacity = $section->page === 'career_single' ? 45 : 35;
                                                     $sectionId = ($section->page ?? 'home') . ':' . $section->section_key;
                                                     $showTitle = $sectionId !== 'about:hero';
                                                     $showSubtitle = !in_array($sectionId, ['home:welcome', 'home:experience', 'gallery:cta', 'contact:hero', 'contact:form', 'careers:listings', 'services:hero', 'service_categories:hero', 'products:hero', 'product_categories:hero', 'product:about', 'product:related', 'career_single:apply'], true);
@@ -106,6 +107,13 @@
                                                     <input type="file" class="form-control" name="image" accept="image/*">
                                                     <small class="form-text text-muted">Uploading a new image replaces the current one. Use the &times; on the preview to remove it.</small>
                                                     <span class="text-danger">{{ $errors->first('image') }}</span>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label>Background Overlay Opacity: <span id="bgOpacityValue">{{ old('bg_opacity', $section->settings['bg_opacity'] ?? $defaultBgOpacity) }}%</span></label>
+                                                    <input type="range" class="form-control-range" name="bg_opacity" min="0" max="100" step="5" value="{{ old('bg_opacity', $section->settings['bg_opacity'] ?? $defaultBgOpacity) }}" oninput="document.getElementById('bgOpacityValue').textContent = this.value + '%'">
+                                                    <small class="form-text text-muted">0% = photo fully clear, 100% = photo hidden behind solid tint. Only applies when a background image is set.</small>
+                                                    <span class="text-danger">{{ $errors->first('bg_opacity') }}</span>
                                                 </div>
                                                 @endif
 
