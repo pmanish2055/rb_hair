@@ -96,23 +96,23 @@ class SectionBannerController extends Controller
         $bannerInfo['mobile_image'] = $banner->mobile_image;
 
         if ($request->boolean('remove_image') && !empty($banner->image)) {
-            $this->imageController->deleteImg('SectionBanner', $banner->image);
+            $this->deleteBannerImageIfUnused($banner->image, $banner->id);
             $bannerInfo['image'] = null;
         }
         if ($request->hasFile('image')) {
             if (!empty($banner->image)) {
-                $this->imageController->deleteImg('SectionBanner', $banner->image);
+                $this->deleteBannerImageIfUnused($banner->image, $banner->id);
             }
             $bannerInfo['image'] = $this->imageController->saveImg($request, 'SectionBanner', 1600, 560);
         }
 
         if ($request->boolean('remove_mobile_image') && !empty($banner->mobile_image)) {
-            $this->deleteMobileImage($banner->mobile_image);
+            $this->deleteMobileImageIfUnused($banner->mobile_image, $banner->id);
             $bannerInfo['mobile_image'] = null;
         }
         if ($request->hasFile('mobile_image')) {
             if (!empty($banner->mobile_image)) {
-                $this->deleteMobileImage($banner->mobile_image);
+                $this->deleteMobileImageIfUnused($banner->mobile_image, $banner->id);
             }
             $bannerInfo['mobile_image'] = $this->saveMobileImage($request);
         }
@@ -131,9 +131,9 @@ class SectionBannerController extends Controller
         $banner = $this->sectionBanner->find($id);
 
         if ($banner && $this->sectionBanner->delete($id)) {
-            $this->imageController->deleteImg('SectionBanner', $banner->image);
+            $this->deleteBannerImageIfUnused($banner->image, $banner->id);
             if (!empty($banner->mobile_image)) {
-                $this->deleteMobileImage($banner->mobile_image);
+                $this->deleteMobileImageIfUnused($banner->mobile_image, $banner->id);
             }
             Toastr::success('Banner deleted successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         } else {
@@ -212,12 +212,41 @@ class SectionBannerController extends Controller
         return $filename;
     }
 
-    protected function deleteMobileImage($fileName)
+    protected function deleteBannerImageIfUnused($fileName, $exceptId = null)
     {
         if (empty($fileName)) {
             return;
         }
 
-        File::delete(public_path('uploads/SectionBanner/' . $fileName));
+        $stillUsed = SectionBanner::where(function ($query) use ($fileName) {
+                $query->where('image', $fileName)->orWhere('mobile_image', $fileName);
+            })
+            ->when($exceptId, function ($query) use ($exceptId) {
+                $query->where('id', '!=', $exceptId);
+            })
+            ->exists();
+
+        if (!$stillUsed) {
+            $this->imageController->deleteImg('SectionBanner', $fileName);
+        }
+    }
+
+    protected function deleteMobileImageIfUnused($fileName, $exceptId = null)
+    {
+        if (empty($fileName)) {
+            return;
+        }
+
+        $stillUsed = SectionBanner::where(function ($query) use ($fileName) {
+                $query->where('image', $fileName)->orWhere('mobile_image', $fileName);
+            })
+            ->when($exceptId, function ($query) use ($exceptId) {
+                $query->where('id', '!=', $exceptId);
+            })
+            ->exists();
+
+        if (!$stillUsed) {
+            File::delete(public_path('uploads/SectionBanner/' . $fileName));
+        }
     }
 }

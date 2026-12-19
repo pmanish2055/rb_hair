@@ -470,3 +470,21 @@
     });
 })();
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            var removing = form.querySelector('input[name="remove_image"]:checked, input[name="remove_mobile_image"]:checked');
+            var fileInput = form.querySelector('input[type="file"][name="image"], input[type="file"][name="mobile_image"]');
+            var replacing = fileInput && fileInput.files && fileInput.files.length;
+            if (removing || replacing) {
+                if (!window.confirm('This will remove or replace the current image. Files still used by other sections are kept. Continue?')) {
+                    e.preventDefault();
+                }
+            }
+        });
+    });
+});
+</script>
+

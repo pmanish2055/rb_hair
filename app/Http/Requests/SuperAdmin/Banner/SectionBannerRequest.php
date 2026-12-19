@@ -23,7 +23,7 @@ class SectionBannerRequest extends FormRequest
         $page = $this->input('page', $existing ? $existing->page : 'home');
         $needsImage = in_array($layout, SectionBanner::layoutsRequiringImage(), true);
         $hasExistingImage = $existing && !empty($existing->image) && !$this->boolean('remove_image');
-        $imageRequired = $needsImage && !$hasExistingImage && !$this->hasFile('image');
+        $imageRequired = $needsImage && !$hasExistingImage && !$this->hasFile('image') && !$this->boolean('remove_image');
 
         $anchorKeys = array_keys(SectionBanner::anchorsForPage($page));
 

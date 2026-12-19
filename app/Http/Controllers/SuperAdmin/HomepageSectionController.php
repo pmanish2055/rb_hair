@@ -75,13 +75,13 @@ class HomepageSectionController extends Controller
         $data['image'] = $section->image;
 
         if ($request->boolean('remove_image') && !empty($section->image)) {
-            $this->deleteSectionImage($section->image);
+            $this->deleteSectionImage($section->image, $section->id);
             $data['image'] = null;
         }
 
         if ($request->hasFile('image')) {
             if (!empty($section->image)) {
-                $this->deleteSectionImage($section->image);
+                $this->deleteSectionImage($section->image, $section->id);
             }
             $filename = $this->imageController->saveImg($request, 'HomeSection', 1200, 900);
             $data['image'] = 'HomeSection/' . $filename;
@@ -96,9 +96,19 @@ class HomepageSectionController extends Controller
         return redirect()->route('homepage-section.index');
     }
 
-    protected function deleteSectionImage($image)
+    protected function deleteSectionImage($image, $exceptId = null)
     {
-        if ($image && strpos($image, 'HomeSection/') === 0) {
+        if (!$image || strpos($image, 'HomeSection/') !== 0) {
+            return;
+        }
+
+        $stillUsed = HomepageSection::where('image', $image)
+            ->when($exceptId, function ($query) use ($exceptId) {
+                $query->where('id', '!=', $exceptId);
+            })
+            ->exists();
+
+        if (!$stillUsed) {
             $this->imageController->deleteImg('HomeSection', basename($image));
         }
     }

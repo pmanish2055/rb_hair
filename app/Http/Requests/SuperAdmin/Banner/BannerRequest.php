@@ -157,7 +157,7 @@ class BannerRequest extends FormRequest
         } else {
             $hasExistingImage = $existing && !empty($existing->image) && !$this->boolean('remove_image');
             $hasNewImage = $this->hasFile('image');
-            $rules['image'] = ($hasExistingImage || $hasNewImage ? 'nullable' : 'required') . '|mimes:jpeg,jpg,png,gif,webp|max:5120';
+            $rules['image'] = ($hasExistingImage || $hasNewImage || $this->boolean('remove_image') ? 'nullable' : 'required') . '|mimes:jpeg,jpg,png,gif,webp|max:5120';
             $rules['video'] = 'nullable|mimetypes:video/mp4,video/webm,video/ogg,video/quicktime|max:51200';
         }
 

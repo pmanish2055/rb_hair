@@ -96,6 +96,9 @@ Route::group(['middleware' => 'superadmin', 'prefix' => 'super-admin'], function
     $router->get('homepage-sections', ['uses' => 'SuperAdmin\HomepageSectionController@index'])->name('homepage-section.index')->middleware('permission:banners.manage');
     $router->get('homepage-sections/{id}/edit', ['uses' => 'SuperAdmin\HomepageSectionController@edit'])->name('homepage-section.edit')->middleware('permission:banners.manage');
     $router->post('homepage-sections/{id}/update', ['uses' => 'SuperAdmin\HomepageSectionController@update'])->name('homepage-section.update')->middleware('permission:banners.manage');
+    /*Media Library*/
+    $router->get('media-library', ['uses' => 'SuperAdmin\MediaLibraryController@index'])->name('media-library.index')->middleware('permission:banners.manage');
+    $router->post('media-library/delete', ['uses' => 'SuperAdmin\MediaLibraryController@destroy'])->name('media-library.destroy')->middleware('permission:banners.manage');
     $router->get('section-banner/{id}/destroy', ['uses' => 'SuperAdmin\Banner\SectionBannerController@destroy'])->name('section-banner.destroy')->middleware('permission:banners.manage');
     $router->get('section-banner/search', ['uses' => 'SuperAdmin\Banner\SectionBannerController@search'])->name('section-banner.search')->middleware('permission:banners.manage');
 
