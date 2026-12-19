@@ -26,7 +26,7 @@
 <div class="flex flex-col w-full">
   @include('front-end.banner.section', ['page' => 'gallery', 'anchor' => 'page_top'])
   <!-- Gallery -->
-  <section class="relative w-full pt-14 lg:pt-20 bg-surface overflow-hidden">
+  <section class="relative w-full pt-14 lg:pt-20 pb-10 lg:pb-12 bg-surface overflow-hidden">
     @if(optional($scGalleryHero)->imageUrl())
       <img src="{{ $scGalleryHero->imageUrl() }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">
       <div class="absolute inset-0" style="background-color:rgba(247,244,236,{{ (optional($scGalleryHero)->settings['bg_opacity'] ?? 35) / 100 }});" aria-hidden="true"></div>
@@ -37,13 +37,9 @@
         <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $scGalleryHero->title ?? 'Gallery' }}</h1>
         <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->subtitle ?? 'Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.' }}</p>
       </div>
-    </div>
-  </section>
-  <section id="gallery" class="w-full pb-14 lg:pb-20 bg-surface">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
 
       @if($albumList->count() > 0 || $imageTotal > 0 || $videoTotal > 0)
-        <div class="flex flex-wrap gap-2 mb-8" id="gallery-filters">
+        <div class="flex flex-wrap gap-2 mt-8" id="gallery-filters">
           @if($albumList->count() > 0 || $imageTotal > 0)
             <a href="{{ $galleryFilterUrl('all') }}" class="gallery-filter-btn px-4 py-2 rounded-full text-[12px] uppercase tracking-[0.12em] font-semibold border transition-colors {{ $selectedAlbumId === 'all' ? 'bg-primary text-on-primary border-primary' : 'bg-white text-on-surface-variant border-surface-container-highest hover:text-primary' }}" @if($selectedAlbumId === 'all') aria-current="page" @endif>All</a>
           @endif
@@ -55,6 +51,10 @@
           @endif
         </div>
       @endif
+    </div>
+  </section>
+  <section id="gallery" class="w-full pt-10 lg:pt-14 pb-14 lg:pb-20 bg-surface">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
 
       @if($galleryItems->count() > 0)
         <div class="columns-2 md:columns-3 lg:columns-4 gap-4 md:gap-5 [column-fill:_balance]" id="gallery-grid">
