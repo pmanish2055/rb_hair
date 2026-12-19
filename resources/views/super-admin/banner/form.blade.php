@@ -114,8 +114,8 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>Highlighted Words <small class="text-muted">(optional)</small></label>
-                                            <input type="text" class="form-control" name="highlight_text" id="hero-highlight" value="{{ old('highlight_text', isset($banner->highlight_text) ? $banner->highlight_text : '') }}" maxlength="255" placeholder="Exact words from the heading">
-                                            <small class="form-text text-muted">These words will appear in the highlight colour.</small>
+                                            <input type="text" class="form-control" name="highlight_text" id="hero-highlight" value="{{ old('highlight_text', isset($banner->highlight_text) ? $banner->highlight_text : '') }}" maxlength="255" placeholder="e.g. beautiful | your best">
+                                            <small class="form-text text-muted">Exact words from the heading above (case does not matter). Separate multiple phrases with <strong>|</strong> to highlight more than one part — all matching phrases are highlighted in heading order. Colours and fonts for the highlight are in Expert settings.</small>
                                         </div>
                                     </div>
                                 </div>
@@ -1150,18 +1150,32 @@
     function updateTitlePreview() {
         var previewTitle = document.getElementById('hero-preview-title');
         var fullTitle = title && title.value.trim() ? title.value.trim() : 'Your hero title';
-        var phrase = highlight ? highlight.value.trim() : '';
+        var raw = highlight ? highlight.value.trim() : '';
+        var phrases = raw.split('|').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
         previewTitle.textContent = '';
-        var position = phrase ? fullTitle.indexOf(phrase) : -1;
-        if (position < 0) {
+        if (!phrases.length) {
             previewTitle.textContent = fullTitle;
             return;
         }
-        previewTitle.appendChild(document.createTextNode(fullTitle.substring(0, position)));
-        var span = document.createElement('span');
-        span.textContent = phrase;
-        previewTitle.appendChild(span);
-        previewTitle.appendChild(document.createTextNode(fullTitle.substring(position + phrase.length)));
+        var lowerTitle = fullTitle.toLowerCase();
+        var matches = [];
+        phrases.forEach(function (phrase) {
+            var pos = lowerTitle.indexOf(phrase.toLowerCase());
+            if (pos >= 0) {
+                matches.push({ start: pos, length: phrase.length });
+            }
+        });
+        matches.sort(function (a, b) { return a.start === b.start ? b.length - a.length : a.start - b.start; });
+        var cursor = 0;
+        matches.forEach(function (match) {
+            if (match.start < cursor) return;
+            previewTitle.appendChild(document.createTextNode(fullTitle.substring(cursor, match.start)));
+            var span = document.createElement('span');
+            span.textContent = fullTitle.substring(match.start, match.start + match.length);
+            previewTitle.appendChild(span);
+            cursor = match.start + match.length;
+        });
+        previewTitle.appendChild(document.createTextNode(fullTitle.substring(cursor)));
     }
 
     form.querySelectorAll('[data-preview-setting]').forEach(function (field) {

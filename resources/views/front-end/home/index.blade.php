@@ -129,10 +129,39 @@
                             $heroContent = '';
                         }
 
-                        $heroHighlightPosition = $heroHighlight !== '' ? strpos($heroTitle, $heroHighlight) : false;
-                        $heroTitleBefore = $heroHighlightPosition !== false ? substr($heroTitle, 0, $heroHighlightPosition) : $heroTitle;
-                        $heroTitleHighlight = $heroHighlightPosition !== false ? substr($heroTitle, $heroHighlightPosition, strlen($heroHighlight)) : '';
-                        $heroTitleAfter = $heroHighlightPosition !== false ? substr($heroTitle, $heroHighlightPosition + strlen($heroHighlight)) : '';
+                        $heroTitle = trim(preg_replace('/\s+/u', ' ', $heroTitle));
+                        $heroHighlightPhrases = [];
+                        foreach (explode('|', $heroHighlight) as $heroPhrase) {
+                            $heroPhrase = trim(preg_replace('/\s+/u', ' ', $heroPhrase));
+                            if ($heroPhrase !== '') {
+                                $heroHighlightPhrases[] = $heroPhrase;
+                            }
+                        }
+                        $heroMatches = [];
+                        foreach ($heroHighlightPhrases as $heroPhrase) {
+                            $heroPos = mb_stripos($heroTitle, $heroPhrase, 0, 'UTF-8');
+                            if ($heroPos !== false) {
+                                $heroMatches[] = [
+                                    'start' => $heroPos,
+                                    'length' => mb_strlen($heroPhrase, 'UTF-8'),
+                                    'text' => mb_substr($heroTitle, $heroPos, mb_strlen($heroPhrase, 'UTF-8'), 'UTF-8'),
+                                ];
+                            }
+                        }
+                        usort($heroMatches, function ($a, $b) {
+                            return $a['start'] === $b['start'] ? $b['length'] <=> $a['length'] : $a['start'] <=> $b['start'];
+                        });
+                        $heroTitleHtml = '';
+                        $heroCursor = 0;
+                        foreach ($heroMatches as $heroMatch) {
+                            if ($heroMatch['start'] < $heroCursor) {
+                                continue;
+                            }
+                            $heroTitleHtml .= e(mb_substr($heroTitle, $heroCursor, $heroMatch['start'] - $heroCursor, 'UTF-8'));
+                            $heroTitleHtml .= '<span class="rb-hero-highlight">' . e($heroMatch['text']) . '</span>';
+                            $heroCursor = $heroMatch['start'] + $heroMatch['length'];
+                        }
+                        $heroTitleHtml .= e(mb_substr($heroTitle, $heroCursor, mb_strlen($heroTitle, 'UTF-8') - $heroCursor, 'UTF-8'));
 
                         $button1Text = $hero->button_text ?? null;
                         $button1Link = $hero->button_link ?? null;
@@ -211,9 +240,9 @@
         @endif
 
         @if($i === 0)
-            <h1 class="rb-hero-title">{{ $heroTitleBefore }}@if($heroTitleHighlight !== '')<span class="rb-hero-highlight">{{ $heroTitleHighlight }}</span>{{ $heroTitleAfter }}@endif</h1>
+            <h1 class="rb-hero-title">{!! $heroTitleHtml !!}</h1>
         @else
-            <h2 class="rb-hero-title">{{ $heroTitleBefore }}@if($heroTitleHighlight !== '')<span class="rb-hero-highlight">{{ $heroTitleHighlight }}</span>{{ $heroTitleAfter }}@endif</h2>
+            <h2 class="rb-hero-title">{!! $heroTitleHtml !!}</h2>
         @endif
 
         @if(!empty($heroContent))
@@ -997,11 +1026,13 @@
         text-shadow: 0 5px 30px rgba(0, 0, 0, .2);
     }
 
-    .rb-hero-highlight {
-        color: var(--hero-highlight-color, #e5d19b);
-        font-family: var(--hero-highlight-font, Georgia, serif);
-        font-style: var(--hero-highlight-style, italic);
-        font-weight: var(--hero-highlight-weight, 400);
+    /* ID+class specificity with !important so the admin highlight settings
+       win over the layout's global h1 descendant font/colour rules. */
+    #home-hero-slider .rb-hero-highlight {
+        color: var(--hero-highlight-color, #e5d19b) !important;
+        font-family: var(--hero-highlight-font, Georgia, serif) !important;
+        font-style: var(--hero-highlight-style, italic) !important;
+        font-weight: var(--hero-highlight-weight, 400) !important;
     }
 
     .rb-hero-shade {
