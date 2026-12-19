@@ -412,7 +412,9 @@
                     <div class="rb-products-showcase">
                         @if($hsProducts->subtitle)<div class="rb-products-scene-label">{{ $hsProducts->subtitle }}</div>@endif
 
-                        @if($productItems->isNotEmpty())
+                        @if($hsProducts->imageUrl())
+                            <img class="rb-products-section-image" src="{{ $hsProducts->imageUrl() }}" alt="{{ $hsProducts->title }}" style="width:100%;height:100%;max-height:340px;object-fit:contain;border-radius:6px;">
+                        @elseif($productItems->isNotEmpty())
                             <div class="rb-product-lineup">
                                 @foreach($productItems as $product)
                                     @php
