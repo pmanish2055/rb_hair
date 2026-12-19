@@ -3,16 +3,6 @@
 @section('content')
 @php
     $heroSlides = isset($banners) ? $banners->values() : collect();
-    $defaultHeroImg = asset('uploads/Banner/slide-1_1554633321.jpg');
-
-    if ($heroSlides->isEmpty()) {
-        $heroSlides = collect([(object) [
-            'image' => null,
-            'title' => '',
-            'subtitle' => '',
-            'content' => '',
-        ]]);
-    }
 
     $welcome = isset($first_page) ? $first_page->first() : null;
     $spotlights = isset($categories) ? $categories->values() : collect();
@@ -54,14 +44,15 @@
     <main>
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'page_top'])
 
-        {{-- Hero --}}
+        {{-- Hero: dynamic admin slides only; renders nothing when none are configured --}}
+        @if($heroSlides->isNotEmpty())
         <section class="rb-home-hero" id="home-hero-slider" aria-label="Featured salon information">
             <div class="rb-hero-slider">
                 @foreach($heroSlides as $i => $hero)
                     @php
                         $heroImage = !empty($hero->image)
                             ? asset('uploads/Banner/' . $hero->image)
-                            : $defaultHeroImg;
+                            : '';
 
                         $heroVideo = !empty($hero->video)
                             ? asset('uploads/Banner/video/' . $hero->video)
@@ -93,10 +84,6 @@
                         $heroSettings = \App\Models\Model\SuperAdmin\Banner\Banner::normalizedHeroSettings($hero->hero_settings ?? []);
                         $heroStyle = \App\Models\Model\SuperAdmin\Banner\Banner::heroInlineStyle($heroSettings);
 
-                        if ($i === 0 && $heroTitle === '') {
-                            $heroTitle = 'Feel good. Look your best.';
-                        }
-
                         $heroContentRaw = (string) ($hero->content ?? '');
                         $heroFacts = is_array($hero->hero_facts ?? null)
                             ? array_values(array_filter(array_map(function ($fact) {
@@ -106,28 +93,11 @@
                             }))
                             : [];
 
-                        if (!$heroFacts && $heroContentRaw !== '' && preg_match_all('/<li\b[^>]*>(.*?)<\/li>/is', $heroContentRaw, $matches)) {
-                            foreach ($matches[1] as $match) {
-                                $fact = trim(preg_replace(
-                                    '/\s+/u',
-                                    ' ',
-                                    html_entity_decode(strip_tags($match), ENT_QUOTES | ENT_HTML5, 'UTF-8')
-                                ));
-
-                                if ($fact !== '') {
-                                    $heroFacts[] = $fact;
-                                }
-                            }
-                        }
-
                         $heroContent = trim(preg_replace(
                                 '/\s+/u',
                                 ' ',
                                 html_entity_decode(strip_tags($heroContentRaw), ENT_QUOTES | ENT_HTML5, 'UTF-8')
                             ));
-                        if ($heroFacts && !($hero->hero_facts ?? null)) {
-                            $heroContent = '';
-                        }
 
                         $heroTitle = trim(preg_replace('/\s+/u', ' ', $heroTitle));
                         $heroHighlightPhrases = [];
@@ -168,24 +138,12 @@
                         $button2Text = $hero->button2_text ?? null;
                         $button2Link = $hero->button2_link ?? null;
 
-                        $hasButtonFields = !is_null($button1Text)
-                            || !is_null($button1Link)
-                            || !is_null($button2Text)
-                            || !is_null($button2Link);
-
-                        if (!$hasButtonFields) {
-                            $button1Text = 'Book an appointment';
-                            $button1Link = route('appointment');
-                            $button2Text = 'Explore services';
-                            $button2Link = route('services');
-                        }
-
                         $button1Text = is_string($button1Text) ? trim($button1Text) : '';
                         $button1Link = is_string($button1Link) ? trim($button1Link) : '';
                         $button2Text = is_string($button2Text) ? trim($button2Text) : '';
                         $button2Link = is_string($button2Link) ? trim($button2Link) : '';
-                        $button1Link = \App\Models\Model\SuperAdmin\Banner\Banner::safeHeroUrl($button1Link, route('appointment'));
-                        $button2Link = \App\Models\Model\SuperAdmin\Banner\Banner::safeHeroUrl($button2Link, route('services'));
+                        $button1Link = \App\Models\Model\SuperAdmin\Banner\Banner::safeHeroUrl($button1Link, '');
+                        $button2Link = \App\Models\Model\SuperAdmin\Banner\Banner::safeHeroUrl($button2Link, '');
 
                         $videoExt = strtolower(pathinfo((string) ($hero->video ?? ''), PATHINFO_EXTENSION));
                         $videoMime = $videoExt === 'webm'
@@ -201,14 +159,16 @@
                         aria-hidden="{{ $i === 0 ? 'false' : 'true' }}"
                     >
                         <div class="rb-hero-media">
-                            <img
-                                src="{{ $heroImage }}"
-                                alt=""
-                                aria-hidden="true"
-                                class="rb-hero-image"
-                                loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
-                                fetchpriority="{{ $i === 0 ? 'high' : 'auto' }}"
-                            >
+                            @if($heroImage)
+                                <img
+                                    src="{{ $heroImage }}"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="rb-hero-image"
+                                    loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
+                                    fetchpriority="{{ $i === 0 ? 'high' : 'auto' }}"
+                                >
+                            @endif
 
                             @if($isVideo)
                                 <video
@@ -217,7 +177,7 @@
                                     loop
                                     playsinline
                                     preload="metadata"
-                                    poster="{{ $heroImage }}"
+                                    @if($heroImage) poster="{{ $heroImage }}" @endif
                                     aria-hidden="true"
                                 >
                                     <source src="{{ $heroVideo }}" type="{{ $videoMime }}">
@@ -239,10 +199,12 @@
             <p class="rb-hero-kicker">{{ $heroSubtitle }}</p>
         @endif
 
-        @if($i === 0)
-            <h1 class="rb-hero-title">{!! $heroTitleHtml !!}</h1>
-        @else
-            <h2 class="rb-hero-title">{!! $heroTitleHtml !!}</h2>
+        @if($heroTitle !== '')
+            @if($i === 0)
+                <h1 class="rb-hero-title">{!! $heroTitleHtml !!}</h1>
+            @else
+                <h2 class="rb-hero-title">{!! $heroTitleHtml !!}</h2>
+            @endif
         @endif
 
         @if(!empty($heroContent))
@@ -262,25 +224,25 @@
             </ul>
         @endif
 
-        @if(!empty($button1Text) || !empty($button2Text))
+        @if((!empty($button1Text) && !empty($button1Link)) || (!empty($button2Text) && !empty($button2Link)))
             <div class="rb-hero-actions">
 
-                @if(!empty($button1Text))
+                @if(!empty($button1Text) && !empty($button1Link))
                     <a
                         class="rb-button rb-button--hero-primary"
                         data-button-style="{{ $heroSettings['buttons']['primary']['style'] }}"
-                        href="{{ !empty($button1Link) ? $button1Link : route('appointment') }}"
+                        href="{{ $button1Link }}"
                     >
                         {{ $button1Text }}
                         @if(($heroSettings['buttons']['primary']['style'] ?? 'solid') !== 'minimal')<span aria-hidden="true">→</span>@endif
                     </a>
                 @endif
 
-                @if(!empty($button2Text))
+                @if(!empty($button2Text) && !empty($button2Link))
                     <a
                         class="rb-button rb-button--hero-secondary"
                         data-button-style="{{ $heroSettings['buttons']['secondary']['style'] }}"
-                        href="{{ !empty($button2Link) ? $button2Link : route('services') }}"
+                        href="{{ $button2Link }}"
                     >
                         {{ $button2Text }}
                     </a>
@@ -318,6 +280,7 @@
                 @endif
             </div>
         </section>
+        @endif
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_hero'])
 
