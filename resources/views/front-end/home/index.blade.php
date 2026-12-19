@@ -380,9 +380,13 @@
                         </h2>
                     @endif
                     @if(!empty($hsExperience->content))
-                        @foreach(preg_split('/\n\s*\n/', trim($hsExperience->content)) as $expPara)
-                            <p class="rb-experience-description">{{ trim($expPara) }}</p>
-                        @endforeach
+                        @if(strpos($hsExperience->content, '<') !== false)
+                            <div class="rb-experience-description">{!! $hsExperience->content !!}</div>
+                        @else
+                            @foreach(preg_split('/\n\s*\n/', trim($hsExperience->content)) as $expPara)
+                                <p class="rb-experience-description">{{ trim($expPara) }}</p>
+                            @endforeach
+                        @endif
                     @elseif($hsExperience->subtitle)
                         <p class="rb-experience-description">
                             {{ $hsExperience->subtitle }}
@@ -465,9 +469,13 @@
                         @if($hsProducts->eyebrow)<p class="rb-eyebrow">{{ $hsProducts->eyebrow }}</p>@endif
                         @if($hsProducts->title)<h2>{{ $hsProducts->title }}</h2>@endif
                         @if($hsProducts->content)
-                            @foreach(preg_split('/\n\s*\n/', trim($hsProducts->content)) as $prodPara)
-                                <p>{{ trim($prodPara) }}</p>
-                            @endforeach
+                            @if(strpos($hsProducts->content, '<') !== false)
+                                {!! $hsProducts->content !!}
+                            @else
+                                @foreach(preg_split('/\n\s*\n/', trim($hsProducts->content)) as $prodPara)
+                                    <p>{{ trim($prodPara) }}</p>
+                                @endforeach
+                            @endif
                         @endif
 
                         @if($hsProducts->button_text && $resolveHomeHref($hsProducts->button_link))
@@ -1350,6 +1358,14 @@
         text-align: left !important;
     }
 
+    .rb-experience-description p {
+        margin: 0 0 12px;
+    }
+
+    .rb-experience-description p:last-child {
+        margin-bottom: 0;
+    }
+
     .rb-experience-points {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1661,6 +1677,19 @@
         font-size: 14px;
         line-height: 1.8;
     }
+
+    .rb-products-copy ul,
+    .rb-products-copy ol {
+        max-width: 430px;
+        margin: 0 0 26px;
+        padding-left: 22px;
+        color: var(--rb-muted);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .rb-products-copy ul { list-style: disc; }
+    .rb-products-copy ol { list-style: decimal; }
 
     /* Gallery */
     .rb-gallery-section {

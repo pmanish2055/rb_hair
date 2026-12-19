@@ -69,7 +69,11 @@
                                                 @if($showSubtitle)
                                                 <div class="form-group">
                                                     <label>Subtitle / small text (this section's supporting line)</label>
-                                                    <input type="text" class="form-control" name="subtitle" value="{{ old('subtitle', $section->subtitle) }}" maxlength="255">
+                                                    @if($section->page === 'about' && in_array($section->section_key, ['hero', 'founders'], true))
+                                                        <textarea class="form-control ckeditor" id="editor-subtitle" name="subtitle" rows="3">{{ old('subtitle', $section->subtitle) }}</textarea>
+                                                    @else
+                                                        <input type="text" class="form-control" name="subtitle" value="{{ old('subtitle', $section->subtitle) }}" maxlength="255">
+                                                    @endif
                                                     <span class="text-danger">{{ $errors->first('subtitle') }}</span>
                                                 </div>
                                                 @endif
@@ -77,7 +81,7 @@
                                                 @if($showContent)
                                                 <div class="form-group">
                                                     <label>Description / Content</label>
-                                                    <textarea class="form-control" name="content" rows="6">{{ old('content', $section->content) }}</textarea>
+                                                    <textarea class="form-control ckeditor" id="editor" name="content" rows="6">{{ old('content', $section->content) }}</textarea>
                                                     <span class="text-danger">{{ $errors->first('content') }}</span>
                                                 </div>
                                                 @endif

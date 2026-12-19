@@ -24,7 +24,7 @@
         {{ $model->title ?? 'Personal Hair & Beauty Care You Can Trust' }}
       </h1>
       <p class="text-[18px] leading-[1.65] text-on-surface-variant max-w-2xl mb-12">
-        {{ $scAboutHero->subtitle ?? 'A calm, welcoming salon in Mortdale, Sydney, known for friendly service, qualified stylists, and genuine salon products.' }}
+        {!! $scAboutHero->subtitle ?? 'A calm, welcoming salon in Mortdale, Sydney, known for friendly service, qualified stylists, and genuine salon products.' !!}
       </p>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -33,7 +33,7 @@
           <img alt="{{ $model->title ?? 'RB Hair & Beauty Lounge Interior' }}" class="w-full h-full object-cover" src="{{ $heroImage }}">
           <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-8">
             <p class="text-left font-headline-sm text-[22px] text-white italic max-w-lg">
-              {{ $scAboutHero->content ?? '“Every guest is listened to, cared for, and treated like family.”' }}
+              {!! $scAboutHero->content ?? '“Every guest is listened to, cared for, and treated like family.”' !!}
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@
           @endif
         </div>
         <blockquote class="bg-surface-container-lowest p-6 rounded-xl border-l-4 border-primary font-headline-sm text-[21px] text-primary italic shadow-sm mt-8">
-          {{ $scAboutFounders->subtitle ?? '“A salon visit should feel relaxing, friendly, and leave you feeling your absolute best.”' }}
+          {!! $scAboutFounders->subtitle ?? '“A salon visit should feel relaxing, friendly, and leave you feeling your absolute best.”' !!}
         </blockquote>
       </div>
     </div>

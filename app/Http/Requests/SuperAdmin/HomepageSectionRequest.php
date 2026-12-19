@@ -23,7 +23,7 @@ class HomepageSectionRequest extends FormRequest
         return [
             'eyebrow' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
-            'subtitle' => 'nullable|string|max:255',
+            'subtitle' => 'nullable|string|max:5000',
             'content' => 'nullable|string',
             'points_text' => 'nullable|string|max:5000',
             'image' => 'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120',
