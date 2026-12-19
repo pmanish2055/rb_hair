@@ -293,6 +293,77 @@
 })();
 </script>
 
+<script>
+(function () {
+    var PREVIEW_NAMES = ['image', 'mobile_image', 'thumbnail', 'video', 'bgimage', 'header_logo', 'footer_logo', 'fav_icon'];
+
+    function isPreviewable(input) {
+        var name = input.getAttribute('name') || '';
+        var accept = input.getAttribute('accept') || '';
+        return PREVIEW_NAMES.indexOf(name) !== -1 || accept.indexOf('image') !== -1 || accept.indexOf('video') !== -1;
+    }
+
+    function clearPreview(box) {
+        var media = box.querySelector('img, video');
+        if (media && media.src && media.src.indexOf('blob:') === 0) {
+            URL.revokeObjectURL(media.src);
+        }
+        box.remove();
+    }
+
+    document.addEventListener('change', function (e) {
+        var input = e.target;
+        if (!input || input.type !== 'file' || !isPreviewable(input)) return;
+
+        var holder = input.closest('.form-group') || input.parentElement;
+        if (!holder) return;
+
+        var old = holder.querySelector(':scope > .upload-preview');
+        if (old) clearPreview(old);
+        if (!input.files || !input.files.length) return;
+
+        var file = input.files[0];
+        var url = URL.createObjectURL(file);
+        var box = document.createElement('div');
+        box.className = 'upload-preview media-preview-wrap';
+        box.style.cssText = 'position:relative;display:inline-block;margin-top:8px;max-width:320px;';
+
+        var el;
+        if (file.type.indexOf('video') === 0) {
+            el = document.createElement('video');
+            el.controls = true;
+            el.muted = true;
+            el.playsInline = true;
+            el.style.cssText = 'width:100%;max-height:220px;border-radius:8px;background:#000;';
+        } else {
+            el = document.createElement('img');
+            el.alt = 'Selected media preview';
+            el.style.cssText = 'width:100%;max-height:220px;object-fit:cover;border-radius:8px;';
+        }
+        el.src = url;
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'media-remove-btn';
+        btn.innerHTML = '&times;';
+        btn.title = 'Clear selected file';
+        btn.setAttribute('aria-label', 'Clear selected file');
+        btn.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            input.value = '';
+            clearPreview(box);
+            var wrap = input.closest('.custom-file');
+            var lbl = wrap ? wrap.querySelector('.custom-file-label') : null;
+            if (lbl) lbl.textContent = 'Choose file...';
+        });
+
+        box.appendChild(el);
+        box.appendChild(btn);
+        holder.appendChild(box);
+    });
+})();
+</script>
+
 </body>
 
 
