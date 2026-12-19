@@ -288,8 +288,7 @@
             }).then(function (r) { return r.json(); }).then(function (res) {
                 if (res && res.success) {
                     var wrap = btn.closest('.media-preview-wrap') || btn.parentElement;
-                    var group = wrap ? wrap.closest('.form-group') : null;
-                    if (group) group.remove(); else if (wrap) wrap.remove();
+                    if (wrap) wrap.remove();
                 } else {
                     btn.disabled = false;
                     alert((res && res.message) || 'Could not remove media.');
