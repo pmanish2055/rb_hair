@@ -39,6 +39,13 @@
                                                 <span class="text-muted">Page: {{ config('banner_placements.pages.' . ($section->page ?? 'home') . '.label', $section->page ?? 'home') }} &middot; Section key: {{ $section->section_key }}</span>
                                             </div>
                                             <div class="card-body">
+                                                @php
+                                                    $showPoints = ($section->page === 'home' && $section->section_key === 'experience')
+                                                        || ($section->page === 'about' && $section->section_key === 'pillars')
+                                                        || ($section->page === 'careers' && $section->section_key === 'hero')
+                                                        || ($section->page === 'product' && $section->section_key === 'badges');
+                                                    $showImage = $section->page === 'home' && in_array($section->section_key, ['welcome', 'products'], true);
+                                                @endphp
                                                 <div class="form-group">
                                                     <label>Eyebrow (small heading above the title)</label>
                                                     <input type="text" class="form-control" name="eyebrow" value="{{ old('eyebrow', $section->eyebrow) }}" maxlength="255">
@@ -64,13 +71,15 @@
                                                     <span class="text-danger">{{ $errors->first('content') }}</span>
                                                 </div>
 
+                                                @if($showPoints)
                                                 <div class="form-group">
-                                                    <label>Experience points (Experience section only)</label>
+                                                    <label>List points (one per line: Title | Text)</label>
                                                     <textarea class="form-control" name="points_text" rows="4" placeholder="Personal attention | We take time to understand what you are looking for.">{{ old('points_text', collect($section->settings['points'] ?? [])->map(function ($p) { return ($p['title'] ?? '') . ' | ' . ($p['text'] ?? ''); })->implode("\n")) }}</textarea>
-                                                    <small class="form-text text-muted">One point per line in the format: <strong>Title | Text</strong>. Leave empty for other sections.</small>
                                                     <span class="text-danger">{{ $errors->first('points_text') }}</span>
                                                 </div>
+                                                @endif
 
+                                                @if($showImage)
                                                 <div class="form-group">
                                                     <label>Section Image</label>
                                                     @if($section->imageUrl())
@@ -83,6 +92,7 @@
                                                     <small class="form-text text-muted">Uploading a new image replaces the current one. Use the &times; on the preview to remove it.</small>
                                                     <span class="text-danger">{{ $errors->first('image') }}</span>
                                                 </div>
+                                                @endif
 
                                                 <div class="row">
                                                     <div class="col-md-6">
@@ -97,23 +107,6 @@
                                                             <label>Button Link (URL or path, e.g. /about)</label>
                                                             <input type="text" class="form-control" name="button_link" value="{{ old('button_link', $section->button_link) }}" maxlength="255">
                                                             <span class="text-danger">{{ $errors->first('button_link') }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <div class="form-group">
-                                                            <label>Second Button Text (optional)</label>
-                                                            <input type="text" class="form-control" name="button2_text" value="{{ old('button2_text', $section->button2_text) }}" maxlength="100">
-                                                            <span class="text-danger">{{ $errors->first('button2_text') }}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <div class="form-group">
-                                                            <label>Second Button Link (optional)</label>
-                                                            <input type="text" class="form-control" name="button2_link" value="{{ old('button2_link', $section->button2_link) }}" maxlength="255">
-                                                            <span class="text-danger">{{ $errors->first('button2_link') }}</span>
                                                         </div>
                                                     </div>
                                                 </div>

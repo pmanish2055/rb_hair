@@ -20,17 +20,17 @@ class HomepageSectionController extends Controller
 
     public function index()
     {
-        $pageLabels = array_merge(
-            ['home' => 'Home Page'],
-            collect(config('banner_placements.pages', []))
-                ->map(function ($page) {
-                    return $page['label'] ?? 'Page';
-                })
-                ->forget('home')
-                ->all()
-        );
+        // Only pages linked from the website navbar are listed here.
+        $navbarPages = ['home', 'about', 'services', 'products', 'gallery', 'careers', 'contact'];
+        $allLabels = array_merge(['home' => 'Home Page'], collect(config('banner_placements.pages', []))->map(function ($page) {
+            return $page['label'] ?? 'Page';
+        })->forget('home')->all());
+        $pageLabels = collect($navbarPages)->mapWithKeys(function ($key) use ($allLabels) {
+            return [$key => $allLabels[$key] ?? ucfirst($key)];
+        })->all();
 
-        $grouped = HomepageSection::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get()
+        $grouped = HomepageSection::whereIn('page', $navbarPages)
+            ->orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get()
             ->groupBy(function ($section) {
                 return $section->page ?: 'home';
             });
