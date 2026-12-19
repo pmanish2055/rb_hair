@@ -283,12 +283,6 @@
                                 alt="Inside RB Hair & Beauty Lounge"
                                 loading="lazy"
                             >
-                            @if($hsWelcome->subtitle)
-                                <div class="rb-welcome-photo-note">
-                                    <span class="rb-welcome-note-mark" aria-hidden="true">✦</span>
-                                    <span>{{ $hsWelcome->subtitle }}</span>
-                                </div>
-                            @endif
                         </div>
                     @endif
 

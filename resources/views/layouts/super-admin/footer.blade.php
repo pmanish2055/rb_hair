@@ -218,8 +218,8 @@
 
 <style>
 .media-preview-wrap{position:relative;display:inline-block;}
-.media-remove-btn{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(220,53,69,.95);color:#fff;border:2px solid #fff;font-size:19px;line-height:1;cursor:pointer;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;}
-.media-remove-btn:hover{background:#c82333;}
+.media-remove-btn,.upload-preview-remove{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(220,53,69,.95);color:#fff;border:2px solid #fff;font-size:19px;line-height:1;cursor:pointer;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;}
+.media-remove-btn:hover,.upload-preview-remove:hover{background:#c82333;}
 </style>
 <script>
 (function () {
@@ -233,14 +233,23 @@
         var entity = ENTITY_MAP[m[1]];
         if (!entity) return;
         var id = m[2];
+        var claimedWraps = [];
         form.querySelectorAll('input[name^="remove_"]').forEach(function (cb) {
             var field = (FIELD_ALIASES[entity] && FIELD_ALIASES[entity][cb.name]) || cb.name.replace(/^remove_/, '');
-            var group = cb.closest('.form-group') || form;
-            if (group.querySelector('.media-remove-btn')) return;
-            var preview = group.querySelector('img.img-thumbnail, img.image_list, video');
-            if (!preview) return;
-            var wrap = preview.closest('.image-trap') || preview.parentElement;
+            var wrap = null;
+            var node = cb;
+            for (var i = 0; i < 6 && node.parentElement; i++) {
+                node = node.parentElement;
+                var previews = node.querySelectorAll('img.img-thumbnail, img.image_list, video');
+                for (var j = 0; j < previews.length; j++) {
+                    var cand = previews[j].closest('.image-trap') || previews[j].parentElement;
+                    if (cand && claimedWraps.indexOf(cand) === -1 && !cand.querySelector('.media-remove-btn')) { wrap = cand; break; }
+                }
+                if (wrap) break;
+                if (node.tagName === 'FORM') break;
+            }
             if (!wrap) return;
+            claimedWraps.push(wrap);
             wrap.classList.add('media-preview-wrap');
             if (window.getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
             var btn = document.createElement('button');
@@ -265,6 +274,7 @@
         document.addEventListener('click', function (e) {
             var btn = e.target.closest ? e.target.closest('.media-remove-btn') : null;
             if (!btn) return;
+            if (!btn.dataset.entity || !btn.dataset.id || !btn.dataset.field) return;
             e.preventDefault();
             if (!window.confirm('Remove this media? The file will be kept if other sections still use it.')) return;
             var tokenEl = document.querySelector('meta[name="csrf-token"]');
@@ -344,7 +354,7 @@
 
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'media-remove-btn';
+        btn.className = 'upload-preview-remove';
         btn.innerHTML = '&times;';
         btn.title = 'Clear selected file';
         btn.setAttribute('aria-label', 'Clear selected file');
