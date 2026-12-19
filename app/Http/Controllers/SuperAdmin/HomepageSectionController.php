@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\SuperAdmin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\ImageController;
+use App\Http\Requests\SuperAdmin\HomepageSectionRequest;
+use App\Models\Model\SuperAdmin\HomepageSection;
+use Illuminate\Http\Request;
+use Kamaln7\Toastr\Facades\Toastr;
+
+class HomepageSectionController extends Controller
+{
+    protected $imageController;
+
+    public function __construct(ImageController $imageController)
+    {
+        $this->imageController = $imageController;
+    }
+
+    public function index()
+    {
+        $sections = HomepageSection::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
+        $show_search = 'no';
+
+        return view('super-admin.homepage-section.index', compact('sections', 'show_search'));
+    }
+
+    public function edit($id)
+    {
+        $section = HomepageSection::find($id);
+
+        if (!$section) {
+            Toastr::error('Homepage section not found', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('homepage-section.index');
+        }
+
+        return view('super-admin.homepage-section.edit', compact('section'));
+    }
+
+    public function update(HomepageSectionRequest $request, $id)
+    {
+        $section = HomepageSection::find($id);
+
+        if (!$section) {
+            Toastr::error('Homepage section not found', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+            return redirect()->route('homepage-section.index');
+        }
+
+        $data = $request->validated();
+        unset($data['image'], $data['remove_image'], $data['points_text']);
+
+        $data['sort_order'] = isset($data['sort_order']) && $data['sort_order'] !== '' && $data['sort_order'] !== null
+            ? (int) $data['sort_order']
+            : (int) $section->sort_order;
+
+        // Experience points: one "Title | Text" per line in the form.
+        if ($request->has('points_text')) {
+            $settings = is_array($section->settings) ? $section->settings : [];
+            $points = [];
+            foreach (preg_split('/\r\n|\r|\n/', (string) $request->input('points_text', '')) as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $parts = array_map('trim', explode('|', $line, 2));
+                if ($parts[0] !== '') {
+                    $points[] = ['title' => $parts[0], 'text' => $parts[1] ?? ''];
+                }
+            }
+            $settings['points'] = $points;
+            $data['settings'] = $settings;
+        }
+
+        $data['image'] = $section->image;
+
+        if ($request->boolean('remove_image') && !empty($section->image)) {
+            $this->deleteSectionImage($section->image);
+            $data['image'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            if (!empty($section->image)) {
+                $this->deleteSectionImage($section->image);
+            }
+            $filename = $this->imageController->saveImg($request, 'HomeSection', 1200, 900);
+            $data['image'] = 'HomeSection/' . $filename;
+        }
+
+        if ($section->update($data)) {
+            Toastr::success('Homepage section updated successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        } else {
+            Toastr::error('Problem in updating homepage section', 'Oops !!!', ["positionClass" => "toast-bottom-right"]);
+        }
+
+        return redirect()->route('homepage-section.index');
+    }
+
+    protected function deleteSectionImage($image)
+    {
+        if ($image && strpos($image, 'HomeSection/') === 0) {
+            $this->imageController->deleteImg('HomeSection', basename($image));
+        }
+    }
+}

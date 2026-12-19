@@ -4,7 +4,6 @@
 @php
     $heroSlides = isset($banners) ? $banners->values() : collect();
 
-    $welcome = isset($first_page) ? $first_page->first() : null;
     $spotlights = isset($categories) ? $categories->values() : collect();
     $productItems = isset($featuredProducts) ? $featuredProducts->values()->take(3) : collect();
     $galleryItems = isset($galleryImages) ? $galleryImages->take(6)->values() : collect();
@@ -18,26 +17,14 @@
     $email = $site->email ?? '';
     $mapUrl = 'https://www.google.com/maps/dir/?api=1&destination=' . urlencode($address);
 
-    $welcomeTitle = ($welcome && !empty($welcome->title))
-        ? $welcome->title
-        : 'A calmer, more personal kind of salon experience';
-
-    $welcomeContent = ($welcome && !empty($welcome->content))
-        ? $welcome->content
-        : '<p>We take the time to listen to what you want, offering thoughtful hair and beauty care in a relaxed, welcoming space.</p>
-           <p>From fresh colour and keratin treatments to a little time for yourself, our team is here to help you feel your best.</p>';
-
-    $welcomeThumb = 'uploads/Page/welcome-story.jpg';
-
-    if (!file_exists(public_path($welcomeThumb))) {
-        $welcomeThumb = ($welcome && !empty($welcome->image))
-            ? 'uploads/Page/thumbnail/' . $welcome->image
-            : 'uploads/Gallery/thumbnail/52594339_529558790902576_820812574328094720_o_1554794203.jpg';
-
-        if (!file_exists(public_path($welcomeThumb))) {
-            $welcomeThumb = 'uploads/Gallery/thumbnail/52594339_529558790902576_820812574328094720_o_1554794203.jpg';
-        }
-    }
+    $resolveHomeHref = function ($link) {
+        $link = trim((string) $link);
+        if ($link === '') return '';
+        return preg_match('~^https?://~i', $link) ? $link : url($link);
+    };
+    $hs = isset($homepageSections) && $homepageSections instanceof \Illuminate\Support\Collection
+        ? $homepageSections
+        : collect();
 @endphp
 
 <div class="rb-home">
@@ -284,80 +271,93 @@
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_hero'])
 
-        {{-- Welcome --}}
-        <section class="rb-section rb-welcome" id="welcome">
-            <div class="rb-container rb-welcome-grid">
-                <div class="rb-welcome-photo">
-                    <img
-                        src="{{ asset($welcomeThumb) }}"
-                        alt="Inside RB Hair & Beauty Lounge"
-                        loading="lazy"
-                    >
-                    <div class="rb-welcome-photo-note">
-                        <span class="rb-welcome-note-mark" aria-hidden="true">✦</span>
-                        <span>Thoughtful care, at your pace</span>
+        {{-- Welcome (Homepage Management: welcome) --}}
+        @if($hs->has('welcome'))
+            @php $hsWelcome = $hs->get('welcome'); @endphp
+            <section class="rb-section rb-welcome" id="welcome">
+                <div class="rb-container rb-welcome-grid">
+                    @if($hsWelcome->imageUrl())
+                        <div class="rb-welcome-photo">
+                            <img
+                                src="{{ $hsWelcome->imageUrl() }}"
+                                alt="Inside RB Hair & Beauty Lounge"
+                                loading="lazy"
+                            >
+                            @if($hsWelcome->subtitle)
+                                <div class="rb-welcome-photo-note">
+                                    <span class="rb-welcome-note-mark" aria-hidden="true">✦</span>
+                                    <span>{{ $hsWelcome->subtitle }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
+                    <div class="rb-welcome-copy">
+                        @if($hsWelcome->eyebrow)<p class="rb-eyebrow">{{ $hsWelcome->eyebrow }}</p>@endif
+                        @if($hsWelcome->title)<h2>{{ $hsWelcome->title }}</h2>@endif
+
+                        @if($hsWelcome->content)
+                            <div class="rb-richtext">
+                                {!! $hsWelcome->content !!}
+                            </div>
+                        @endif
+
+                        @if($hsWelcome->button_text && $resolveHomeHref($hsWelcome->button_link))
+                            <a class="rb-text-link" href="{{ $resolveHomeHref($hsWelcome->button_link) }}">
+                                {{ $hsWelcome->button_text }}
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
-
-                <div class="rb-welcome-copy">
-                    <p class="rb-eyebrow">Welcome to RB Hair &amp; Beauty Lounge</p>
-                    <h2>{{ $welcomeTitle }}</h2>
-
-                    <div class="rb-richtext">
-                        {!! $welcomeContent !!}
-                    </div>
-
-                    <a class="rb-text-link" href="{{ route('about.index') }}">
-                        Get to know us
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </div>
-        </section>
+            </section>
+        @endif
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_welcome'])
 
-        {{-- Services --}}
+        {{-- Services (Homepage Management: services) --}}
+        @if($hs->has('services'))
+            @php $hsServices = $hs->get('services'); @endphp
         <section class="rb-section rb-services-section" id="services">
             <div class="rb-container rb-services-layout">
                 <div class="rb-services-intro">
-                    <p class="rb-eyebrow">WHAT WE DO</p>
+                    @if($hsServices->eyebrow)<p class="rb-eyebrow">{{ $hsServices->eyebrow }}</p>@endif
 
-                    <h2>
-                        <span>Made for your </span>
-                        <em>moment</em>
-                    </h2>
-                    <p>At RB Hair &amp; Beauty Lounge, we offer thoughtful hair and beauty services tailored to your needs.</p>
-                    <a class="rb-text-link" href="{{ route('services') }}">
-                        View all services
-                        <span aria-hidden="true">→</span>
-                    </a>
+                    @if($hsServices->title)
+                        @php $svcParts = preg_split('/\s+/u', trim($hsServices->title)); $svcLast = array_pop($svcParts); @endphp
+                        <h2>
+                            @if($svcParts)<span>{{ implode(' ', $svcParts) }} </span>@endif<em>{{ $svcLast }}</em>
+                        </h2>
+                    @endif
+                    @if($hsServices->subtitle)<p>{{ $hsServices->subtitle }}</p>@endif
+                    @if($hsServices->button_text && $resolveHomeHref($hsServices->button_link))
+                        <a class="rb-text-link" href="{{ $resolveHomeHref($hsServices->button_link) }}">
+                            {{ $hsServices->button_text }}
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    @endif
                 </div>
 
                 @if($spotlights->isNotEmpty())
                     @foreach($spotlights->take(5) as $idx => $cat)
                         @php
-                            $fallbackCategoryImages = [
-                                'uploads/Gallery/thumbnail/53529092_536089696916152_5616830746489520128_o_1554794172.jpg',
-                                'uploads/Gallery/thumbnail/56247767_549858485539273_1388117049061933056_o_1554794154.jpg',
-                            ];
-
                             $categoryImage = !empty($cat->image)
                                 ? asset('uploads/ServiceCategory/thumbnail/' . $cat->image)
-                                : asset($fallbackCategoryImages[$idx % 2]);
-
-                            $categoryImageFallback = !empty($cat->image)
+                                : null;
+                            $categoryImageFull = !empty($cat->image)
                                 ? asset('uploads/ServiceCategory/' . $cat->image)
-                                : asset($fallbackCategoryImages[$idx % 2]);
+                                : null;
                         @endphp
 
                         <a class="rb-service-card" href="{{ route('category', $cat->slug) }}">
-                            <img
-                                src="{{ $categoryImage }}"
-                                alt="{{ $cat->title }}"
-                                loading="lazy"
-                                onerror="this.onerror=null;this.src='{{ $categoryImageFallback }}';"
-                            >
+                            @if($categoryImage)
+                                <img
+                                    src="{{ $categoryImage }}"
+                                    alt="{{ $cat->title }}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null;this.src='{{ $categoryImageFull }}';"
+                                >
+                            @endif
 
                             <span class="rb-service-card-content">
                                 <span class="rb-service-title">{{ $cat->title }}</span>
@@ -369,55 +369,54 @@
                 @endif
             </div>
         </section>
+        @endif
 
+        @if($hs->has('experience'))
+            @php $hsExperience = $hs->get('experience'); @endphp
         <section class="rb-section rb-experience-section" aria-labelledby="rb-experience-title">
             <div class="rb-container rb-experience-grid">
                 <div class="rb-experience-intro">
-                    <p class="rb-eyebrow"> THE RB EXPERIENCE</p>
+                    @if($hsExperience->eyebrow)<p class="rb-eyebrow">{{ $hsExperience->eyebrow }}</p>@endif
 
-                    <h2 class="rb-experience-title" id="rb-experience-title">
-                        <span>Simple care.</span>
-                        <em>Beautiful<br>results.</em>
-                    </h2>
-                    <p class="rb-experience-description">
-                        We want every visit to feel comfortable, personal and worth your time.
-                    </p>
+                    @if($hsExperience->title)
+                        @php $expParts = preg_split('/(?<=\.)\s+/u', trim($hsExperience->title), 2); @endphp
+                        <h2 class="rb-experience-title" id="rb-experience-title">
+                            <span>{{ $expParts[0] }}</span>
+                            @if(count($expParts) > 1)<em>{{ $expParts[1] }}</em>@endif
+                        </h2>
+                    @endif
+                    @if($hsExperience->subtitle)
+                        <p class="rb-experience-description">
+                            {{ $hsExperience->subtitle }}
+                        </p>
+                    @endif
                 </div>
 
                 <ol class="rb-experience-points">
-                    <li class="rb-experience-point">
-                        <span class="rb-experience-number" aria-hidden="true">01</span>
-                        <div>
-                            <h3>Personal attention</h3>
-                            <p>We take time to understand what you are looking for.</p>
-                        </div>
-                    </li>
-                    <li class="rb-experience-point">
-                        <span class="rb-experience-number" aria-hidden="true">02</span>
-                        <div>
-                            <h3>A welcoming space</h3>
-                            <p>Enjoy a relaxed salon environment during your visit.</p>
-                        </div>
-                    </li>
-                    <li class="rb-experience-point">
-                        <span class="rb-experience-number" aria-hidden="true">03</span>
-                        <div>
-                            <h3>Care in every detail</h3>
-                            <p>Thoughtful service from consultation to finishing touches.</p>
-                        </div>
-                    </li>
+                    @foreach(($hsExperience->settings['points'] ?? []) as $point)
+                        <li class="rb-experience-point">
+                            <span class="rb-experience-number" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <div>
+                                <h3>{{ $point['title'] ?? '' }}</h3>
+                                <p>{{ $point['text'] ?? '' }}</p>
+                            </div>
+                        </li>
+                    @endforeach
                 </ol>
             </div>
         </section>
+        @endif
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_services'])
 
-        {{-- Products --}}
+        {{-- Products (Homepage Management: products) --}}
+        @if($hs->has('products'))
+            @php $hsProducts = $hs->get('products'); @endphp
         <section class="rb-section rb-products-section" id="products">
             <div class="rb-container">
                 <div class="rb-products-panel">
                     <div class="rb-products-showcase">
-                        <div class="rb-products-scene-label">Salon-selected essentials</div>
+                        @if($hsProducts->subtitle)<div class="rb-products-scene-label">{{ $hsProducts->subtitle }}</div>@endif
 
                         @if($productItems->isNotEmpty())
                             <div class="rb-product-lineup">
@@ -463,20 +462,21 @@
                     </div>
 
                     <div class="rb-products-copy">
-                        <p class="rb-eyebrow">Our products</p>
-                        <h2>Good hair days, beyond the salon</h2>
-                        <p>
-                            Discover salon-selected hair and beauty products to help you care for your look at home.
-                        </p>
+                        @if($hsProducts->eyebrow)<p class="rb-eyebrow">{{ $hsProducts->eyebrow }}</p>@endif
+                        @if($hsProducts->title)<h2>{{ $hsProducts->title }}</h2>@endif
+                        @if($hsProducts->content)<p>{{ $hsProducts->content }}</p>@endif
 
-                        <a class="rb-button rb-button--green" href="{{ route('productList') }}">
-                            Explore products
-                            <span aria-hidden="true">→</span>
-                        </a>
+                        @if($hsProducts->button_text && $resolveHomeHref($hsProducts->button_link))
+                            <a class="rb-button rb-button--green" href="{{ $resolveHomeHref($hsProducts->button_link) }}">
+                                {{ $hsProducts->button_text }}
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
         </section>
+        @endif
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_products'])
 
@@ -484,19 +484,23 @@
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'before_gallery'])
 
-        {{-- Gallery --}}
+        {{-- Gallery (Homepage Management: gallery) --}}
+        @if($hs->has('gallery'))
+            @php $hsGallery = $hs->get('gallery'); @endphp
         <section class="rb-section rb-gallery-section" id="gallery">
             <div class="rb-container">
                 <div class="rb-section-heading">
                     <div>
-                        <p class="rb-eyebrow">A LOOK INSIDE</p>
-                        <h2>Our world, in pictures</h2>
+                        @if($hsGallery->eyebrow)<p class="rb-eyebrow">{{ $hsGallery->eyebrow }}</p>@endif
+                        @if($hsGallery->title)<h2>{{ $hsGallery->title }}</h2>@endif
                     </div>
 
-                    <a class="rb-text-link" href="{{ url('albums') }}">
-                        Explore the gallery
-                        <span aria-hidden="true">→</span>
-                    </a>
+                    @if($hsGallery->button_text && $resolveHomeHref($hsGallery->button_link))
+                        <a class="rb-text-link" href="{{ $resolveHomeHref($hsGallery->button_link) }}">
+                            {{ $hsGallery->button_text }}
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    @endif
                 </div>
 
                 @if($galleryItems->isNotEmpty())
@@ -566,8 +570,11 @@
                 </button>
             </div>
         </section>
+        @endif
 
+        @if($hs->has('videos'))
         @include('front-end.home.video-section')
+        @endif
 
         {{-- Testimonials --}}
 {{-- Testimonials --}}
@@ -587,12 +594,14 @@
     $averageRating = $ratedCount > 0 ? $ratingTotal / $ratedCount : null;
 @endphp
 
+@if($hs->has('testimonials'))
+            @php $hsTestimonials = $hs->get('testimonials'); @endphp
 <section class="rb-section rb-reviews-section" id="testimonials">
     <div class="rb-container">
         <div class="rb-reviews-heading">
             <div>
-                <p class="rb-eyebrow">CLIENT LOVE</p>
-                <h2>Loved by our Mortdale community</h2>
+                @if($hsTestimonials->eyebrow)<p class="rb-eyebrow">{{ $hsTestimonials->eyebrow }}</p>@endif
+                @if($hsTestimonials->title)<h2>{{ $hsTestimonials->title }}</h2>@endif
             </div>
 
             <div class="rb-reviews-summary">
@@ -727,6 +736,7 @@
         @endif
     </div>
 </section>
+        @endif
 
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'after_testimonials'])
         @include('front-end.banner.section', ['page' => 'home', 'anchor' => 'before_cta'])

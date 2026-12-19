@@ -38,8 +38,9 @@
     <div class="rb-container">
         <div class="rb-section-heading">
             <div>
-                <p class="rb-eyebrow">Watch · Learn · Be Inspired</p>
-                <h2>Inside the lounge, in motion</h2>
+                @php $hsVideos = (isset($homepageSections) && $homepageSections instanceof \Illuminate\Support\Collection) ? $homepageSections->get('videos') : null; @endphp
+                <p class="rb-eyebrow">{{ $hsVideos->eyebrow ?? 'Watch · Learn · Be Inspired' }}</p>
+                <h2>{{ $hsVideos->title ?? 'Inside the lounge, in motion' }}</h2>
             </div>
 
             @if($showVideoSectionAction)

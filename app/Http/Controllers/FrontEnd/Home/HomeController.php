@@ -33,6 +33,7 @@ class HomeController extends Controller
             ->where('display_location', 'home_slider')
             ->orderBy('order','asc')
             ->get();
+        $data['homepageSections'] = \App\Models\Model\SuperAdmin\HomepageSection::active()->get()->keyBy('section_key');
         $data['first_page'] = Page::where('status', 'active')
             ->where('id', 1)
             ->get();
@@ -65,22 +66,6 @@ class HomeController extends Controller
             }
         } catch (\Exception $e) {
             $data['videos'] = collect();
-        }
-        if ($data['galleryImages']->isEmpty()) {
-            $dir = public_path('uploads/Gallery');
-            $files = [];
-            if (is_dir($dir)) {
-                foreach (scandir($dir) as $f) {
-                    if ($f === '.' || $f === '..' || $f === 'thumbnail') continue;
-                    $p = $dir . DIRECTORY_SEPARATOR . $f;
-                    if (is_file($p) && preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) $files[] = $f;
-                }
-            }
-            usort($files, function($a,$b){
-                $score=function($n){ $s=0; $ln=strtolower($n); if(strpos($ln,'img_')===0)$s+=5; if(strpos($ln,'whatsapp')!==false)$s+=2; return $s; };
-                return $score($b) <=> $score($a) ?: strcmp($a,$b);
-            });
-            $data['galleryImages'] = collect(array_slice($files,0,6))->map(function($f){ return (object)['image'=>$f,'title'=>'RB Hair & Beauty Lounge']; })->values();
         }
         return view('front-end.home.index',$data);
     }
