@@ -76,7 +76,11 @@
           {{ $scAboutFounders->title ?? 'Meet Mausami & Sandesh' }}
         </h2>
         <div class="text-[17px] leading-[1.7] text-on-surface mb-5 prose max-w-none">
-          {!! $model->content ?? '<p><strong class="text-primary">Mausami Rajbhandari Piya</strong> and <strong class="text-primary">Sandesh Rajbhandari</strong> opened RB Hair &amp; Beauty Lounge to bring warm, family-style hospitality and great hair and beauty care to Mortdale.</p><p>We take time to understand your hair type, skin needs, and daily routine so you leave feeling confident and refreshed.</p>' !!}
+          @if(!empty($scAboutFounders->content))
+            {!! $scAboutFounders->content !!}
+          @else
+            {!! $model->content ?? '<p><strong class="text-primary">Mausami Rajbhandari Piya</strong> and <strong class="text-primary">Sandesh Rajbhandari</strong> opened RB Hair &amp; Beauty Lounge to bring warm, family-style hospitality and great hair and beauty care to Mortdale.</p><p>We take time to understand your hair type, skin needs, and daily routine so you leave feeling confident and refreshed.</p>' !!}
+          @endif
         </div>
         <blockquote class="bg-surface-container-lowest p-6 rounded-xl border-l-4 border-primary font-headline-sm text-[21px] text-primary italic shadow-sm mt-8">
           {{ $scAboutFounders->subtitle ?? '“A salon visit should feel relaxing, friendly, and leave you feeling your absolute best.”' }}

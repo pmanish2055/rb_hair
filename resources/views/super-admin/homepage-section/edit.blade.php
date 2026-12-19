@@ -48,8 +48,8 @@
                                                         || ($section->page === 'about' && in_array($section->section_key, ['hero', 'founders'], true));
                                                     $sectionId = ($section->page ?? 'home') . ':' . $section->section_key;
                                                     $showTitle = $sectionId !== 'about:hero';
-                                                    $showSubtitle = !in_array($sectionId, ['home:welcome', 'gallery:cta', 'contact:hero', 'contact:form', 'careers:listings', 'services:hero', 'service_categories:hero', 'products:hero', 'product_categories:hero', 'product:about', 'product:related', 'career_single:apply'], true);
-                                                    $showContent = in_array($sectionId, ['home:welcome', 'home:products', 'gallery:cta', 'product:about', 'about:hero'], true);
+                                                    $showSubtitle = !in_array($sectionId, ['home:welcome', 'home:experience', 'gallery:cta', 'contact:hero', 'contact:form', 'careers:listings', 'services:hero', 'service_categories:hero', 'products:hero', 'product_categories:hero', 'product:about', 'product:related', 'career_single:apply'], true);
+                                                    $showContent = in_array($sectionId, ['home:welcome', 'home:products', 'home:experience', 'gallery:cta', 'product:about', 'about:hero', 'about:founders'], true);
                                                 @endphp
                                                 <div class="form-group">
                                                     <label>Eyebrow (small heading above the title)</label>

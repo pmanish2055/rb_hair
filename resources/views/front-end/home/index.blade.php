@@ -379,7 +379,11 @@
                             @if(count($expParts) > 1)<em>{{ $expParts[1] }}</em>@endif
                         </h2>
                     @endif
-                    @if($hsExperience->subtitle)
+                    @if(!empty($hsExperience->content))
+                        @foreach(preg_split('/\n\s*\n/', trim($hsExperience->content)) as $expPara)
+                            <p class="rb-experience-description">{{ trim($expPara) }}</p>
+                        @endforeach
+                    @elseif($hsExperience->subtitle)
                         <p class="rb-experience-description">
                             {{ $hsExperience->subtitle }}
                         </p>
@@ -460,7 +464,11 @@
                     <div class="rb-products-copy">
                         @if($hsProducts->eyebrow)<p class="rb-eyebrow">{{ $hsProducts->eyebrow }}</p>@endif
                         @if($hsProducts->title)<h2>{{ $hsProducts->title }}</h2>@endif
-                        @if($hsProducts->content)<p>{{ $hsProducts->content }}</p>@endif
+                        @if($hsProducts->content)
+                            @foreach(preg_split('/\n\s*\n/', trim($hsProducts->content)) as $prodPara)
+                                <p>{{ trim($prodPara) }}</p>
+                            @endforeach
+                        @endif
 
                         @if($hsProducts->button_text && $resolveHomeHref($hsProducts->button_link))
                             <a class="rb-button rb-button--green" href="{{ $resolveHomeHref($hsProducts->button_link) }}">
