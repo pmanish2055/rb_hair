@@ -44,7 +44,12 @@
                                                         || ($section->page === 'about' && $section->section_key === 'pillars')
                                                         || ($section->page === 'careers' && $section->section_key === 'hero')
                                                         || ($section->page === 'product' && $section->section_key === 'badges');
-                                                    $showImage = $section->page === 'home' && in_array($section->section_key, ['welcome', 'products'], true);
+                                                    $showImage = ($section->page === 'home' && in_array($section->section_key, ['welcome', 'products'], true))
+                                                        || ($section->page === 'about' && in_array($section->section_key, ['hero', 'founders'], true));
+                                                    $sectionId = ($section->page ?? 'home') . ':' . $section->section_key;
+                                                    $showTitle = $sectionId !== 'about:hero';
+                                                    $showSubtitle = !in_array($sectionId, ['home:welcome', 'gallery:cta', 'contact:hero', 'contact:form', 'careers:listings', 'services:hero', 'service_categories:hero', 'products:hero', 'product_categories:hero', 'product:about', 'product:related', 'career_single:apply'], true);
+                                                    $showContent = in_array($sectionId, ['home:welcome', 'home:products', 'gallery:cta', 'product:about', 'about:hero'], true);
                                                 @endphp
                                                 <div class="form-group">
                                                     <label>Eyebrow (small heading above the title)</label>
@@ -52,24 +57,30 @@
                                                     <span class="text-danger">{{ $errors->first('eyebrow') }}</span>
                                                 </div>
 
+                                                @if($showTitle)
                                                 <div class="form-group">
                                                     <label>Title</label>
                                                     <input type="text" class="form-control" name="title" value="{{ old('title', $section->title) }}" maxlength="255">
                                                     <small class="form-text text-muted">Services: the last word is shown emphasized. Experience: the first sentence is plain and the rest is emphasized.</small>
                                                     <span class="text-danger">{{ $errors->first('title') }}</span>
                                                 </div>
+                                                @endif
 
+                                                @if($showSubtitle)
                                                 <div class="form-group">
                                                     <label>Subtitle / small text (this section's supporting line)</label>
                                                     <input type="text" class="form-control" name="subtitle" value="{{ old('subtitle', $section->subtitle) }}" maxlength="255">
                                                     <span class="text-danger">{{ $errors->first('subtitle') }}</span>
                                                 </div>
+                                                @endif
 
+                                                @if($showContent)
                                                 <div class="form-group">
                                                     <label>Description / Content</label>
                                                     <textarea class="form-control" name="content" rows="6">{{ old('content', $section->content) }}</textarea>
                                                     <span class="text-danger">{{ $errors->first('content') }}</span>
                                                 </div>
+                                                @endif
 
                                                 @if($showPoints)
                                                 <div class="form-group">

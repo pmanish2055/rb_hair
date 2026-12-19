@@ -1,12 +1,12 @@
 @extends('layouts.front-end.stitch', ['pagetitle' => $bredcrumb ?? 'About'])
 @section('content')
 @php
-  $heroImage = ($model && $model->bgimage) ? asset('uploads/Page/bg/'.$model->bgimage) : (($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : asset('uploads/Banner/slide-3_1554633350.jpg'));
-  $aboutImage = ($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : $heroImage;
-  $hours = $site_data->open_hours ?? '9:30 AM – 6:30 PM';
-  $cert = $site_data->cert_title ?? 'Australian certified hairdressers and senior dermal aestheticians.';
   $scAboutHero = $staticContents['about']['hero'] ?? null;
   $scAboutFounders = $staticContents['about']['founders'] ?? null;
+  $heroImage = optional($scAboutHero)->imageUrl() ?? (($model && $model->bgimage) ? asset('uploads/Page/bg/'.$model->bgimage) : (($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : ''));
+  $aboutImage = optional($scAboutFounders)->imageUrl() ?? (($model && $model->image) ? asset('uploads/Page/thumbnail/'.$model->image) : $heroImage);
+  $hours = $site_data->open_hours ?? '9:30 AM – 6:30 PM';
+  $cert = $site_data->cert_title ?? 'Australian certified hairdressers and senior dermal aestheticians.';
   $scAboutPillars = $staticContents['about']['pillars'] ?? null;
   $scAboutPillarsPoints = optional($scAboutPillars)->settings['points'] ?? [
       ['title' => 'Trained & Qualified', 'text' => 'Australian-qualified hairdressers and beauty therapists for haircuts, colour, and facials.'],
@@ -28,6 +28,7 @@
       </p>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        @if($heroImage)
         <div class="lg:col-span-8 relative rounded-xl overflow-hidden shadow-lg min-h-[420px]">
           <img alt="{{ $model->title ?? 'RB Hair & Beauty Lounge Interior' }}" class="w-full h-full object-cover" src="{{ $heroImage }}">
           <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-8">
@@ -36,6 +37,7 @@
             </p>
           </div>
         </div>
+        @endif
         <div class="lg:col-span-4 flex flex-col justify-between gap-5">
           <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container-highest shadow-sm">
             <span class="text-[12px] uppercase tracking-wider text-secondary font-semibold block mb-1">Open 7 Days</span>
@@ -61,9 +63,11 @@
   <section class="w-full py-20 lg:py-24 bg-surface-container-low">
     <div class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-5">
+        @if($aboutImage)
         <div class="aspect-[4/5] overflow-hidden rounded-xl shadow-lg bg-surface-container">
           <img alt="Mausami Rajbhandari Piya and Sandesh Rajbhandari" class="w-full h-full object-cover" src="{{ $aboutImage }}">
         </div>
+        @endif
       </div>
       <div class="lg:col-span-7">
          <p class="rb-eyebrow">{{ $scAboutFounders->eyebrow ?? 'Our Founders' }}</p>
