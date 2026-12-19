@@ -20,14 +20,16 @@ class HomepageSectionController extends Controller
 
     public function index()
     {
-        // Simplified management: only the five requested sections are listed.
+        // Simplified management: only the requested sections are listed.
         $visibleSections = [
             'home' => ['welcome', 'products', 'experience'],
             'about' => ['hero', 'founders'],
+            'contact' => ['hero'],
         ];
         $pageLabels = [
             'home' => 'Home Page',
             'about' => 'About Page',
+            'contact' => 'Contact Page',
         ];
 
         $grouped = HomepageSection::where(function ($query) use ($visibleSections) {

@@ -25,7 +25,7 @@
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="alert alert-info">
-                                        Manage only these five sections: Home — Welcome, Products Showcase and Experience; About — Hero Intro and Founders.
+                                        Manage only these six sections: Home — Welcome, Products Showcase and Experience; About — Hero Intro and Founders; Contact — Page Heading (with background image).
                                         Hero slides are managed under <a href="{{ route('banner.index') }}"><strong>Hero Section</strong></a>
                                         and movable page banners under <a href="{{ route('section-banner.index') }}"><strong>Page Banners</strong></a>.
                                         Deactivating a section hides it from the page immediately after saving.
