@@ -287,7 +287,7 @@
                     @endif
 
                     <div class="rb-welcome-copy">
-                        @if($hsWelcome->eyebrow)<p class="rb-eyebrow">{{ $hsWelcome->eyebrow }}</p>@endif
+                        @if($hsWelcome->eyebrow)<p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsWelcome->eyebrow }}</p>@endif
                         @if($hsWelcome->title)<h2>{{ $hsWelcome->title }}</h2>@endif
 
                         @if($hsWelcome->content)
@@ -297,9 +297,12 @@
                         @endif
 
                         @if($hsWelcome->button_text && $resolveHomeHref($hsWelcome->button_link))
-                            <a class="rb-text-link" href="{{ $resolveHomeHref($hsWelcome->button_link) }}">
-                                {{ $hsWelcome->button_text }}
-                                <span aria-hidden="true">→</span>
+                            <a class="rb-text-link" href="{{ $resolveHomeHref($hsWelcome->button_link) }}" style="display:inline-flex; flex-direction:column; align-items:flex-start; gap:4px;">
+                                <span style="display:inline-flex; align-items:center; gap:10px; font-size:11px; line-height:1; transform:none !important;">
+                                    {{ $hsWelcome->button_text }}
+                                    <span aria-hidden="true" style="font-size:18px;">→</span>
+                                </span>
+                                <span style="display:block; width:108px; height:1px; background:#0F9948; font-size:0; line-height:0; transform:none !important;"></span>
                             </a>
                         @endif
                     </div>
@@ -315,7 +318,7 @@
         <section class="rb-section rb-services-section" id="services">
             <div class="rb-container rb-services-layout">
                 <div class="rb-services-intro">
-                    @if($hsServices->eyebrow)<p class="rb-eyebrow">{{ $hsServices->eyebrow }}</p>@endif
+                    @if($hsServices->eyebrow)<p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsServices->eyebrow }}</p>@endif
 
                     @if($hsServices->title)
                         @php $svcParts = preg_split('/\s+/u', trim($hsServices->title)); $svcLast = array_pop($svcParts); @endphp
@@ -325,9 +328,12 @@
                     @endif
                     @if($hsServices->subtitle)<p>{{ $hsServices->subtitle }}</p>@endif
                     @if($hsServices->button_text && $resolveHomeHref($hsServices->button_link))
-                        <a class="rb-text-link" href="{{ $resolveHomeHref($hsServices->button_link) }}">
-                            {{ $hsServices->button_text }}
-                            <span aria-hidden="true">→</span>
+                        <a class="rb-text-link" href="{{ $resolveHomeHref($hsServices->button_link) }}" style="display:inline-flex; flex-direction:column; align-items:flex-start; gap:4px;">
+                            <span style="display:inline-flex; align-items:center; gap:10px; font-size:11px; line-height:1; transform:none !important;">
+                                {{ $hsServices->button_text }}
+                                <span aria-hidden="true" style="font-size:18px;">→</span>
+                            </span>
+                            <span style="display:block; width:118px; height:1px; background:#0F9948; font-size:0; line-height:0; transform:none !important;"></span>
                         </a>
                     @endif
                 </div>
@@ -370,7 +376,7 @@
         <section class="rb-section rb-experience-section" aria-labelledby="rb-experience-title">
             <div class="rb-container rb-experience-grid">
                 <div class="rb-experience-intro">
-                    @if($hsExperience->eyebrow)<p class="rb-eyebrow">{{ $hsExperience->eyebrow }}</p>@endif
+                    @if($hsExperience->eyebrow)<p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsExperience->eyebrow }}</p>@endif
 
                     @if($hsExperience->title)
                         @php $expParts = preg_split('/(?<=\.)\s+/u', trim($hsExperience->title), 2); @endphp
@@ -503,7 +509,7 @@
             <div class="rb-container">
                 <div class="rb-section-heading">
                     <div>
-                        @if($hsGallery->eyebrow)<p class="rb-eyebrow">{{ $hsGallery->eyebrow }}</p>@endif
+                        @if($hsGallery->eyebrow)<p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsGallery->eyebrow }}</p>@endif
                         @if($hsGallery->title)<h2>{{ $hsGallery->title }}</h2>@endif
                     </div>
 
@@ -612,11 +618,13 @@
     <div class="rb-container">
         <div class="rb-reviews-heading">
             <div>
-                @if($hsTestimonials->eyebrow)<p class="rb-eyebrow">{{ $hsTestimonials->eyebrow }}</p>@endif
+                @if($hsTestimonials->eyebrow)
+                    <p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsTestimonials->eyebrow }}</p>
+                @endif
                 @if($hsTestimonials->title)<h2>{{ $hsTestimonials->title }}</h2>@endif
             </div>
-
-            <div class="rb-reviews-summary">
+            <div class="rb-reviews-summary" style="margin-left:auto; text-align:right;">
+                <span style="display:block; color:#6c726b; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px;">Client Review</span>
                 @if($averageRating !== null)
                     <strong>
                         {{ number_format($averageRating, 1) }}
@@ -626,8 +634,6 @@
                         Average from {{ $ratedCount }}
                         {{ $ratedCount === 1 ? 'rated review' : 'rated reviews' }}
                     </span>
-                @else
-                    <span>{{ $testimonialItems->count() }} client reviews</span>
                 @endif
             </div>
         </div>
@@ -1415,13 +1421,14 @@
         position: relative;
         display: block;
         min-width: 0;
-        aspect-ratio: 1.25;
+        aspect-ratio: 4 / 5;
         overflow: hidden;
-        border-radius: 0;
+        border-radius: 18px;
         background: #d9dfd6;
         color: #fff;
         text-decoration: none;
         isolation: isolate;
+        box-shadow: 0 10px 28px rgba(20, 35, 25, 0.08);
     }
 
     .rb-service-card::before,
@@ -1699,7 +1706,8 @@
     .rb-gallery-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-auto-rows: 190px;
+        grid-auto-rows: 120px;
+        grid-auto-flow: dense;
         gap: 14px;
     }
 
@@ -1710,15 +1718,18 @@
         padding: 0;
         overflow: hidden;
         border: 0;
-        border-radius: 5px;
+        border-radius: 12px;
         background: var(--rb-cream);
         cursor: pointer;
         text-align: left;
     }
 
-    .rb-gallery-item:first-child {
-        grid-row: span 2;
-    }
+    .rb-gallery-item:nth-child(6n + 1) { grid-column: span 2; grid-row: span 3; }
+    .rb-gallery-item:nth-child(6n + 2) { grid-column: span 1; grid-row: span 2; }
+    .rb-gallery-item:nth-child(6n + 3) { grid-column: span 1; grid-row: span 3; }
+    .rb-gallery-item:nth-child(6n + 4) { grid-column: span 2; grid-row: span 2; }
+    .rb-gallery-item:nth-child(6n + 5) { grid-column: span 1; grid-row: span 2; }
+    .rb-gallery-item:nth-child(6n + 6) { grid-column: span 1; grid-row: span 2; }
 
     .rb-gallery-item img {
         width: 100%;
@@ -1911,6 +1922,7 @@
     min-width: 0;
     padding: 24px;
     border: 1px solid #e8e5dc;
+    border-top: 3px solid #0F9948;
     border-radius: 6px;
     background: #fff;
     transition: transform .2s ease, box-shadow .2s ease;
@@ -2235,6 +2247,7 @@
         .rb-welcome-photo {
             max-height: 560px;
             aspect-ratio: 1.2;
+            border-top-right-radius: 8px;
         }
 
         .rb-services-layout {
@@ -2426,13 +2439,16 @@
 
         .rb-gallery-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-auto-rows: 155px;
+            grid-auto-rows: 140px;
             gap: 10px;
         }
 
-        .rb-gallery-item:first-child {
-            grid-row: span 2;
-        }
+        .rb-gallery-item:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; }
+        .rb-gallery-item:nth-child(6n + 2),
+        .rb-gallery-item:nth-child(6n + 3),
+        .rb-gallery-item:nth-child(6n + 5),
+        .rb-gallery-item:nth-child(6n + 6) { grid-column: span 1; grid-row: span 2; }
+        .rb-gallery-item:nth-child(6n + 4) { grid-column: span 2; grid-row: span 2; }
 
         .rb-gallery-overlay {
             padding: 12px;

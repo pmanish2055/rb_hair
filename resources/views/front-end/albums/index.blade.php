@@ -33,9 +33,9 @@
     @endif
     <div class="relative max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
       <div class="max-w-3xl mb-8">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'DM Sans',sans-serif;">{{ $scGalleryHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
         <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $scGalleryHero->title ?? 'Gallery' }}</h1>
-        <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'Poppins',sans-serif;">{{ $scGalleryHero->subtitle ?? 'Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.' }}</p>
+        <p class="text-left text-[16px] sm:text-[17px] leading-[1.8] text-on-surface-variant max-w-2xl" style="font-family:'DM Sans',sans-serif;">{{ $scGalleryHero->subtitle ?? 'Real styles, real results — from fresh cuts and colour to keratin smoothing and beauty care, created at our Mortdale salon.' }}</p>
       </div>
 
       @if($albumList->count() > 0 || $imageTotal > 0 || $videoTotal > 0)
@@ -134,7 +134,7 @@
   <div class="absolute inset-0" id="gallery-lightbox-backdrop"></div>
   <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 sm:p-6">
     <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 pointer-events-none">
-      <span id="gallery-lightbox-counter" class="text-white/85 text-[13px] font-medium tracking-wide pointer-events-auto" style="font-family:'Poppins',sans-serif;"></span>
+      <span id="gallery-lightbox-counter" class="text-white/85 text-[13px] font-medium tracking-wide pointer-events-auto" style="font-family:'DM Sans',sans-serif;"></span>
     </div>
     <button type="button" id="gallery-lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/12 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center backdrop-blur-sm" aria-label="Previous image">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -147,8 +147,8 @@
         <img id="gallery-lightbox-img" src="" alt="" class="max-h-[76vh] w-auto max-w-full object-contain rounded-md shadow-2xl bg-black/20">
       </div>
       <figcaption class="mt-4 text-center">
-        <p id="gallery-lightbox-title" class="text-white text-[15px] font-medium" style="font-family:'Poppins',sans-serif;"></p>
-        <p id="gallery-lightbox-album" class="text-white/60 text-[12px] uppercase tracking-[0.1em] mt-1" style="font-family:'Poppins',sans-serif;"></p>
+        <p id="gallery-lightbox-title" class="text-white text-[15px] font-medium" style="font-family:'DM Sans',sans-serif;"></p>
+        <p id="gallery-lightbox-album" class="text-white/60 text-[12px] uppercase tracking-[0.1em] mt-1" style="font-family:'DM Sans',sans-serif;"></p>
       </figcaption>
     </figure>
     <button type="button" id="gallery-lightbox-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/12 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center backdrop-blur-sm" aria-label="Next image">

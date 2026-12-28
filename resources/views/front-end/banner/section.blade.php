@@ -115,7 +115,7 @@
                         <div class="text-[14.5px] md:text-[15.5px] leading-[1.75] prose max-w-none {{ $sbOnImage ? 'text-white/85' : 'text-on-surface-variant' }}">{!! $banner->content !!}</div>
                     @endif
                     @if($banner->button_text)
-                        <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'Poppins',sans-serif;">
+                        <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'DM Sans',sans-serif;">
                             {{ $banner->button_text }}
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
                         </a>
@@ -144,7 +144,7 @@
                         <div class="text-[14.5px] md:text-[15px] leading-[1.75] prose max-w-none" style="color:{{ $sbBodyColor }} !important;">{!! $banner->content !!}</div>
                     @endif
                     @if($banner->button_text)
-                        <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'Poppins',sans-serif;">
+                        <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'DM Sans',sans-serif;">
                             {{ $banner->button_text }}
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
                         </a>
@@ -170,7 +170,7 @@
                         <div class="text-[14px] md:text-[14.5px] leading-[1.75] prose max-w-none" style="color:{{ $sbBodyColor }} !important;">{!! $banner->content !!}</div>
                     @endif
                     @if($banner->button_text)
-                        <a href="{{ $sbButtonHref }}" class="mt-5 inline-flex items-center gap-2 px-6 py-3 min-h-[46px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'Poppins',sans-serif;">
+                        <a href="{{ $sbButtonHref }}" class="mt-5 inline-flex items-center gap-2 px-6 py-3 min-h-[46px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'DM Sans',sans-serif;">
                             {{ $banner->button_text }}
                             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
                         </a>
@@ -206,7 +206,7 @@
                     <div class="text-[14.5px] md:text-[15px] leading-[1.75] prose max-w-none" style="color:{{ $sbBodyColor }} !important;">{!! $banner->content !!}</div>
                 @endif
                 @if($banner->button_text)
-                    <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'Poppins',sans-serif;">
+                    <a href="{{ $sbButtonHref }}" class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 min-h-[48px] rounded-full text-[12px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 hover:-translate-y-px shadow-md" style="{{ $sbButtonStyle }}font-family:'DM Sans',sans-serif;">
                         {{ $banner->button_text }}
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
                     </a>

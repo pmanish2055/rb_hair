@@ -36,7 +36,7 @@
         <div class="rb-section-heading">
             <div>
                 @php $hsVideos = (isset($homepageSections) && $homepageSections instanceof \Illuminate\Support\Collection) ? $homepageSections->get('videos') : null; @endphp
-                <p class="rb-eyebrow">{{ $hsVideos->eyebrow ?? 'Watch · Learn · Be Inspired' }}</p>
+                <p class="rb-eyebrow no-line" style="letter-spacing:.1em !important;">{{ $hsVideos->eyebrow ?? 'Watch · Learn · Be Inspired' }}</p>
                 <h2>{{ $hsVideos->title ?? 'Inside the lounge, in motion' }}</h2>
             </div>
 
@@ -47,18 +47,14 @@
                         <span class="rb-link-arrow" aria-hidden="true">→</span>
                     </a>
                 @endif
-                <div class="rb-video-arrows">
-                    <button type="button" class="rb-video-arrow" id="rb-video-prev" aria-label="Previous videos" aria-controls="rb-video-grid">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    </button>
-                    <button type="button" class="rb-video-arrow" id="rb-video-next" aria-label="Next videos" aria-controls="rb-video-grid">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
-                </div>
             </div>
         </div>
 
-        <div id="rb-video-grid" class="rb-video-grid rb-video-track" tabindex="0" aria-label="Videos carousel">
+        <div class="rb-video-carousel-wrap" style="position:relative;">
+            <button type="button" class="rb-video-arrow rb-video-arrow-side rb-video-arrow-left" id="rb-video-prev" aria-label="Previous videos" aria-controls="rb-video-grid" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div id="rb-video-grid" class="rb-video-grid rb-video-track" tabindex="0" aria-label="Videos carousel">
             @foreach($videoList as $idx => $videoItem)
                 @php
                     $vEmbed = $videoItem->embedUrl();
@@ -159,6 +155,10 @@
 
                 </button>
             @endforeach
+            </div>
+            <button type="button" class="rb-video-arrow rb-video-arrow-side rb-video-arrow-right" id="rb-video-next" aria-label="Next videos" aria-controls="rb-video-grid" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
         </div>
 
         @if($videoPaginator && $videoPaginator->hasPages())
@@ -251,7 +251,7 @@
     .rb-videos-section {
         background: var(--rb-cream, #f6f4ee);
         color: var(--rb-ink, #242b25);
-        font-family: 'Poppins', sans-serif;
+        font-family: 'DM Sans', sans-serif;
         scroll-margin-top: 88px;
     }
 
@@ -614,7 +614,7 @@
         place-items: center;
         padding: 24px;
         opacity: 0;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'DM Sans', sans-serif;
         transition: opacity .25s ease;
     }
 

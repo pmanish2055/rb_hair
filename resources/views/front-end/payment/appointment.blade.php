@@ -12,7 +12,7 @@
 <section class="no-reveal w-full py-12 lg:py-20" style="background:linear-gradient(180deg,#F7F4EC 0%,#FBF8F1 100%);">
   <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
     <div class="text-center mb-10 lg:mb-12">
-      <span class="inline-flex items-center gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] font-semibold" style="color:#145C39;font-family:'Poppins',sans-serif;">
+      <span class="inline-flex items-center gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] font-semibold" style="color:#145C39;font-family:'DM Sans',sans-serif;">
         <span aria-hidden="true" class="h-px w-7" style="background-color:#D6C5A5;"></span>
         Secure Your Booking
         <span aria-hidden="true" class="h-px w-7" style="background-color:#D6C5A5;"></span>
@@ -80,7 +80,7 @@
     @else
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div class="lg:col-span-5 rounded-[22px] bg-white p-6 sm:p-8 shadow-[0_16px_45px_rgba(20,92,57,0.09)]" style="border:1px solid #EAE2D2;">
-          <span class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="color:#0F9948;font-family:'Poppins',sans-serif;">Booking Summary</span>
+          <span class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="color:#0F9948;font-family:'DM Sans',sans-serif;">Booking Summary</span>
           <h2 class="mt-2 mb-5" style="color:#145C39;">#{{ $booking->id }}</h2>
           <div class="space-y-3.5 text-[13.5px]" style="color:#292D29;">
             <div class="flex justify-between gap-4"><span style="color:#655D53;">Name</span><span class="font-semibold text-right">{{ $booking->name }}</span></div>
@@ -89,7 +89,7 @@
             <div class="flex justify-between gap-4"><span style="color:#655D53;">Time</span><span class="font-semibold text-right">{{ $booking->booking_time }}{{ $booking->booking_time_to ? ' – ' . $booking->booking_time_to : '' }}</span></div>
           </div>
           <div class="mt-6 pt-5 flex items-center justify-between gap-4" style="border-top:1px solid #F1EBDF;">
-            <span class="text-[12px] uppercase tracking-[0.12em] font-semibold" style="color:#145C39;font-family:'Poppins',sans-serif;">Deposit due</span>
+            <span class="text-[12px] uppercase tracking-[0.12em] font-semibold" style="color:#145C39;font-family:'DM Sans',sans-serif;">Deposit due</span>
             <span class="font-headline-sm text-[24px]" style="color:#0F9948;">{{ $amountLabel }}</span>
           </div>
           <p class="mt-4 text-left text-[12px] leading-relaxed" style="color:#655D53;">
@@ -107,7 +107,7 @@
           </p>
 
           <form id="stripe-payment-form" novalidate>
-            <span class="block text-[12px] font-semibold mb-2" style="color:#292D29;font-family:'Poppins',sans-serif;">Card Details</span>
+            <span class="block text-[12px] font-semibold mb-2" style="color:#292D29;font-family:'DM Sans',sans-serif;">Card Details</span>
             <div id="stripe-card-element" class="rounded-xl px-4 py-4" style="background:#FBF8F1;border:1px solid #D6C5A5;"></div>
             <div id="stripe-card-errors" class="hidden mt-3 rounded-lg px-4 py-3 text-[12.5px]" style="background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;" role="alert"></div>
 
@@ -178,7 +178,7 @@
     hidePostalCode: false,
     style: {
       base: {
-        fontFamily: "'Poppins', sans-serif",
+        fontFamily: "'DM Sans', sans-serif",
         fontSize: '15px',
         color: '#292D29',
         '::placeholder': { color: '#8A8175' }

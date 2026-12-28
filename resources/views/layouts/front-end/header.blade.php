@@ -63,12 +63,12 @@
         .rb-brand-fallback strong{font-family:'El Messiri',Georgia,serif;font-size:17px;}
         .rb-brand-fallback span{margin-top:3px;color:#737b73;font-size:8px;letter-spacing:.12em;text-transform:uppercase;}
         .rb-primary-nav{align-items:center;justify-content:center;gap:clamp(13px,1.45vw,22px);}
-        .rb-nav-link{position:relative;padding:8px 0;color:#5f675f;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;letter-spacing:.095em;text-decoration:none;text-transform:uppercase;transition:color .2s ease;}
+        .rb-nav-link{position:relative;padding:8px 0;color:#5f675f;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.095em;text-decoration:none;text-transform:uppercase;transition:color .2s ease;}
         .rb-nav-link::after{position:absolute;right:0;bottom:1px;left:0;height:2px;transform:scaleX(0);transform-origin:left;border-radius:2px;background:#0F9948;content:"";transition:transform .2s ease;}
         .rb-nav-link:hover,.rb-nav-link.is-active{color:#164b36;}
         .rb-nav-link:hover::after,.rb-nav-link.is-active::after{transform:scaleX(1);}
         .rb-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
-        .rb-header-booking{min-height:42px;align-items:center;justify-content:center;gap:13px;padding:0 17px;border:1px solid #164b36;border-radius:4px;background:#164b36;color:#fff !important;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;transition:background .2s ease,transform .2s ease;}
+        .rb-header-booking{min-height:42px;align-items:center;justify-content:center;gap:13px;padding:0 17px;border:1px solid #164b36;border-radius:4px;background:#164b36;color:#fff !important;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;transition:background .2s ease,transform .2s ease;}
         .rb-header-booking:hover{transform:translateY(-1px);background:#0F9948;}
         .rb-booking-arrow{font-size:15px;line-height:1;}
         .rb-mobile-toggle{display:inline-grid;width:42px;height:42px;padding:0;place-items:center;border:1px solid #e4e9e3;border-radius:5px;background:#fff;color:#164b36;cursor:pointer;transition:background .2s ease,border-color .2s ease;}
@@ -77,11 +77,11 @@
         .rb-mobile-panel{position:absolute;top:100%;right:0;left:0;border-top:1px solid #edf0eb;background:rgba(255,255,255,.98);box-shadow:0 18px 30px rgba(22,45,32,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
         .rb-mobile-panel-inner{width:min(calc(100% - 34px),700px);margin-inline:auto;padding:10px 0 20px;}
         .rb-mobile-navigation{display:flex;flex-direction:column;}
-        .rb-mobile-nav-link{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #edf0eb;color:#535e55;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-decoration:none;text-transform:uppercase;transition:color .2s ease,padding .2s ease;}
+        .rb-mobile-nav-link{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #edf0eb;color:#535e55;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;text-decoration:none;text-transform:uppercase;transition:color .2s ease,padding .2s ease;}
         .rb-mobile-nav-link > span:last-child{color:#98a398;font-size:15px;}
         .rb-mobile-nav-link:hover,.rb-mobile-nav-link.is-active{padding-left:4px;color:#164b36;}
         .rb-mobile-nav-link.is-active > span:last-child{color:#0F9948;}
-        .rb-mobile-booking{display:flex;min-height:46px;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:0 16px;border-radius:4px;background:#164b36;color:#fff !important;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-decoration:none;text-transform:uppercase;}
+        .rb-mobile-booking{display:flex;min-height:46px;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:0 16px;border-radius:4px;background:#164b36;color:#fff !important;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-decoration:none;text-transform:uppercase;}
         .rb-mobile-booking:hover{background:#0F9948;}
         @media (min-width:1024px){
             .rb-header-inner{height:72px;grid-template-columns:minmax(170px,1fr) auto minmax(170px,1fr);gap:20px;}
@@ -130,7 +130,7 @@
             @foreach($navigationItems as $item)
               <a class="rb-mobile-nav-link {{ $item['active'] ? 'is-active' : '' }}" href="{{ $item['url'] }}" @if($item['active']) aria-current="page" @endif>
                 <span>{{ $item['label'] }}</span>
-                <span aria-hidden="true">↗</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
               </a>
             @endforeach
           </nav>

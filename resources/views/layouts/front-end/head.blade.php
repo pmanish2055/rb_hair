@@ -21,7 +21,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&amp;family=Playfair+Display:wght@400;500;600;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&amp;family=Playfair+Display:wght@400;500;600;700&amp;family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
 
     <script id="tailwind-config">
@@ -56,8 +56,8 @@
                     },
                     fontFamily: {
                         "headline": ["'El Messiri'", "sans-serif"],
-                        "body": ["'Poppins'", "sans-serif"],
-                        "label": ["'Poppins'", "sans-serif"]
+                        "body": ["'DM Sans'", "sans-serif"],
+                        "label": ["'DM Sans'", "sans-serif"]
                     },
                     borderRadius: {
                         "DEFAULT": "0.25rem",
@@ -85,7 +85,7 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             background: #F7F4EC;
             color: #292D29;
         }
@@ -261,7 +261,7 @@
         .prose p,
         .prose li,
         .prose span {
-            font-family: 'Poppins', sans-serif !important;
+            font-family: 'DM Sans', sans-serif !important;
         }
 
         h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
@@ -269,10 +269,10 @@
         }
 
         header nav a,
-        header nav a span,
+        header nav a span:not(.material-symbols-outlined),
         #stitch-mobile-nav a,
-        #stitch-mobile-nav a span {
-            font-family: 'Poppins', sans-serif !important;
+        #stitch-mobile-nav a span:not(.material-symbols-outlined) {
+            font-family: 'DM Sans', sans-serif !important;
         }
 
         main p,
@@ -494,8 +494,8 @@
             position: relative;
             padding: 8px 0;
             color: #5f675f;
-            font-family: 'Poppins', sans-serif;
-            font-size: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: .095em;
             text-decoration: none;
@@ -520,11 +520,18 @@
         .rb-nav-link:hover,
         .rb-nav-link.is-active {
             color: #164b36;
+            font-weight: 700;
         }
 
         .rb-nav-link:hover::after,
         .rb-nav-link.is-active::after {
             transform: scaleX(1);
+        }
+
+        .rb-nav-link.rb-nav-home::after,
+        .rb-nav-link.rb-nav-home.is-active::after,
+        .rb-nav-link.rb-nav-home:hover::after {
+            transform: scaleX(0);
         }
 
         .rb-header-actions {
@@ -544,7 +551,7 @@
             border-radius: 4px;
             background: #164b36;
             color: #ffffff !important;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             font-size: 10px;
             font-weight: 600;
             letter-spacing: .08em;
@@ -603,7 +610,8 @@
         .rb-mobile-panel-inner {
             width: min(calc(100% - 34px), 700px);
             margin-inline: auto;
-            padding: 10px 0 20px;
+            padding: 24px 0 28px;
+            min-height: 60vh;
         }
 
         .rb-mobile-navigation {
@@ -613,16 +621,16 @@
 
         .rb-mobile-nav-link {
             display: flex;
-            min-height: 48px;
+            min-height: 52px;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
             border-bottom: 1px solid #edf0eb;
             color: #535e55;
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
             font-weight: 600;
-            letter-spacing: .1em;
+            letter-spacing: .06em;
             text-decoration: none;
             text-transform: uppercase;
             transition: color .2s ease, padding .2s ease;
@@ -637,6 +645,7 @@
         .rb-mobile-nav-link.is-active {
             padding-left: 4px;
             color: #164b36;
+            font-weight: 700;
         }
 
         .rb-mobile-nav-link.is-active > span:last-child {
@@ -654,10 +663,10 @@
             border-radius: 4px;
             background: #164b36;
             color: #ffffff !important;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             font-size: 10px;
             font-weight: 600;
-            letter-spacing: .1em;
+            letter-spacing: .06em;
             text-decoration: none;
             text-transform: uppercase;
         }
@@ -817,7 +826,7 @@
         {{-- Top info bar --}}
         <div class="rb-topbar">
             <div class="rb-topbar-inner">
-                <span>{{ $topbarAddress }}</span>
+                <span class="tracking-tight">{{ $topbarAddress }}</span>
                 <span class="rb-topbar-sep">|</span>
                 <a href="{{ $topbarPhoneHref }}">{{ $topbarPhone }}</a>
             </div>
@@ -852,7 +861,7 @@
                         <button type="button" id="notice-next"
                             class="w-9 h-9 flex items-center justify-center rounded hover:bg-white/10 transition-colors flex-shrink-0"
                             aria-label="Next notice">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                         </button>
                     @endif
                 </div>
@@ -877,7 +886,7 @@
 
                 <nav class="rb-primary-nav hidden lg:flex" aria-label="Primary navigation">
                     @foreach($navigationItems as $item)
-                        <a class="rb-nav-link {{ $item['active'] ? 'is-active' : '' }}"
+                        <a class="rb-nav-link {{ $item['active'] ? 'is-active' : '' }} {{ $item['label'] === 'Home' ? 'rb-nav-home' : '' }}"
                            href="{{ $item['url'] }}"
                            @if($item['active']) aria-current="page" @endif>
                             {{ $item['label'] }}
@@ -909,7 +918,7 @@
                                href="{{ $item['url'] }}"
                                @if($item['active']) aria-current="page" @endif>
                                 <span>{{ $item['label'] }}</span>
-                                <span aria-hidden="true">↗</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
                             </a>
                         @endforeach
                     </nav>

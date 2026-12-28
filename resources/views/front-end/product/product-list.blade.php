@@ -15,7 +15,7 @@
       <div class="absolute inset-0" style="background-color:rgba(251,248,241,{{ (optional($scProductsHero)->settings['bg_opacity'] ?? 35) / 100 }});" aria-hidden="true"></div>
     @endif
     <div class="relative max-w-7xl mx-auto px-6 md:px-10">
-      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">{{ $scProductsHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
+      <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'DM Sans',sans-serif;">{{ $scProductsHero->eyebrow ?? 'RB Hair & Beauty Lounge' }}</span>
       <h1 class="font-headline-xl text-[40px] sm:text-[48px] lg:text-[56px] leading-[1.1] text-primary font-semibold mb-8" style="font-family:'El Messiri',sans-serif;">{{ $scProductsHero->title ?? 'Products' }}</h1>
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">

@@ -57,7 +57,7 @@
 
       <!-- Details -->
       <div class="lg:col-span-7">
-        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'Poppins',sans-serif;">RB Hair &amp; Beauty Lounge</span>
+        <span class="text-[12px] uppercase tracking-widest text-secondary font-semibold block mb-3" style="font-family:'DM Sans',sans-serif;">RB Hair &amp; Beauty Lounge</span>
         <h1 class="font-headline-xl text-[34px] sm:text-[40px] lg:text-[46px] leading-[1.12] text-primary font-semibold mb-4" style="font-family:'El Messiri',sans-serif;">{{ $product->title }}</h1>
 
         @if(count($cats))

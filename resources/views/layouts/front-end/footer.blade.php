@@ -9,7 +9,7 @@
         .rb-footer {
             background: #102f24;
             color: #fff;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
         }
 
         .rb-footer * {
@@ -188,7 +188,7 @@
             border-radius: 5px;
             background: rgba(255, 255, 255, .08);
             color: #fff;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             font-size: 12px;
             transition: border-color .2s ease, background .2s ease;
         }
@@ -212,7 +212,7 @@
             background: #0F9948;
             color: #ffffff;
             cursor: pointer;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: .12em;

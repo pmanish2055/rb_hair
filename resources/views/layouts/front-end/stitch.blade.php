@@ -12,6 +12,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <style>
@@ -197,7 +198,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     font-family: 'Inter', Arial, sans-serif !important;
   }
   h1 *, h2 *, h3 *, h4 *, h5 *, h6 * { font-family: Georgia, serif !important; }
-  header nav a, header nav a span, #stitch-mobile-nav a, #stitch-mobile-nav a span { font-family: 'Inter', Arial, sans-serif !important; }
+  header nav a, header nav a span:not(.material-symbols-outlined), #stitch-mobile-nav a, #stitch-mobile-nav a span:not(.material-symbols-outlined) { font-family: 'Inter', Arial, sans-serif !important; }
 
   /* Brand palette: deep green headings, warm body copy */
   main h1, main h2, main h3, main h4, main h5, main h6,
@@ -320,6 +321,8 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     background: var(--green);
   }
   .rb-eyebrow { display: flex; align-items: center; gap: 12px; }
+  .rb-eyebrow.no-line::before { display: none; }
+  .rb-eyebrow.no-line { gap: 0; }
   h2[data-editorial-kicker]::before {
     content: attr(data-editorial-kicker);
     width: max-content;
@@ -367,7 +370,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
 
   body, .font-body-sm, .font-body-md, .font-body-lg, .font-label-sm, .font-label-md, .font-label-lg,
   p, a, span, li, button, input, textarea, select, label, div,
-  header nav a, header nav a span, #stitch-mobile-nav a, #stitch-mobile-nav a span {
+  header nav a, header nav a span:not(.material-symbols-outlined), #stitch-mobile-nav a, #stitch-mobile-nav a span:not(.material-symbols-outlined) {
     font-family: 'Inter', Arial, sans-serif !important;
   }
   h1, h3, h4, h5, h6, .font-headline-xl, .font-headline-lg, .font-headline-md, .font-headline-sm {
@@ -496,19 +499,19 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
 @php
     $site_data = $site_data ?? $siteSettings ?? \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1);
 
-    $navBase = 'rb-nav-link group relative inline-flex items-center h-full text-[14px] font-medium tracking-[0.04em] transition-colors duration-300';
+    $navBase = 'rb-nav-link group relative inline-flex items-center h-full text-[15px] font-medium tracking-[0.04em] transition-colors duration-300';
 
     $navActive = function ($name) use ($navBase) {
         return $navBase . ' ' . (
             request()->routeIs($name)
-                ? 'text-[#087A3C] is-active'
+                ? 'text-[#087A3C] is-active !font-bold'
                 : 'text-[#343A35] hover:text-[#087A3C]'
         );
     };
 
     $galleryActive = $navBase . ' ' . (
         request()->is('albums*')
-            ? 'text-[#087A3C] is-active'
+            ? 'text-[#087A3C] is-active !font-bold'
             : 'text-[#343A35] hover:text-[#087A3C]'
     );
 @endphp
@@ -525,7 +528,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     <nav class="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Primary navigation">
       <a class="{{ $navActive('home.index') }}" href="{{ route('home.index') }}" @if(request()->routeIs('home.index')) aria-current="page" @endif>
         <span>Home</span>
-        <span class="absolute left-0 -bottom-1 h-[1.5px] rounded-full bg-primary/80 transition-all duration-300 ease-out {{ request()->routeIs('home.index') ? 'w-full opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-70' }}"></span>
+        <span class="absolute left-0 -bottom-1 h-[1.5px] rounded-full bg-primary/80 transition-all duration-300 ease-out w-0 opacity-0 group-hover:w-full group-hover:opacity-70"></span>
       </a>
       <a class="{{ $navActive('about.index') }}" href="{{ route('about.index') }}" @if(request()->routeIs('about.index')) aria-current="page" @endif>
         <span>About</span>
@@ -563,21 +566,21 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     </div>
   </div>
 
-  <div id="stitch-mobile-nav" class="hidden lg:hidden border-t border-surface-container-highest/60 origin-top" style="background-color:#ffffff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-5 py-3">
+  <div id="stitch-mobile-nav" class="hidden lg:hidden border-t border-surface-container-highest/60 origin-top" style="background-color:#ffffff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-height: 60vh;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-5 py-6">
       <nav class="flex flex-col" aria-label="Mobile navigation">
         @php
-          $mBase = 'mobile-nav-link flex items-center justify-between py-3 text-[11px] uppercase tracking-[0.14em] border-b border-surface-container-high/40 transition-all duration-200';
-          $mOn = 'text-primary font-semibold';
+          $mBase = 'mobile-nav-link flex items-center justify-between py-3 text-[13px] font-semibold uppercase tracking-[0.08em] border-b border-surface-container-high/40 transition-all duration-200';
+          $mOn = 'text-primary font-bold';
           $mOff = 'text-[#292D29]/80 hover:text-primary';
         @endphp
-        <a class="{{ $mBase }} {{ request()->routeIs('home.index') ? $mOn : $mOff }}" href="{{ route('home.index') }}"><span>Home</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->routeIs('about.index') ? $mOn : $mOff }}" href="{{ route('about.index') }}"><span>About</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->routeIs('services') ? $mOn : $mOff }}" href="{{ route('services') }}"><span>Services</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->routeIs('productList') ? $mOn : $mOff }}" href="{{ route('productList') }}"><span>Products</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->is('albums*') ? $mOn : $mOff }}" href="{{ url('albums') }}"><span>Gallery</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->routeIs('careers.index') ? $mOn : $mOff }}" href="{{ route('careers.index') }}"><span>Careers</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
-        <a class="{{ $mBase }} {{ request()->routeIs('contact-us.index') ? $mOn : $mOff }}" href="{{ route('contact-us.index') }}" style="border-bottom-width:0;"><span>Contact</span><span class="material-symbols-outlined text-[14px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('home.index') ? $mOn : $mOff }}" href="{{ route('home.index') }}"><span>Home</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('about.index') ? $mOn : $mOff }}" href="{{ route('about.index') }}"><span>About</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('services') ? $mOn : $mOff }}" href="{{ route('services') }}"><span>Services</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('productList') ? $mOn : $mOff }}" href="{{ route('productList') }}"><span>Products</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->is('albums*') ? $mOn : $mOff }}" href="{{ url('albums') }}"><span>Gallery</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('careers.index') ? $mOn : $mOff }}" href="{{ route('careers.index') }}"><span>Careers</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
+        <a class="{{ $mBase }} {{ request()->routeIs('contact-us.index') ? $mOn : $mOff }}" href="{{ route('contact-us.index') }}" style="border-bottom-width:0;"><span>Contact</span><span class="material-symbols-outlined text-[20px] opacity-40">chevron_right</span></a>
       </nav>
       <div class="mt-3 pt-1 pb-1">
         <a class="inline-flex w-full items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-5 py-3 min-h-[44px] text-[11px] uppercase tracking-[0.16em] font-semibold rounded-[4px] shadow-sm transition-all duration-300" href="{{ route('appointment') }}">Book Appointment</a>
@@ -612,9 +615,9 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     $fHasSocial = !empty($site_data->facebook) || !empty($site_data->instagram) || !empty($site_data->youtube);
 
     // Reusable inline style strings
-    $sLabel   = "display:block;margin:0 0 6px;color:#d6c18e;font-family:'Poppins',sans-serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;";
+    $sLabel   = "display:block;margin:0 0 6px;color:#d6c18e;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;";
     $sHeading = "margin:0 0 22px;color:#ffffff;font-family:'El Messiri',Georgia,serif;font-size:20px;font-weight:600;line-height:1.2;";
-    $sText    = "margin:0;color:rgba(255,255,255,.72);font-family:'Poppins',sans-serif;font-size:13px;line-height:1.75;text-align:left;";
+    $sText    = "margin:0;color:rgba(255,255,255,.72);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.75;text-align:left;";
     $sLink    = "color:rgba(255,255,255,.72);text-decoration:none;transition:color .2s ease;overflow-wrap:anywhere;";
     $sSocial  = "display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;color:rgba(255,255,255,.85);text-decoration:none;transition:all .2s ease;";
 
@@ -622,7 +625,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
     $hoverSocial  = "onmouseover=\"this.style.background='#eef1df';this.style.color='#102f24';this.style.borderColor='#eef1df';this.style.transform='translateY(-2px)'\" onmouseout=\"this.style.background='transparent';this.style.color='rgba(255,255,255,.85)';this.style.borderColor='rgba(255,255,255,.14)';this.style.transform='none'\"";
 @endphp
 
-<footer class="no-reveal" style="position:relative;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 90% 0%, rgba(15,153,72,.16), transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, rgba(214,193,142,.08), transparent 70%), #0f2a1f;color:rgba(255,255,255,.72);font-family:'Poppins',sans-serif;">
+<footer class="no-reveal" style="position:relative;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 90% 0%, rgba(15,153,72,.16), transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, rgba(214,193,142,.08), transparent 70%), #0f2a1f;color:rgba(255,255,255,.72);font-family:'DM Sans',sans-serif;">
     <div style="width:min(calc(100% - 40px),1220px);margin:0 auto;">
 
         {{-- Main grid --}}
@@ -716,7 +719,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
                     </p>
 
                     <a href="{{ route('appointment') }}"
-                       style="display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-radius:4px;background:#eef1df;color:#102f24;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-decoration:none;text-transform:uppercase;transition:background .2s ease,transform .2s ease;box-sizing:border-box;"
+                       style="display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-radius:4px;background:#eef1df;color:#102f24;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-decoration:none;text-transform:uppercase;transition:background .2s ease,transform .2s ease;box-sizing:border-box;"
                        onmouseover="this.style.background='#ffffff';this.style.transform='translateY(-2px)'"
                        onmouseout="this.style.background='#eef1df';this.style.transform='none'">
                         <span>Book appointment</span>
@@ -736,7 +739,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
         </div>
 
         {{-- Bottom bar --}}
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:22px 0 26px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);font-family:'Poppins',sans-serif;font-size:11px;letter-spacing:.03em; text-[12px]">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:22px 0 26px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:.03em; text-[12px]">
             <span>&copy; {{ date('Y') }} RB Hair &amp; Beauty Lounge. All rights reserved.</span>
             <span>
                 Developed by
