@@ -9,3 +9,8 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+# Runtime uploads (managed via admin panel / deploy, not git)
+/public/uploads/
+# Local/generated artifacts
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
