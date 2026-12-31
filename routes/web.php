@@ -14,6 +14,12 @@
 //Auth::routes();
 
 Route::get('/clear', function() {
+    $token = env('CLEAR_CACHE_TOKEN');
+    $isLocal = in_array(request()->ip(), ['127.0.0.1', '::1'], true);
+
+    if (!$isLocal && (!$token || !hash_equals($token, (string) request('token', '')))) {
+        abort(403);
+    }
 
    Artisan::call('cache:clear');
    Artisan::call('config:clear');
