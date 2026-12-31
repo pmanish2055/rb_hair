@@ -189,6 +189,22 @@
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="col-md-12">
+                                                    <p>
+                                                        Appointment Status:
+                                                        @if(($client->appointment_status ?? null) === 'completed')
+                                                            <span class="badge badge-success">Completed</span>
+                                                            @if(!empty($client->completed_at))<span class="text-muted">({{ date('d M Y, g:i A', strtotime($client->completed_at)) }})</span>@endif
+                                                        @elseif(($client->appointment_status ?? null) === 'confirmed' || ($client->is_approved ?? '') === 'yes')
+                                                            <span class="badge badge-info">Confirmed</span>
+                                                        @else
+                                                            <span class="badge badge-warning">Pending</span>
+                                                        @endif
+                                                        <span class="text-muted">· Payment: {{ ($client->payment_status ?? '') === 'paid' ? 'Paid' : 'Unpaid' }}</span>
+                                                    </p>
+                                                    @if(($client->appointment_status ?? null) === 'completed')
+                                                        <a href="{{ route('reservation.reopen', $client->id) }}" class="btn btn-warning btn-sm m-t-5"><i class="fas fa-undo"></i> Reopen Booking</a>
+                                                        <br><br>
+                                                    @endif
                                                     @if($client->is_booked == "yes" && $client->is_approved == "yes")
                                                     <a class="btn btn-primary m-t-5" data-toggle="collapse" href="#receivedInfo" role="button" aria-expanded="false" aria-controls="receivedInfo">It is Booked Now Click Here</a>
                                                     <br><br>
@@ -235,6 +251,8 @@
                                                         </div>
                                                     </form>
                                                     {{-- end of receiving booking --}}
+                                                    <a href="{{ route('reservation.complete', $client->id) }}" class="btn btn-success m-t-5"><i class="fas fa-check-double"></i> Mark as Completed (service done)</a>
+                                                    <br><br>
                                                     @else
                                                     {{-- Acceptance Of Booking --}}
                                                     <span type="button" class="btn btn-info"  data-toggle="modal" data-target="#acceptModal">Approve Booking <i class="fas fa-check"></i></span>

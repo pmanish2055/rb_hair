@@ -330,6 +330,8 @@ $router->get('product/{id}/edit', ['uses' => 'SuperAdmin\Product\ProductControll
      $router->post('reservation/send/mail', ['uses' => 'SuperAdmin\Reservation\ReservationController@sendMail'])->name('reservation.send.mail')->middleware('permission:bookings.manage');
     $router->get('reservation/{id}/destroy', ['uses' => 'SuperAdmin\Reservation\ReservationController@destroy'])->name('reservation.destroy')->middleware('permission:bookings.manage');
     $router->get('reservation/{id}/approve', ['uses' => 'SuperAdmin\Reservation\ReservationController@accept'])->name('reservation.approve')->middleware('permission:bookings.manage');
+    $router->get('reservation/{id}/complete', ['uses' => 'SuperAdmin\Reservation\ReservationController@complete'])->name('reservation.complete')->middleware('permission:bookings.manage');
+    $router->get('reservation/{id}/reopen', ['uses' => 'SuperAdmin\Reservation\ReservationController@reopen'])->name('reservation.reopen')->middleware('permission:bookings.manage');
     $router->post('reservation/{id}/change-date', ['uses' => 'SuperAdmin\Reservation\ReservationController@changeDate', 'as' => 'reservation.changeDate'])->middleware('permission:bookings.manage');
     $router->get('reservation/{id}/decline', ['uses' => 'SuperAdmin\Reservation\ReservationController@reject'])->name('reservation.decline')->middleware('permission:bookings.manage');
     $router->post('reservation/{id}/received', ['uses' => 'SuperAdmin\Reservation\ReservationController@receive'])->name('reservation.received')->middleware('permission:bookings.manage');

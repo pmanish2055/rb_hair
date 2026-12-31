@@ -276,6 +276,7 @@ class ReservationController extends Controller
         $model->is_booked = "yes";
         $model->is_approved = "yes";
         $model->is_read = "yes";
+        $model->appointment_status = "confirmed";
         $model->save();
         
         $subject_content = "Your booking has been confirmed. Please visit us by " . $model->booking_time . 
@@ -333,6 +334,28 @@ class ReservationController extends Controller
 
          // NEWLY EDITED
          return redirect()->route('staff-reservation');
+    }
+
+     public function complete($id)
+    {
+        $model = Reservation::findOrFail($id);
+        $model->appointment_status = 'completed';
+        $model->completed_at = now();
+        $model->save();
+
+        Toastr::success('Booking marked as completed', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->route('reservation.further.details', $id);
+    }
+
+     public function reopen($id)
+    {
+        $model = Reservation::findOrFail($id);
+        $model->appointment_status = 'confirmed';
+        $model->completed_at = null;
+        $model->save();
+
+        Toastr::success('Booking reopened as confirmed', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        return redirect()->route('reservation.further.details', $id);
     }
 
      public function receive($id)

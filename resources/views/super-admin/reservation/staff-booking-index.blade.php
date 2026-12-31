@@ -71,7 +71,7 @@
                                             <span class="booking-stat-label">Paid</span>
                                         </div>
                                         <div class="booking-stat">
-                                            <span class="booking-stat-value" style="font-size:11px;line-height:1.5;padding-top:4px;"><span style="color:#16a34a;">&#9632;</span> Approved &amp; Paid<br><span style="color:#16a34a;">&#9632;</span> Approved (unpaid)<br><span style="color:#3b82f6;">&#9632;</span> Pending</span>
+                                            <span class="booking-stat-value" style="font-size:11px;line-height:1.5;padding-top:4px;"><span style="color:#334155;">&#9632;</span> Completed<br><span style="color:#16a34a;">&#9632;</span> Approved &amp; Paid<br><span style="color:#0e9f6e;">&#9632;</span> Approved (unpaid)<br><span style="color:#3b82f6;">&#9632;</span> Pending</span>
                                         </div>
                                     </div>
                                 </div>
@@ -312,9 +312,10 @@
                     }
                     $service = trim($task->categories . ($task->sub_categories ? ' · ' . $task->sub_categories : ''));
                     $isApproved = ($task->is_approved ?? '') === 'yes';
+                    $isCompleted = ($task->appointment_status ?? '') === 'completed';
                     $isPaid = ($task->payment_status ?? '') === 'paid';
                     $payLabel = $isPaid ? ('Paid' . (!empty($task->paid_at) ? ' ' . date('d M, g:i A', strtotime($task->paid_at)) : '')) : 'Unpaid';
-                    $title = ($task->name ?: ('Booking #' . $task->id)) . ($isApproved ? ' ✓ Approved' : '');
+                    $title = ($task->name ?: ('Booking #' . $task->id)) . ($isCompleted ? ' ✓ Completed' : ($isApproved ? ' ✓ Approved' : ''));
                 @endphp
                 @if($bookingDate)
                 {
@@ -329,11 +330,12 @@
                         staff: @json($staffNames[$task->stylist_id] ?? ''),
                         time: @json(trim(date('g:i A', strtotime($startTime)) . ' – ' . date('g:i A', strtotime($endTime)))),
                         approved: @json($isApproved),
+                        completed: @json($isCompleted),
                         payment: @json($payLabel),
                         bookingDate: @json(date('d M Y', strtotime($bookingDate)))
                     },
-                    backgroundColor: '{{ $isApproved ? ($isPaid ? '#16a34a' : '#0e9f6e') : '#3b82f6' }}',
-                    borderColor: '{{ $isApproved ? ($isPaid ? '#15803d' : '#047857') : '#2563eb' }}',
+                    backgroundColor: '{{ $isCompleted ? '#334155' : ($isApproved ? ($isPaid ? '#16a34a' : '#0e9f6e') : '#3b82f6') }}',
+                    borderColor: '{{ $isCompleted ? '#1e293b' : ($isApproved ? ($isPaid ? '#15803d' : '#047857') : '#2563eb') }}',
                     textColor: '#ffffff'
                 },
                 @endif
@@ -341,11 +343,11 @@
             ],
             eventDidMount: function(info) {
                 var props = info.event.extendedProps || {};
-                var details = [props.bookingDate, props.time, props.staff ? 'Staff: ' + props.staff : '', props.service, props.approved ? 'Approved ✓' : 'Approval: Pending', 'Payment: ' + (props.payment || 'Unpaid')];
+                var details = [props.bookingDate, props.time, props.staff ? 'Staff: ' + props.staff : '', props.service, props.completed ? 'Completed ✓' : (props.approved ? 'Approved ✓' : 'Approval: Pending'), 'Payment: ' + (props.payment || 'Unpaid')];
                 info.el.setAttribute('title', info.event.title + (details.filter(Boolean).length ? '\n' + details.filter(Boolean).join('\n') : ''));
                 var titleEl = info.el.querySelector('.fc-event-title');
                 if (titleEl) {
-                    titleEl.textContent = titleEl.textContent + (props.approved ? ' ✓' : '') + ' · ' + (props.payment || 'Unpaid');
+                    titleEl.textContent = titleEl.textContent + (props.completed ? ' ✓ Done' : (props.approved ? ' ✓' : '')) + ' · ' + (props.payment || 'Unpaid');
                 }
                 var timeEl = info.el.querySelector('.fc-event-time');
                 if (timeEl) {

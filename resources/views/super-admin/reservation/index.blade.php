@@ -55,9 +55,10 @@
                                                 @forelse($reservations as $k => $booking)
                                                 @php
                                                     $staff = $booking->stylist_id ? \App\Models\Model\SuperAdmin\Staff\Staff::find($booking->stylist_id) : null;
-                                                    $status = strtolower($booking->is_approved ?? $booking->status ?? 'pending');
+                                                    $status = strtolower($booking->appointment_status ?? '') ?: strtolower($booking->is_approved ?? $booking->status ?? 'pending');
                                                     $badge = 'badge-secondary';
-                                                    if (in_array($status, ['yes','approved','active','confirmed'])) $badge = 'badge-success';
+                                                    if ($status === 'completed') $badge = 'badge-dark';
+                                                    elseif (in_array($status, ['yes','approved','active','confirmed'])) $badge = 'badge-success';
                                                     elseif (in_array($status, ['no','pending'])) $badge = 'badge-warning';
                                                     elseif (in_array($status, ['cancelled','canceled','rejected'])) $badge = 'badge-danger';
                                                 @endphp
