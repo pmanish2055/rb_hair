@@ -294,8 +294,13 @@ class ReservationController extends Controller
 
         // Clients::confirmBooking($data);
 
-        app(EmailService::class)->send('booking_confirmation', $data['email'], $data, ['subject' => 'Booking Confirmation', 'legacy_view' => 'emails.confirm-booking-mail']);
-        Toastr::success('Confirmation Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        try {
+            app(EmailService::class)->send('booking_confirmation', $data['email'], $data, ['subject' => 'Booking Confirmation', 'legacy_view' => 'emails.confirm-booking-mail']);
+            Toastr::success('Confirmation Mail Sent successfully', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Booking confirmation email failed for reservation ' . $id . ': ' . $e->getMessage());
+            Toastr::success('Booking approved. Confirmation email could not be sent (check the email logs).', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        }
         return redirect()->route('staff-reservation');
     }
      public function reject($id)
@@ -315,9 +320,13 @@ class ReservationController extends Controller
             'sub_categories' => $model->sub_categories,
             'booking_time' => $model->booking_time,
         );
-        app(EmailService::class)->send('booking_cancellation', $data['email'], $data, ['subject' => 'Booking Cancellation']); 
+        try {
+            app(EmailService::class)->send('booking_cancellation', $data['email'], $data, ['subject' => 'Booking Cancellation']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Booking cancellation email failed for reservation ' . $id . ': ' . $e->getMessage());
+        }
         $this->reservation->delete($id);
-        Toastr::info('Cancellation Mail Sent successfully & Booking has been removed', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
+        Toastr::info('Booking has been removed (cancellation email attempted)', 'Success !!!', ["positionClass" => "toast-bottom-right"]);
         // return redirect()->route('reservation.index');
 
 

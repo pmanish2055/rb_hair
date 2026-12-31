@@ -83,11 +83,16 @@ class EmailService
      */
     public function send($serviceKey, $to, array $data = [], array $options = [])
     {
-        $recipients = $this->normalizeRecipients($to);
+        $recipients = $this->normalizeValidRecipients($to);
         $account = array_key_exists('account', $options) ? $options['account'] : $this->resolveAccount($serviceKey);
         $template = $this->enabledTemplate($serviceKey);
 
         $log = $this->createLog($serviceKey, $account, implode(', ', $recipients));
+
+        if (empty($recipients)) {
+            $this->updateLog($log, 'skipped', $options['subject'] ?? $this->defaultSubject($serviceKey), null, 'No valid recipient email address.');
+            return $log;
+        }
 
         try {
             $mailer = $this->mailerFor($account);
@@ -189,7 +194,13 @@ class EmailService
             $account = $this->resolveAccount($log->service_key);
         }
 
-        $recipients = array_filter(array_map('trim', explode(',', (string) $log->recipient)));
+        $recipients = $this->normalizeValidRecipients($log->recipient);
+        if (empty($recipients)) {
+            $log->status = 'failed';
+            $log->error_message = 'No valid recipient email address.';
+            $this->saveLog($log);
+            return false;
+        }
         $subject = $log->rendered_subject ?: $log->subject ?: 'RB Hair & Beauty Lounge';
         $from = $this->fromFor($account);
 
@@ -237,10 +248,16 @@ class EmailService
         $message->to($recipients);
 
         if (!empty($options['cc'])) {
-            $message->cc($this->normalizeRecipients($options['cc']));
+            $cc = $this->normalizeValidRecipients($options['cc']);
+            if (!empty($cc)) {
+                $message->cc($cc);
+            }
         }
         if (!empty($options['bcc'])) {
-            $message->bcc($this->normalizeRecipients($options['bcc']));
+            $bcc = $this->normalizeValidRecipients($options['bcc']);
+            if (!empty($bcc)) {
+                $message->bcc($bcc);
+            }
         }
         if (!empty($options['reply_to'])) {
             $replyTo = $options['reply_to'];
@@ -280,6 +297,13 @@ class EmailService
         }
 
         return $normalized;
+    }
+
+    protected function normalizeValidRecipients($to)
+    {
+        return array_values(array_filter($this->normalizeRecipients($to), function ($email) {
+            return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        }));
     }
 
     protected function normalizeRecipients($to)
