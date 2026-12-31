@@ -40,16 +40,16 @@ class CareerApplicationController extends Controller
             'cvFile' => null,
         ];
 
-        $routedAccount = $this->emailService->resolveAccount('career_application');
-        $recipient = $routedAccount
-            ? $routedAccount->email_address
-            : config('mail.from.address', 'info@rbhairlounge.com.au');
+        $adminRecipient = $this->emailService->adminRecipient('career_application');
+        $recipient = $adminRecipient['to'];
 
         $options = [
             'subject' => 'New Career Application - ' . $application->name,
-            'cc' => ['tpasu07@gmail.com'],
             'reply_to' => [$application->email, $application->name],
         ];
+        if (!empty($adminRecipient['cc'])) {
+            $options['cc'] = $adminRecipient['cc'];
+        }
 
         if (!empty($application->cv_path) && file_exists(public_path('uploads/CareerApplications/' . $application->cv_path))) {
             $options['attachments'] = [[

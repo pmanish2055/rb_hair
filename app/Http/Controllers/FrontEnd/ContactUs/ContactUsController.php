@@ -75,11 +75,16 @@ class ContactUsController extends Controller
         // Failures are recorded in Email Logs and must not block the user:
         // their message is already safely stored above.
         try {
-            app(\App\Services\Email\EmailService::class)->send('contact_form', $data['email'], $data, [
+            $contactEmailService = app(\App\Services\Email\EmailService::class);
+            $contactRecipient = $contactEmailService->adminRecipient('contact_form');
+            $contactOptions = [
                 'subject' => 'Contact Message',
-                'cc' => ['rbhairlounge@gmail.com'],
                 'reply_to' => [$data['from'], $data['name']],
-            ]);
+            ];
+            if (!empty($contactRecipient['cc'])) {
+                $contactOptions['cc'] = $contactRecipient['cc'];
+            }
+            $contactEmailService->send('contact_form', $contactRecipient['to'], $data, $contactOptions);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Contact form saved but email notification failed: ' . $e->getMessage(), [
                 'email' => $data['from'] ?? null,

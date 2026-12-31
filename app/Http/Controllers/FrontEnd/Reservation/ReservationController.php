@@ -235,11 +235,15 @@ class ReservationController extends Controller
         try {
             $emailService = app(EmailService::class);
 
-            $emailService->send('booking_admin', 'info1@rbhairlounge.com.au', $data, [
+            $adminRecipient = $emailService->adminRecipient('booking_admin');
+            $bookingAdminOptions = [
                 'subject' => 'New Booking Info',
-                'cc' => ['rbhairlounge@gmail.com'],
                 'reply_to' => [$data['email'], $data['name']],
-            ]);
+            ];
+            if (!empty($adminRecipient['cc'])) {
+                $bookingAdminOptions['cc'] = $adminRecipient['cc'];
+            }
+            $emailService->send('booking_admin', $adminRecipient['to'], $data, $bookingAdminOptions);
 
             $emailService->send('booking_customer', $data['email'], $data, [
                 'subject' => 'Appointment Request Sent for ' . env('SITE_TITLE', 'RB Hair & Beauty Lounge'),

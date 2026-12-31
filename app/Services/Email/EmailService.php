@@ -299,6 +299,38 @@ class EmailService
         return $normalized;
     }
 
+    /**
+     * Where salon-bound notifications (new booking, contact message,
+     * career application) should go: the routed/default email
+     * account, else the Site Settings email (+ secondary as CC).
+     */
+    public function adminRecipient($serviceKey)
+    {
+        $account = $this->resolveAccount($serviceKey);
+        if ($account && !empty($account->email_address)) {
+            return ['to' => $account->email_address, 'cc' => null];
+        }
+
+        $site = null;
+        try {
+            if (Schema::hasTable('site_settings')) {
+                $site = \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1);
+            }
+        } catch (\Throwable $e) {
+            $site = null;
+        }
+
+        if ($site) {
+            $to = trim((string) ($site->email ?? ''));
+            $cc = trim((string) ($site->email_2 ?? ''));
+            if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL) !== false) {
+                return ['to' => $to, 'cc' => ($cc !== '' && $cc !== $to && filter_var($cc, FILTER_VALIDATE_EMAIL) !== false) ? [$cc] : null];
+            }
+        }
+
+        return ['to' => config('mail.from.address', 'info@rbhairlounge.com.au'), 'cc' => null];
+    }
+
     protected function normalizeValidRecipients($to)
     {
         return array_values(array_filter($this->normalizeRecipients($to), function ($email) {

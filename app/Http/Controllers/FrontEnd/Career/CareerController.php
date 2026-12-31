@@ -113,15 +113,17 @@ public function sendDetail(CareerRequest $request)
     //    A delivery failure (e.g. the provider suspended the .env mailbox
     //    with a 550) must never block or lose the application.
     $emailService = app(EmailService::class);
-    $routedAccount = $emailService->resolveAccount('career_application');
-    $recipient = $routedAccount ? $routedAccount->email_address : $data['email'];
+    $adminRecipient = $emailService->adminRecipient('career_application');
+    $recipient = $adminRecipient['to'];
 
     try {
         $mailOptions = [
             'subject' => 'New Career Application - ' . $data['name'],
-            'cc' => ['tpasu07@gmail.com'],
             'reply_to' => [$data['from'], $data['name']],
         ];
+        if (!empty($adminRecipient['cc'])) {
+            $mailOptions['cc'] = $adminRecipient['cc'];
+        }
         if ($cvStoredPath) {
             $mailOptions['attachments'] = [['path' => $cvStoredPath, 'as' => $cvOriginalName, 'mime' => $cvMime]];
         }
