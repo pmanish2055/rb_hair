@@ -179,11 +179,6 @@
                     <!--<li data-username="Gallery Grid Masonry Advance" class="nav-item pcoded-hasmenu">
                         <a href="javascript:" class="nav-link"><span class="pcoded-micon"><i class="fas fa-users"></i></span><span class="pcoded-mtext">Clients</span></a>
                         <ul class="pcoded-submenu">-->
-                            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('clients.manage'))
-                    <li data-username="icons Feather Fontawsome flag material simple line themify" class="nav-item ">
-                                <a href="{{route('clients.home')}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-burn"></i></span><span class="pcoded-mtext">Search Clients</span></a>
-                            </li>
-                    @endif
                             {{-- <li data-username="icons Feather Fontawsome flag material simple line themify" class="nav-item ">
                                 <a href="{{route('offer.index')}}" class="nav-link"><span class="pcoded-micon"><i class="icon fas fa-envelope"></i></span><span class="pcoded-mtext">Offers Mail</span></a>
                             </li> --}}
