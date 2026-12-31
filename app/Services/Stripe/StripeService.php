@@ -46,12 +46,26 @@ class StripeService
 
     public function secretKey(): string
     {
-        return trim((string) optional($this->settings)->stripe_secret_key);
+        try {
+            return trim((string) optional($this->settings)->stripe_secret_key);
+        } catch (\Throwable $e) {
+            // Stored value is not a valid encrypted payload (e.g. set
+            // directly in the database); fall back to the raw value.
+            $raw = $this->settings ? ($this->settings->getRawOriginal('stripe_secret_key') ?? '') : '';
+
+            return trim((string) $raw);
+        }
     }
 
     public function webhookSecret(): string
     {
-        return trim((string) optional($this->settings)->stripe_webhook_secret);
+        try {
+            return trim((string) optional($this->settings)->stripe_webhook_secret);
+        } catch (\Throwable $e) {
+            $raw = $this->settings ? ($this->settings->getRawOriginal('stripe_webhook_secret') ?? '') : '';
+
+            return trim((string) $raw);
+        }
     }
 
     public function currency(): string
