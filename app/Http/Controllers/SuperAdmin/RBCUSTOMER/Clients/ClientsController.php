@@ -30,14 +30,24 @@ class ClientsController extends Controller
     {   
         return view('super-admin.rbcustomer.customer.home');
     }
-    public function index()
+    public function index(Request $request)
     {
+        $keyword = trim((string) $request->get('key', ''));
+
         $teams = Clients::where('status', 'active')
+            ->when($keyword !== '', function ($query) use ($keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('name', 'LIKE', '%' . $keyword . '%')
+                        ->orWhere('phone', 'LIKE', '%' . $keyword . '%')
+                        ->orWhere('email', 'LIKE', '%' . $keyword . '%');
+                });
+            })
             ->orderByDesc('received_date')
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate(20)
+            ->appends(['key' => $keyword]);
 
-        return view('super-admin.rbcustomer.customer.index', compact('teams'));
+        return view('super-admin.rbcustomer.customer.index', compact('teams', 'keyword'));
     }
     public function create()
     {

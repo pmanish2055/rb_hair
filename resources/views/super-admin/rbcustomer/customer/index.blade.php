@@ -28,8 +28,15 @@
                                  <!-- [ HTML5 Export button ] start -->
                                 <div class="col-sm-12">
                                     <div class="card">
-                                        <div class="card-header">
+                                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
                                             <h5>All Clients</h5>
+                                            <form method="get" action="{{ route('list.clients') }}" class="form-inline ml-auto" role="search">
+                                                <input type="text" name="key" class="form-control mr-2" placeholder="Search name, phone or email..." value="{{ $keyword ?? '' }}" style="min-width:260px;">
+                                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Search</button>
+                                                @if(!empty($keyword))
+                                                    <a href="{{ route('list.clients') }}" class="btn btn-secondary btn-sm ml-2"><i class="fas fa-times"></i> Clear</a>
+                                                @endif
+                                            </form>
                                         </div>
                                         <div class="card-block">
                                             <div class="table-responsive">
@@ -46,7 +53,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        @foreach($teams as $k => $team)
+                                                        @forelse($teams as $k => $team)
                                                             <tr>
                                                                 <td>{{ (method_exists($teams, 'currentPage') ? ($teams->currentPage() - 1) * $teams->perPage() : 0) + $k + 1 }}</td>
                                                                 <td>
@@ -85,7 +92,11 @@
                                                                     </div>
                                                                 </td>
                                                             </tr>
-                                                        @endforeach
+                                                        @empty
+                                                            <tr>
+                                                                <td colspan="7" class="text-center text-muted py-4">No clients found{{ !empty($keyword) ? ' for "' . $keyword . '"' : '' }}.</td>
+                                                            </tr>
+                                                        @endforelse
                                                     </tbody>
                                                 </table>
                                             </div>
