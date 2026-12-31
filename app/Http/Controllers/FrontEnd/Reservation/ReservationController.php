@@ -286,29 +286,43 @@ class ReservationController extends Controller
 
     public function getTime(Request $request)
     {
-        $date= $request->get('date');
+        $date = $request->get('date');
         $stylist_id = $request->get('stylist_id');
-        if($date!='') {
-            $matched_date = Reservation::whereDate('booking_date', Carbon::parse($date)->format('Y-m-d'))->where('stylist_id', $stylist_id)->get();
-            // $matched_date = Reservation::whereDate('booking_date', Carbon::parse($date)->format('Y-m-d'))->get();
-            if (!$matched_date->isEmpty()) {
-                $booked_date = [];
-                foreach ($matched_date as $md) {
-                    $startTime = strtotime($md->booking_time);
-                    $endTime = strtotime($md->booking_time_to);
-                    // for($i=$startTime+900000; $i<=$endTime-900000; $i=$i+900000){
-                    //     $booked_date[] = date("h:i A", $i);
-                    // }
-                    $booked_date[] = $md->booking_time;
-                    $booked_date[] = $md->booking_time_to;
-                }
-                return $booked_date;
-            } else {
-                return 1;
-            }
-        }else{
-            return 0;
+        $duration = (int) $request->get('duration', 0);
+
+        if ($date === '' || $date === null) {
+            return response()->json(['booked' => []]);
         }
+
+        $query = Reservation::whereDate('booking_date', Carbon::parse($date)->format('Y-m-d'))
+            ->where('status', 'active');
+
+        if ($stylist_id !== '' && $stylist_id !== null) {
+            $query->where('stylist_id', $stylist_id);
+        }
+
+        $booked = [];
+        foreach ($query->get() as $md) {
+            $start = strtotime((string) $md->booking_time);
+            $end = strtotime((string) $md->booking_time_to);
+            if (!$start) {
+                continue;
+            }
+            if (!$end || $end <= $start) {
+                $end = $start + 3600;
+            }
+
+            $span = $duration > 0 ? $duration : 0;
+            for ($t = strtotime('00:00'); $t < strtotime('23:59'); $t += 1800) {
+                $slotStart = $t;
+                $slotEnd = $t + 1800 + ($span * 60);
+                if ($slotStart < $end && $start < $slotEnd) {
+                    $booked[] = date('h:i A', $t);
+                }
+            }
+        }
+
+        return response()->json(['booked' => array_values(array_unique($booked))]);
     }
 public function searchBookingId(Request $request)
 {

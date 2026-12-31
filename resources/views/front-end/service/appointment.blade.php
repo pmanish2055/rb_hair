@@ -1851,6 +1851,19 @@
     font-weight: 600;
 }
 
+.time-pill.is-booked,
+.time-pill:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    background: #f3f4f6;
+}
+
+.time-pill.is-booked:hover {
+    border-color: var(--booking-border);
+    color: #5c675c;
+}
+
 .date-message {
     display: flex;
     align-items: center;
@@ -2782,6 +2795,51 @@ function pickStylist(input) {
    5. DATE SELECTION
 ========================================================= */
 
+let bookedSlotsRequest = 0;
+
+function refreshBookedSlots(date) {
+    if (!date) return;
+
+    const stylistEl = document.querySelector('input[name="stylist"]:checked, select[name="stylist"]');
+    const stylistId = stylistEl ? stylistEl.value : '';
+
+    let duration = 0;
+    const endEl = document.getElementById('booking_time_to');
+    const startEl = document.getElementById('result');
+    if (endEl && endEl.value && startEl && startEl.value) {
+        const diffMin = Math.round((Date.parse('2000-01-01 ' + endEl.value) - Date.parse('2000-01-01 ' + startEl.value)) / 60000);
+        if (diffMin > 0) duration = diffMin;
+    }
+
+    const requestNumber = ++bookedSlotsRequest;
+    const params = new URLSearchParams();
+    params.append('date', date);
+    if (stylistId) params.append('stylist_id', stylistId);
+    if (duration) params.append('duration', duration);
+
+    fetch('{{ route("get-time") }}?' + params.toString(), {
+        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+    }).then(function (response) {
+        return response.json();
+    }).then(function (data) {
+        if (requestNumber !== bookedSlotsRequest) return;
+        const booked = (data && data.booked) ? data.booked : [];
+        document.querySelectorAll('.time-pill').forEach(function (button) {
+            const isBooked = booked.indexOf(button.dataset.time) !== -1;
+            button.disabled = isBooked;
+            button.classList.toggle('is-booked', isBooked);
+            button.title = isBooked ? 'Already booked' : '';
+            if (isBooked && button.classList.contains('selected')) {
+                button.classList.remove('selected');
+                document.getElementById('result').value = '';
+                document.getElementById('booking_time_to').value = '';
+                document.getElementById('sumTime').textContent = 'Not selected';
+                document.getElementById('sumEnd').textContent = 'To be confirmed';
+            }
+        });
+    }).catch(function () {});
+}
+
 function getTime(date) {
 
     const dateBox = document.getElementById('date-fixed');
@@ -2810,6 +2868,8 @@ function getTime(date) {
             button.classList.remove('selected');
 
         });
+
+        refreshBookedSlots(date);
 
     } else {
 
