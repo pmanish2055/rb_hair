@@ -42,7 +42,11 @@ class ReservationController extends Controller
         $reservations = Reservation::orderByDesc('created_at')->get();
         // return $reservations;
         $stafs = Staff::where('status', 'active')->orderBy('order')->get();
-        return view('super-admin.reservation.staff-booking-index',compact('reservations', 'stafs'));
+        $todayCount = $reservations->filter(function ($r) { return substr((string) $r->booking_date, 0, 10) === now()->toDateString(); })->count();
+        $monthCount = $reservations->filter(function ($r) { return substr((string) $r->booking_date, 0, 7) === now()->format('Y-m'); })->count();
+        $approvedCount = $reservations->where('is_approved', 'yes')->count();
+        $paidCount = $reservations->where('payment_status', 'paid')->count();
+        return view('super-admin.reservation.staff-booking-index',compact('reservations', 'stafs', 'todayCount', 'monthCount', 'approvedCount', 'paidCount'));
     }
 
 
