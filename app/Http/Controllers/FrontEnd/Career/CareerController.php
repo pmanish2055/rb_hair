@@ -83,7 +83,15 @@ public function sendDetail(CareerRequest $request)
         'name'    => $request->name,
         'from'    => $request->email,
         'address' => $request->address,
-        'email'   => config('mail.from.address', 'info@rbhairlounge.com.au'),
+        'email'   => (function () {
+            $account = app(\App\Services\Email\EmailService::class)->resolveAccount('career_application');
+            if ($account && !empty($account->email_address)) {
+                return $account->email_address;
+            }
+            $site = \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1);
+
+            return $site && !empty($site->email) ? $site->email : config('mail.from.address', 'info@rbhairlounge.com.au');
+        })(),
         'phone'   => $request->phone,
         'cv'      => $cvOriginalName,
         'cvFile'  => $cvFile,

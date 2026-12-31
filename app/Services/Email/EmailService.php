@@ -328,7 +328,7 @@ class EmailService
             }
         }
 
-        return ['to' => config('mail.from.address', 'info@rbhairlounge.com.au'), 'cc' => null];
+        return ['to' => $this->fromFor(null)[0], 'cc' => null];
     }
 
     protected function normalizeValidRecipients($to)
@@ -365,6 +365,17 @@ class EmailService
     {
         if ($account) {
             return [$account->email_address, $account->sender_name ?: $account->email_address];
+        }
+
+        try {
+            if (Schema::hasTable('site_settings')) {
+                $site = \App\Models\Model\SuperAdmin\SiteSetting\SiteSetting::find(1);
+                if ($site && !empty($site->email)) {
+                    return [$site->email, $site->title ?: 'RB Hair & Beauty Lounge'];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall through to mail config below.
         }
 
         return [

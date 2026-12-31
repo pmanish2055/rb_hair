@@ -383,8 +383,9 @@ class ClientsController extends Controller
             $total_display = trim($display,",");
             $emails=(explode(",",$total_display));;
         }
+        $routedAccount = app(\App\Services\Email\EmailService::class)->resolveAccount('marketing');
         $data=array(
-            'from'=>'info@viewnepal.net',
+            'from'=>$routedAccount && !empty($routedAccount->email_address) ? $routedAccount->email_address : (SITE_EMAIL ?: config('mail.from.address', 'info@rbhairlounge.com.au')),
             'email'=>$emails,
             'subject'=>$request->subject,
             'content'=>$request->message,
