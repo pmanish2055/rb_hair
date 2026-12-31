@@ -2817,8 +2817,12 @@ function refreshBookedSlots(date) {
     if (stylistId) params.append('stylist_id', stylistId);
     if (duration) params.append('duration', duration);
 
-    fetch('{{ route("get-time") }}?' + params.toString(), {
-        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+    var csrfInput = document.querySelector('input[name="_token"]');
+    fetch('{{ route("get-time") }}', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+        body: new URLSearchParams({date: date, stylist_id: stylistId, duration: duration, _token: csrfInput ? csrfInput.value : ''})
     }).then(function (response) {
         return response.json();
     }).then(function (data) {
