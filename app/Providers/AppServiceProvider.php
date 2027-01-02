@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // HandleExceptions resets error_reporting to -1 during boot;
+        // re-apply the deprecation exclusion for vendor packages here.
+        error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
         Schema::defaultStringLength(191);
         Paginator::useBootstrapFour();
 
