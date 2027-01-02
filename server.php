@@ -1,5 +1,10 @@
 <?php
 
+// Vendor packages (sluggable, intervention/image) trigger PHP 8.4
+// implicit-nullable deprecation notices at class-load time, before
+// bootstrap/app.php runs. Suppress them here for the dev server.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 /**
  * Laravel - A PHP Framework For Web Artisans
  *
