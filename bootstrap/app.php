@@ -1,5 +1,10 @@
 <?php
 
+// Vendor packages (sluggable, intervention/image) emit PHP 8.4
+// implicit-nullable deprecation notices; they are harmless and
+// not actionable in app code, so keep dev-server output clean.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 // Legacy compatibility: old packages (e.g. consoletvs/charts 5.x) call removed Laravel helpers.
 if (!function_exists('array_flatten')) {
     function array_flatten($array, $depth = INF)
