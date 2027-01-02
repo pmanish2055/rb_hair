@@ -37,7 +37,7 @@ p,h1,h2,h3,h4,h5,h6,li,a,span{overflow-wrap:break-word;word-wrap:break-word;}
   main p.text-left, main .prose.text-left { text-align: left !important; }
   #home-hero-slider .hero-copy p, #home-hero-slider .hero-copy .hero-title, #home-hero-slider .hero-copy { text-align: center !important; }
 </style>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="{{asset('css/site.css')}}" rel="stylesheet">
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
